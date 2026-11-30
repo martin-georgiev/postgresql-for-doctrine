@@ -15,7 +15,6 @@ use Rector\Config\RectorConfig;
 use Rector\Doctrine\Set\DoctrineSetList;
 use Rector\PHPUnit\CodeQuality\Rector\Class_\PreferPHPUnitThisCallRector;
 use Rector\Privatization\Rector\Class_\FinalizeTestCaseClassRector;
-use Rector\Set\ValueObject\LevelSetList;
 use Rector\Set\ValueObject\SetList;
 
 require_once __DIR__.'/rules/MethodOrderRector.php';
@@ -44,13 +43,15 @@ return RectorConfig::configure()
     )
     ->withSets([
         DoctrineSetList::DOCTRINE_CODE_QUALITY,
-        LevelSetList::UP_TO_PHP_82,
         SetList::CODE_QUALITY,
         SetList::CODING_STYLE,
         SetList::DEAD_CODE,
         SetList::PRIVATIZATION,
         SetList::TYPE_DECLARATION,
     ])
+    ->withPhpSets(
+        php82: true,
+    )
     ->withRules([
         FinalizeTestCaseClassRector::class,
         PreferPHPUnitThisCallRector::class,
