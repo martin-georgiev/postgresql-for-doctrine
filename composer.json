@@ -132,7 +132,7 @@
             "php-cs-fixer fix --config=./ci/php-cs-fixer/config.php --allow-unsupported-php-version=yes --show-progress=none --no-interaction --diff -v"
         ],
         "phpstan": [
-            "phpstan analyse --configuration=./ci/phpstan/config.neon"
+            "phpstan analyse --configuration=./ci/phpstan/config.neon --memory-limit=256M"
         ],
         "phpunit:unit": [
             "phpunit --configuration=./ci/phpunit/config-unit.xml"
