@@ -6,30 +6,39 @@ permalink: /
 description: Map PostgreSQL arrays, JSONB, ranges, PostGIS geometries, pgvector embeddings and over 100 column types in Doctrine, and call over 450 PostgreSQL functions and operators from DQL.
 ---
 <div class="home">
-<section class="hero" aria-labelledby="hero-title">
-  <div class="hero__intro">
-    <h1 id="hero-title">Use PostgreSQL's own types and functions in&nbsp;Doctrine</h1>
-    <p class="lede">
-      Map arrays, JSONB, ranges, PostGIS geometries, pgvector embeddings and over 100 column types to your entities,
-      and call over 450 PostgreSQL functions and operators straight from DQL.
-    </p>
+<section class="hero" aria-label="Overview">
+  <h1 class="visually-hidden">PostgreSQL for Doctrine</h1>
+  <p>Bringing PostgreSQL’s full potential to Doctrine since 2015—independently maintained, self-funded and non-profit,
+    PostgreSQL for Doctrine brings over 100 column types and 450 functions and operators to your entities and DQL queries.</p>
 
-    <div class="install">
-      <code class="install__command" id="install-command">composer require martin-georgiev/postgresql-for-doctrine</code>
-      <button type="button" class="install__copy" data-copy-target="install-command">Copy</button>
-      <span class="visually-hidden" role="status" aria-live="polite" data-copy-status></span>
-    </div>
-
-    <p class="hero__setup">
-      Set it up with
-      <a href="{{ site.baseurl }}{% link INTEGRATING-WITH-DOCTRINE.md %}">Doctrine</a>,
-      <a href="{{ site.baseurl }}{% link INTEGRATING-WITH-SYMFONY.md %}">Symfony</a> or
-      <a href="{{ site.baseurl }}{% link INTEGRATING-WITH-LARAVEL.md %}">Laravel</a>.
-    </p>
+  <div class="install">
+    <code class="install__command" id="install-command">composer require martin-georgiev/postgresql-for-doctrine</code>
+    <button type="button" class="install__copy" data-copy-target="install-command">Copy</button>
+    <span class="visually-hidden" role="status" aria-live="polite" data-copy-status></span>
   </div>
 
-  <div class="translator">
-    <p class="translator__intro" id="translator-intro">The query you would write in PostgreSQL, and the Doctrine code that produces it.</p>
+  <nav class="hero__links" aria-label="Getting started">
+    <a class="btn btn-primary" href="{{ site.baseurl }}{% link GETTING-STARTED.md %}">Get started</a>
+    <a href="{{ site.baseurl }}{% link USE-CASES-AND-EXAMPLES.md %}">Use cases and examples &rarr;</a>
+    <span class="hero__setup">Setup:
+      <a href="{{ site.baseurl }}{% link INTEGRATING-WITH-DOCTRINE.md %}">Doctrine</a> &middot;
+      <a href="{{ site.baseurl }}{% link INTEGRATING-WITH-SYMFONY.md %}">Symfony</a> &middot;
+      <a href="{{ site.baseurl }}{% link INTEGRATING-WITH-LARAVEL.md %}">Laravel</a>
+    </span>
+  </nav>
+</section>
+
+<section class="announcements" aria-labelledby="announcements-title">
+  <h2 id="announcements-title">Announcements</h2>
+  <div class="announcements__body">
+    {% capture announcements %}{% include announcements.md %}{% endcapture %}
+    {{ announcements | markdownify }}
+  </div>
+</section>
+
+<section class="translator" aria-labelledby="examples-title">
+    <h2 id="examples-title">From PostgreSQL to DQL</h2>
+    <p class="translator__intro" id="translator-intro">Choose a feature to see the SQL and its Doctrine equivalent.</p>
     <div class="translator__tabs" role="tablist" aria-labelledby="translator-intro">
       <button type="button" role="tab" id="tab-jsonb" aria-controls="pair-jsonb" aria-selected="true">JSONB</button>
       <button type="button" role="tab" id="tab-arrays" aria-controls="pair-arrays" aria-selected="false" tabindex="-1">Arrays</button>
@@ -65,57 +74,87 @@ WHERE <b class="fn">OVERLAPS</b>(p.tags, ARRAY('php', 'postgres')) = TRUE</code>
 
     <div class="pair" role="tabpanel" id="pair-ranges" aria-labelledby="tab-ranges" tabindex="0" hidden>
       <div class="pair__side pair__side--sql"><span class="pair__lang">PostgreSQL</span><pre><code>SELECT id FROM bookings
-WHERE slot <b class="op">&amp;&amp;</b> tstzrange('2026-07-01', '2026-07-02')</code></pre></div>
+WHERE slot <b class="op">&amp;&amp;</b> tstzrange(
+    '2026-07-01', '2026-07-02'
+)</code></pre></div>
       {% include pair_arrow.html %}
       <div class="pair__side pair__side--dql"><span class="pair__lang">DQL</span><pre><code>SELECT b.id FROM App\Entity\Booking b
-WHERE <b class="fn">OVERLAPS</b>(b.slot, TSTZRANGE('2026-07-01', '2026-07-02')) = TRUE</code></pre></div>
+WHERE <b class="fn">OVERLAPS</b>(b.slot,
+    TSTZRANGE('2026-07-01', '2026-07-02')
+) = TRUE</code></pre></div>
     </div>
 
     <div class="pair" role="tabpanel" id="pair-postgis" aria-labelledby="tab-postgis" tabindex="0" hidden>
       <div class="pair__side pair__side--sql"><span class="pair__lang">PostgreSQL</span><pre><code>SELECT id FROM stores
-WHERE <b class="op">ST_DWithin</b>(location, 'POINT(4.9 52.37)', 500)</code></pre></div>
+WHERE <b class="op">ST_DWithin</b>(
+    location, 'POINT(4.9 52.37)', 500
+)</code></pre></div>
       {% include pair_arrow.html %}
       <div class="pair__side pair__side--dql"><span class="pair__lang">DQL</span><pre><code>SELECT st.id FROM App\Entity\Store st
-WHERE <b class="fn">ST_DWITHIN</b>(st.location, 'POINT(4.9 52.37)', 500) = TRUE</code></pre><p class="pair__note"><code>location</code> is a <code>geography</code> column, so the distance is in metres.</p></div>
+WHERE <b class="fn">ST_DWITHIN</b>(
+    st.location, 'POINT(4.9 52.37)', 500
+) = TRUE</code></pre></div>
     </div>
 
     <div class="pair" role="tabpanel" id="pair-pgvector" aria-labelledby="tab-pgvector" tabindex="0" hidden>
       <div class="pair__side pair__side--sql"><span class="pair__lang">PostgreSQL</span><pre><code>SELECT id FROM articles
 ORDER BY embedding <b class="op">&lt;=&gt;</b> :query</code></pre></div>
       {% include pair_arrow.html %}
-      <div class="pair__side pair__side--dql"><span class="pair__lang">DQL</span><pre><code>SELECT a.id, <b class="fn">COSINE_DISTANCE</b>(a.embedding, :query) AS HIDDEN distance
+      <div class="pair__side pair__side--dql"><span class="pair__lang">DQL</span><pre><code>SELECT a.id,
+    <b class="fn">COSINE_DISTANCE</b>(a.embedding, :query) AS HIDDEN distance
 FROM App\Entity\Article a
 ORDER BY distance</code></pre></div>
     </div>
 
     <div class="pair" role="tabpanel" id="pair-search" aria-labelledby="tab-search" tabindex="0" hidden>
       <div class="pair__side pair__side--sql"><span class="pair__lang">PostgreSQL</span><pre><code>SELECT id FROM articles
-WHERE search <b class="op">@@</b> plainto_tsquery('english', :terms)</code></pre></div>
+WHERE search <b class="op">@@</b> plainto_tsquery(
+    'english', :terms
+)</code></pre></div>
       {% include pair_arrow.html %}
       <div class="pair__side pair__side--dql"><span class="pair__lang">DQL</span><pre><code>SELECT a.id FROM App\Entity\Article a
-WHERE <b class="fn">TSMATCH</b>(a.search, PLAINTO_TSQUERY('english', :terms)) = TRUE</code></pre></div>
+WHERE <b class="fn">TSMATCH</b>(a.search,
+    PLAINTO_TSQUERY('english', :terms)
+) = TRUE</code></pre></div>
     </div>
 
     <div class="pair" role="tabpanel" id="pair-window" aria-labelledby="tab-window" tabindex="0" hidden>
       <div class="pair__side pair__side--sql"><span class="pair__lang">PostgreSQL</span><pre><code>SELECT id,
-  SUM(amount) <b class="op">OVER</b> (PARTITION BY customer_id ORDER BY placed_at)
+    SUM(amount) <b class="op">OVER</b> (
+        PARTITION BY customer_id
+        ORDER BY placed_at
+    )
 FROM sales</code></pre></div>
       {% include pair_arrow.html %}
       <div class="pair__side pair__side--dql"><span class="pair__lang">DQL</span><pre><code>SELECT s.id,
-  <b class="fn">OVER</b>(SUM(s.amount), PARTITION BY s.customer ORDER BY s.placedAt)
+    <b class="fn">OVER</b>(SUM(s.amount),
+        PARTITION BY s.customer
+        ORDER BY s.placedAt
+    )
 FROM App\Entity\Sale s</code></pre></div>
     </div>
 
     <div class="pair" role="tabpanel" id="pair-aggregates" aria-labelledby="tab-aggregates" tabindex="0" hidden>
       <div class="pair__side pair__side--sql"><span class="pair__lang">PostgreSQL</span><pre><code>SELECT customer_id,
-  COUNT(*) <b class="op">FILTER</b> (WHERE status = 'paid') AS paid,
-  PERCENTILE_CONT(0.5) <b class="op">WITHIN GROUP</b> (ORDER BY amount) AS median
-FROM sales GROUP BY customer_id</code></pre></div>
+    COUNT(*) <b class="op">FILTER</b> (
+        WHERE status = 'paid'
+    ) AS paid,
+    PERCENTILE_CONT(0.5) <b class="op">WITHIN GROUP</b> (
+        ORDER BY amount
+    ) AS median
+FROM sales
+GROUP BY customer_id</code></pre></div>
       {% include pair_arrow.html %}
       <div class="pair__side pair__side--dql"><span class="pair__lang">DQL</span><pre><code>SELECT IDENTITY(s.customer),
-  <b class="fn">FILTER</b>(COUNT(s.id), WHERE s.status = 'paid') AS paid,
-  <b class="fn">PERCENTILE_CONT</b>(0.5 WITHIN GROUP ORDER BY s.amount) AS median
-FROM App\Entity\Sale s GROUP BY s.customer</code></pre></div>
+    <b class="fn">FILTER</b>(COUNT(s.id),
+        WHERE s.status = 'paid'
+    ) AS paid,
+    <b class="fn">PERCENTILE_CONT</b>(
+        0.5 WITHIN GROUP
+        ORDER BY s.amount
+    ) AS median
+FROM App\Entity\Sale s
+GROUP BY s.customer</code></pre></div>
     </div>
 
     <div class="pair" role="tabpanel" id="pair-hierarchies" aria-labelledby="tab-hierarchies" tabindex="0" hidden>
@@ -127,9 +166,13 @@ WHERE <b class="fn">MATCHES_LQUERY</b>(p.category, 'Books.Databases.*') = TRUE</
     </div>
 
     <div class="pair" role="tabpanel" id="pair-enums" aria-labelledby="tab-enums" tabindex="0" hidden>
-      <div class="pair__side pair__side--sql"><span class="pair__lang">PostgreSQL</span><pre><code>CREATE TYPE sale_status AS <b class="op">ENUM</b> ('pending', 'paid');
+      <div class="pair__side pair__side--sql"><span class="pair__lang">PostgreSQL</span><pre><code>CREATE TYPE sale_status AS <b class="op">ENUM</b> (
+    'pending', 'paid'
+);
 
-SELECT id FROM sales WHERE status = 'paid'</code></pre></div>
+SELECT id
+FROM sales
+WHERE status = 'paid'</code></pre></div>
       {% include pair_arrow.html %}
       <div class="pair__side pair__side--dql"><span class="pair__lang">PHP</span><pre><code>enum SaleStatus: string
 {
@@ -141,9 +184,12 @@ SELECT id FROM sales WHERE status = 'paid'</code></pre></div>
 public SaleStatus $status;
 
 $em-&gt;createQuery('
-    SELECT s.id FROM App\Entity\Sale s
+    SELECT s.id
+    FROM App\Entity\Sale s
     WHERE s.status = :status
-')-&gt;setParameter('status', <b class="fn">SaleStatus::Paid</b>);</code></pre><p class="pair__note"><code>sale_status</code> is registered by a small <code>Enum</code> subclass; see <a href="{{ site.baseurl }}{% link ENUM-TYPE.md %}">Enums</a>.</p></div>
+')-&gt;setParameter(
+    'status', <b class="fn">SaleStatus::Paid</b>
+);</code></pre><p class="pair__note"><code>sale_status</code> is registered by a small <code>Enum</code> subclass; see <a href="{{ site.baseurl }}{% link ENUM-TYPE.md %}">Enums</a> for more details.</p></div>
     </div>
 
     <div class="pair" role="tabpanel" id="pair-composites" aria-labelledby="tab-composites" tabindex="0" hidden>
@@ -159,7 +205,8 @@ WHERE <b class="fn">COMPOSITE_FIELD</b>(st.address, 'city') = 'Sofia'</code></pr
 WHERE name <b class="op">%</b> :query
 ORDER BY similarity(name, :query) DESC</code></pre></div>
       {% include pair_arrow.html %}
-      <div class="pair__side pair__side--dql"><span class="pair__lang">DQL</span><pre><code>SELECT p.id, <b class="fn">SIMILARITY</b>(p.name, :query) AS HIDDEN score
+      <div class="pair__side pair__side--dql"><span class="pair__lang">DQL</span><pre><code>SELECT p.id,
+    <b class="fn">SIMILARITY</b>(p.name, :query) AS HIDDEN score
 FROM App\Entity\Product p
 WHERE <b class="fn">ARE_SIMILAR</b>(p.name, :query) = TRUE
 ORDER BY score DESC</code></pre></div>
@@ -174,13 +221,16 @@ WHERE <b class="fn">JSONB_PATH_EXISTS</b>(p.attributes, '$.sizes[*] ? (@ &gt; 40
     </div>
 
     <div class="pair" role="tabpanel" id="pair-dates" aria-labelledby="tab-dates" tabindex="0" hidden>
-      <div class="pair__side pair__side--sql"><span class="pair__lang">PostgreSQL</span><pre><code>SELECT <b class="op">date_trunc</b>('day', placed_at) AS day, COUNT(*)
-FROM sales GROUP BY day</code></pre></div>
+      <div class="pair__side pair__side--sql"><span class="pair__lang">PostgreSQL</span><pre><code>SELECT <b class="op">date_trunc</b>('day', placed_at)
+    AS day, COUNT(*)
+FROM sales
+GROUP BY day</code></pre></div>
       {% include pair_arrow.html %}
-      <div class="pair__side pair__side--dql"><span class="pair__lang">DQL</span><pre><code>SELECT <b class="fn">DATE_TRUNC</b>('day', s.placedAt) AS day, COUNT(s.id)
-FROM App\Entity\Sale s GROUP BY day</code></pre></div>
+      <div class="pair__side pair__side--dql"><span class="pair__lang">DQL</span><pre><code>SELECT <b class="fn">DATE_TRUNC</b>('day', s.placedAt)
+    AS day, COUNT(s.id)
+FROM App\Entity\Sale s
+GROUP BY day</code></pre></div>
     </div>
-  </div>
 </section>
 
 <section class="coverage" aria-labelledby="coverage-title">
@@ -215,50 +265,17 @@ FROM App\Entity\Sale s GROUP BY day</code></pre></div>
   </div>
 </section>
 
-<section class="steps" aria-labelledby="steps-title">
-  <h2 id="steps-title">From install to your first query</h2>
-  <ol class="steps__list">
-    <li>
-      <h3>Install the package</h3>
-      <pre><code>composer require martin-georgiev/postgresql-for-doctrine</code></pre>
-    </li>
-    <li>
-      <h3>Register what you use</h3>
-      <p>Register each type and function with Doctrine, or list them in your <a href="{{ site.baseurl }}{% link INTEGRATING-WITH-SYMFONY.md %}">Symfony</a> or <a href="{{ site.baseurl }}{% link INTEGRATING-WITH-LARAVEL.md %}">Laravel</a> configuration.</p>
-      <pre><code>use Doctrine\DBAL\Types\Type;
-use MartinGeorgiev\Doctrine\DBAL\Types\TextArray;
-use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Arr;
-use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Contains;
-
-Type::addType('text[]', TextArray::class);
-$configuration-&gt;addCustomStringFunction('CONTAINS', Contains::class);
-$configuration-&gt;addCustomStringFunction('ARRAY', Arr::class);</code></pre>
-    </li>
-    <li>
-      <h3>Map the column and query it</h3>
-      <pre><code>#[ORM\Column(type: 'text[]')]
-private array $tags;
-
-$em-&gt;createQuery('
-    SELECT p FROM App\Entity\Product p
-    WHERE CONTAINS(p.tags, ARRAY(:tag)) = TRUE
-')-&gt;setParameter('tag', 'postgres')-&gt;getResult();</code></pre>
-    </li>
-  </ol>
-  <p><a href="{{ site.baseurl }}{% link GETTING-STARTED.md %}">Getting started</a> walks through the same steps for Doctrine, Symfony and Laravel, with the table, the schema mappings and what each query returns.</p>
-</section>
-
 <section class="support" aria-labelledby="support-title">
-  <h2 id="support-title">Tested in CI against</h2>
-  <table>
-    <tbody>
-      <tr><th scope="row">PHP</th><td>8.2 to 8.5</td></tr>
-      <tr><th scope="row">PostgreSQL</th><td>16 to 19</td></tr>
-      <tr><th scope="row">PostGIS</th><td>3.4 to 3.6</td></tr>
-      <tr><th scope="row">Doctrine ORM</th><td>2.14, 2.18 and 3</td></tr>
-      <tr><th scope="row">Doctrine Lexer</th><td>1.2, 2.1 and 3</td></tr>
-    </tbody>
-  </table>
+  <h2 id="support-title">Fits your Doctrine stack</h2>
+  <dl class="support__facts">
+    <div><dt>PHP</dt><dd>8.2 to 8.6</dd></div>
+    <div><dt>Doctrine ORM</dt><dd>2.14+ · 3.x</dd></div>
+    <div><dt>Doctrine DBAL</dt><dd>2.10+ · 3.x · 4.x</dd></div>
+    <div><dt>PostgreSQL</dt><dd>9.4 to 19</dd></div>
+  </dl>
+  <p class="support__notes">CI covers current PHP and Doctrine versions, PostgreSQL 16–19 and PostGIS 3.4–3.7.
+    <a href="https://github.com/martin-georgiev/postgresql-for-doctrine/actions/workflows/unit-tests.yml">Unit tests</a> &middot;
+    <a href="https://github.com/martin-georgiev/postgresql-for-doctrine/actions/workflows/integration-tests.yml">Integration tests</a></p>
 </section>
 </div>
 

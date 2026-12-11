@@ -86,6 +86,21 @@ pre,
   fill: currentColor;
 }
 
+.project-support {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  margin: 0 0 1rem;
+  font-size: 0.9rem;
+
+  a {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+}
+
 // Home page (index.html). Brand accents from assets/README.md; purple is lifted on the dark scheme for contrast.
 $brand-orange: #fc6a31;
 $brand-purple: #777bb4;
@@ -93,18 +108,134 @@ $brand-purple-text: if($color-scheme == dark, #a9acdd, #5b5f9e);
 $muted-text-color: $search-result-preview-color;
 
 .home {
-  .hero {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2.5rem;
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
   }
 
-  @media (min-width: 84rem) {
-    .hero {
-      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-      align-items: start;
-      gap: 3.5rem;
+  .hero {
+    padding-block: 0.5rem 1.5rem;
+  }
+
+  .hero > p {
+    margin: 0 0 1rem;
+  }
+
+  .hero__links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+    margin: 1rem 0 0;
+  }
+
+  .announcements {
+    display: grid;
+    gap: 0.5rem 1.25rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid $border-color;
+    border-left: 4px solid $brand-orange;
+    border-radius: 6px;
+    background: mix($brand-orange, $body-background-color, 4%);
+  }
+
+  .announcements > h2 {
+    margin: 0;
+    color: $muted-text-color;
+    // The theme's heading sizes use !important.
+    font-size: 0.85rem !important;
+    font-weight: 650;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .announcements__body p {
+    margin: 0;
+    font-size: 0.9rem;
+  }
+
+  .announcements__body {
+    display: grid;
+    gap: 0.75rem 1.5rem;
+  }
+
+  @media (min-width: 64rem) {
+    .announcements__body {
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
     }
+
+    .hero__setup {
+      margin-left: auto;
+    }
+  }
+
+  > .translator,
+  > .coverage,
+  > .support {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid $border-color;
+  }
+
+  > section > h2 {
+    margin: 0 0 1rem;
+  }
+
+  .translator__intro {
+    margin: 0 0 1rem;
+  }
+
+  .support__facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+    margin-block: 1.25rem;
+  }
+
+  .support__facts > div {
+    min-width: 0;
+  }
+
+  .support__facts dt,
+  .support__facts dd {
+    margin: 0;
+    padding: 0;
+    text-align: left;
+  }
+
+  .support__facts dt {
+    color: $muted-text-color;
+    font-size: 0.85rem;
+    font-weight: 400;
+  }
+
+  .support__facts dt::after {
+    content: none;
+  }
+
+  .support__facts dd {
+    margin-top: 0.25rem;
+    color: $body-heading-color;
+    font-weight: 650;
+  }
+
+  @media (min-width: 50rem) {
+    .support__facts {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .support__notes {
+    margin-bottom: 0;
+    color: $muted-text-color;
+    font-size: 0.85rem;
   }
 
   .hero__setup,
@@ -170,40 +301,65 @@ $muted-text-color: $search-result-preview-color;
     border-bottom-color: $link-color;
   }
 
+  .pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    // Both code rows share the height required by the taller snippet.
+    grid-template-rows: auto 1fr auto 1fr auto;
+    gap: 0.3rem 0.75rem;
+  }
+
   .pair[hidden] {
     display: none;
   }
 
+  .pair__side {
+    display: contents;
+  }
+
   .pair__lang {
     display: block;
-    margin-bottom: 0.3rem;
+    margin: 0;
     font-size: 0.85rem;
     font-weight: 600;
   }
 
   .pair__side--sql .pair__lang {
+    grid-column: 1 / -1;
+    grid-row: 1;
     color: $link-color;
   }
 
   .pair__side--dql .pair__lang {
+    grid-column: 1;
+    grid-row: 3;
+    padding-top: 0.75rem;
     color: $brand-purple-text;
   }
 
   .pair__note {
+    grid-column: 1 / -1;
+    grid-row: 5;
     margin: 0.4rem 0 0;
     color: $muted-text-color;
     font-size: 0.85rem;
   }
 
   .pair > .pair__side > pre {
+    grid-column: 1 / -1;
+    min-width: 0;
     margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
 
   .pair__side--sql pre {
+    grid-row: 2;
     border-left: 3px solid $link-color;
   }
 
   .pair__side--dql pre {
+    grid-row: 4;
     border-left: 3px solid $brand-purple;
   }
 
@@ -220,17 +376,59 @@ $muted-text-color: $search-result-preview-color;
   }
 
   .pair__arrow {
-    margin: 0.5rem 0 0.3rem 1rem;
+    grid-column: 2;
+    grid-row: 3;
+    align-self: center;
+    justify-self: end;
+    width: 16px;
+    height: 16px;
+    margin: 0.75rem 0 0;
     fill: $brand-orange;
     transform: rotate(90deg);
   }
 
-  .coverage__columns {
-    display: grid;
-    gap: 1rem 3rem;
+  @media (min-width: 72rem) {
+    .pair {
+      grid-template-columns: minmax(0, 0.8fr) auto minmax(0, 1.2fr);
+      grid-template-rows: auto 1fr auto;
+    }
+
+    .pair__side--sql .pair__lang,
+    .pair > .pair__side--sql > pre {
+      grid-column: 1;
+    }
+
+    .pair__side--dql .pair__lang {
+      grid-column: 3;
+      grid-row: 1;
+      padding-top: 0;
+    }
+
+    .pair > .pair__side--dql > pre {
+      grid-column: 3;
+      grid-row: 2;
+    }
+
+    .pair__note {
+      grid-column: 3;
+      grid-row: 3;
+    }
+
+    .pair__arrow {
+      grid-row: 2;
+      width: 21px;
+      height: 28px;
+      margin: 0;
+      transform: none;
+    }
   }
 
-  @media (min-width: 84rem) {
+  .coverage__columns {
+    display: grid;
+    gap: 1.5rem 2rem;
+  }
+
+  @media (min-width: 64rem) {
     .coverage__columns {
       grid-template-columns: 1fr 1fr;
     }
@@ -238,24 +436,22 @@ $muted-text-color: $search-result-preview-color;
 
   .catalogue {
     display: block;
+    margin: 0;
   }
 
   .catalogue > div {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.1rem 1.25rem;
+    display: block;
     padding-block: 0.55rem;
   }
 
-  @media (min-width: 30rem) {
-    .catalogue > div {
-      grid-template-columns: 9rem minmax(0, 1fr);
-    }
+  .coverage__group h3 {
+    margin: 0 0 0.5rem;
   }
 
-  // The theme pins dt and dd to columns 1 and 2, which squeezes dt to nothing in the one-column layout.
+  // Keep each entry in normal text flow instead of reserving a fixed label column.
   .catalogue dt,
   .catalogue dd {
+    display: inline;
     grid-column: auto;
     margin: 0;
     padding: 0;
@@ -263,7 +459,8 @@ $muted-text-color: $search-result-preview-color;
   }
 
   .catalogue dt::after {
-    content: none;
+    content: " — ";
+    color: $muted-text-color;
   }
 
   .catalogue dt a {
