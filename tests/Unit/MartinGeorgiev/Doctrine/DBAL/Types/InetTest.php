@@ -158,7 +158,11 @@ final class InetTest extends TestCase
     #[Test]
     public function throws_exception_for_a_long_run_of_zeros_without_exhausting_pcre(): void
     {
-        // preg_last_error() reports the last PCRE call anywhere in the process, so start from a clean one
+        /*
+         * preg_last_error() reports the last PCRE call anywhere in the process, so start from a clean one
+         *
+         * @phpstan-ignore-next-line
+         */
         \preg_match('/^/', '');
         $thrown = null;
 
