@@ -27,6 +27,7 @@ use MartinGeorgiev\Utils\DoctrineOrm;
  */
 trait WindowSpecificationTrait
 {
+    use KeywordIdentifierTrait;
     use OrderableTrait;
 
     /**
