@@ -110,6 +110,7 @@ An ascending `ORDER BY` on `L2_DISTANCE` or `COSINE_DISTANCE` can use an HNSW or
 - `QUOTE_IDENT`/`QUOTE_LITERAL`/`QUOTE_NULLABLE` - Quote SQL identifiers and literals
 - `REGEXP` (`~`) - Regular expression matching
 - `REGEXP_SPLIT_TO_ARRAY` - Split text into an array at each regular expression match
+- `REPLACE` - Replace every occurrence of a substring
 - `STARTS_WITH` - Test if text starts with a substring
 - `STRPOS` - Find position of substring
 - `TRANSLATE` - Replace characters in a string

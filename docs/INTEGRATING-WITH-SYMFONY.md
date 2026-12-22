@@ -467,6 +467,7 @@ doctrine:
                         QUOTE_LITERAL: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\QuoteLiteral
                         QUOTE_NULLABLE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\QuoteNullable
                         REPEAT: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Repeat
+                        REPLACE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Replace
                         REVERSE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Reverse
                         RIGHT: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Right
                         RPAD: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Rpad
