@@ -515,6 +515,7 @@ $configuration->addCustomStringFunction('ST_INTERSECTION', MartinGeorgiev\Doctri
 $configuration->addCustomStringFunction('ST_INTERSECTS', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Intersects::class);
 $configuration->addCustomStringFunction('ST_ISCLOSED', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_IsClosed::class);
 $configuration->addCustomStringFunction('ST_ISEMPTY', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_IsEmpty::class);
+$configuration->addCustomStringFunction('ST_ISSIMPLE', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_IsSimple::class);
 $configuration->addCustomStringFunction('ST_ISVALID', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_IsValid::class);
 $configuration->addCustomStringFunction('ST_ISVALIDREASON', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_IsValidReason::class);
 $configuration->addCustomStringFunction('ST_LENGTH', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Length::class);
