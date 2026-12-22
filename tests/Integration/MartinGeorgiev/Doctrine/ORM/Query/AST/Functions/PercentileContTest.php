@@ -31,4 +31,12 @@ final class PercentileContTest extends NumericTestCase
         $result = $this->executeDqlQuery($dql);
         $this->assertEquals(10.5, $result[0]['result']);
     }
+
+    #[Test]
+    public function returns_the_continuous_percentile_with_nulls_last(): void
+    {
+        $dql = 'SELECT PERCENTILE_CONT(0.5 WITHIN GROUP ORDER BY n.decimal1 DESC NULLS LAST) as result FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsNumerics n WHERE n.id = 1';
+        $result = $this->executeDqlQuery($dql);
+        $this->assertEquals(10.5, $result[0]['result']);
+    }
 }

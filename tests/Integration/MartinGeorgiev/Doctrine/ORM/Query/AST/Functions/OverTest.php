@@ -48,6 +48,14 @@ final class OverTest extends NumericTestCase
     }
 
     #[Test]
+    public function returns_the_windowed_aggregate_with_nulls_first(): void
+    {
+        $dql = 'SELECT OVER(SUM(n.integer1), PARTITION BY n.integer1 ORDER BY n.integer2 NULLS FIRST ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) as result FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsNumerics n WHERE n.id = 1';
+        $result = $this->executeDqlQuery($dql);
+        $this->assertSame(10, $result[0]['result']);
+    }
+
+    #[Test]
     public function returns_the_windowed_aggregate_through_the_paginator(): void
     {
         $dql = 'SELECT n, OVER(COUNT(n.id), PARTITION BY n.integer1 ORDER BY n.integer2) as result FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsNumerics n WHERE n.id = 1 ORDER BY n.integer1';

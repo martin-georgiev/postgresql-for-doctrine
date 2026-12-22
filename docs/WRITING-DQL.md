@@ -260,7 +260,7 @@ GROUP BY c.name
 | Neither | `ANY_VALUE`, `CORR`, `COVAR_POP`, `COVAR_SAMP`, `JSON_OBJECT_AGG`, `JSONB_OBJECT_AGG` |
 | `DISTINCT` only | [DQL's own `AVG`, `COUNT`, `MAX`, `MIN` and `SUM`](https://www.doctrine-project.org/projects/doctrine-orm/en/current/reference/dql-doctrine-query-language.html#aggregate-expressions) |
 
-The sort items are DQL `ORDER BY` items, which [have no `NULLS FIRST` or `NULLS LAST`](https://www.doctrine-project.org/projects/doctrine-orm/en/current/reference/dql-doctrine-query-language.html#items). The aggregated value is a field, a string, a parameter or a function call; arithmetic stops the parser at the operator with an error. To overcome this, wrap it in a function that takes arithmetic, such as `CAST`:
+The sort items are DQL `ORDER BY` items, each with an optional `NULLS FIRST` or `NULLS LAST` at the end, as in `ARRAY_AGG(s.reference ORDER BY s.placedAt DESC NULLS LAST)`. The query's own `ORDER BY` [has neither](https://www.doctrine-project.org/projects/doctrine-orm/en/current/reference/dql-doctrine-query-language.html#items). The aggregated value is a field, a string, a parameter or a function call; arithmetic stops the parser at the operator with an error. To overcome this, wrap it in a function that takes arithmetic, such as `CAST`:
 
 ```dql
 SELECT ARRAY_AGG(CAST(s.amount * 2 AS NUMERIC)) AS doubled FROM App\Entity\Sale s
