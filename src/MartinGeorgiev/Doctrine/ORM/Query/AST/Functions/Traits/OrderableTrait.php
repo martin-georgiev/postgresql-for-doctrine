@@ -20,9 +20,18 @@ use MartinGeorgiev\Utils\DoctrineOrm;
  */
 trait OrderableTrait
 {
+    use KeywordIdentifierTrait;
+
     protected Node $expression;
 
     protected ?OrderByClause $orderByClause = null;
+
+    /**
+     * Doctrine's OrderByItem has no slot for the nulls order, so it is kept here at the position of its item.
+     *
+     * @var list<'FIRST'|'LAST'|null>
+     */
+    private array $nullsOrders = [];
 
     protected function parseOrderByClause(Parser $parser): void
     {
@@ -30,8 +39,54 @@ trait OrderableTrait
         $lexer = $parser->getLexer();
 
         if ($lexer->isNextToken($shouldUseLexer ? Lexer::T_ORDER : TokenType::T_ORDER)) {
-            $this->orderByClause = $parser->OrderByClause();
+            $this->orderByClause = $this->parseRequiredOrderByClause($parser);
         }
+    }
+
+    protected function parseRequiredOrderByClause(Parser $parser): OrderByClause
+    {
+        $shouldUseLexer = DoctrineOrm::isPre219();
+        $lexer = $parser->getLexer();
+
+        $parser->match($shouldUseLexer ? Lexer::T_ORDER : TokenType::T_ORDER);
+        $parser->match($shouldUseLexer ? Lexer::T_BY : TokenType::T_BY);
+
+        $orderByItems = [$parser->OrderByItem()];
+        $nullsOrders = [$this->parseNullsOrder($parser)];
+
+        while ($lexer->isNextToken($shouldUseLexer ? Lexer::T_COMMA : TokenType::T_COMMA)) {
+            $parser->match($shouldUseLexer ? Lexer::T_COMMA : TokenType::T_COMMA);
+
+            $orderByItems[] = $parser->OrderByItem();
+            $nullsOrders[] = $this->parseNullsOrder($parser);
+        }
+
+        $this->nullsOrders = $nullsOrders;
+
+        return new OrderByClause($orderByItems);
+    }
+
+    /**
+     * @return 'FIRST'|'LAST'|null
+     */
+    private function parseNullsOrder(Parser $parser): ?string
+    {
+        $lexer = $parser->getLexer();
+        if (!$this->isKeywordIdentifier($lexer->lookahead, 'NULLS')) {
+            return null;
+        }
+
+        $this->matchKeywordIdentifier($parser, 'NULLS');
+
+        foreach (['FIRST', 'LAST'] as $nullsOrder) {
+            if ($this->isKeywordIdentifier($lexer->lookahead, $nullsOrder)) {
+                $this->matchKeywordIdentifier($parser, $nullsOrder);
+
+                return $nullsOrder;
+            }
+        }
+
+        $parser->syntaxError('FIRST or LAST');
     }
 
     protected function getOptionalOrderByClause(SqlWalker $sqlWalker): string
@@ -50,7 +105,7 @@ trait OrderableTrait
     private function walkOrderByClauseLeavingTheOuterQueryOrderIntact(SqlWalker $sqlWalker, OrderByClause $orderByClause): string
     {
         $orderByItems = \array_map(
-            static function (OrderByItem $orderByItem) use ($sqlWalker): string {
+            static function (OrderByItem $orderByItem, ?string $nullsOrder) use ($sqlWalker): string {
                 $expression = $orderByItem->expression;
                 $isASelectListAlias = !$expression instanceof Node;
                 if ($isASelectListAlias) {
@@ -59,9 +114,10 @@ trait OrderableTrait
 
                 $sql = $expression->dispatch($sqlWalker);
 
-                return ($expression instanceof Subselect ? '('.$sql.')' : $sql).' '.\strtoupper($orderByItem->type);
+                return ($expression instanceof Subselect ? '('.$sql.')' : $sql).' '.\strtoupper($orderByItem->type).($nullsOrder === null ? '' : ' NULLS '.$nullsOrder);
             },
-            $orderByClause->orderByItems
+            $orderByClause->orderByItems,
+            $this->nullsOrders
         );
 
         return 'ORDER BY '.\implode(', ', $orderByItems);

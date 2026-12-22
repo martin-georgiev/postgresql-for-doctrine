@@ -423,6 +423,7 @@ doctrine:
                         ANY_ON_RIGHT_EXISTS_ON_LEFT: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\AnyOnTheRightExistsOnTheLeft # ?|
                         RETURNS_VALUE_FOR_JSON_VALUE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\ReturnsValueForJsonValue # @?
                         DELETE_AT_PATH: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\DeleteAtPath # #-
+                        DELETE_KEY: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\DeleteKey # -
 
                         # array and string specific functions
                         IN_ARRAY: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\InArray
@@ -575,11 +576,18 @@ doctrine:
                         DATERANGE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Daterange
                         INT4RANGE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Int4range
                         INT8RANGE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Int8range
+                        IS_ADJACENT_TO: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\IsAdjacentTo # -|-
+                        ISEMPTY: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\IsEmpty
+                        LOWER_INC: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\LowerInc
+                        LOWER_INF: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\LowerInf
                         MULTIRANGE_MINUS_MULTI: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\MultirangeMinusMulti
                         NUMRANGE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Numrange
+                        RANGE_MERGE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\RangeMerge
                         RANGE_MINUS_MULTI: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\RangeMinusMulti
                         TSRANGE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Tsrange
                         TSTZRANGE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Tstzrange
+                        UPPER_INC: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\UpperInc
+                        UPPER_INF: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\UpperInf
                         
                         # Arithmetic functions
                         CBRT: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Cbrt
@@ -656,9 +664,13 @@ doctrine:
                         DISTANCE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Distance
 
                         # vector distance functions
-                        COSINE_DISTANCE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\CosineDistance
+                        COSINE_DISTANCE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\CosineDistance # <=>
+                        HAMMING_DISTANCE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\HammingDistance # <~>
                         INNER_PRODUCT: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\InnerProduct
-                        L2_DISTANCE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\L2Distance
+                        JACCARD_DISTANCE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\JaccardDistance # <%>
+                        L1_DISTANCE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\L1Distance # <+>
+                        L2_DISTANCE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\L2Distance # <->
+                        NEGATIVE_INNER_PRODUCT: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\NegativeInnerProduct # <#>
 
                         # ltree functions
                         INDEX: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Ltree\Index
@@ -858,6 +870,8 @@ doctrine:
                         FAMILY: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\Family
                         HOST: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\Host
                         HOSTMASK: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\Hostmask
+                        INET_CONTAINED_BY_OR_EQUALS: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\InetContainedByOrEquals # <<=
+                        INET_CONTAINS_OR_EQUALS: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\InetContainsOrEquals # >>=
                         INET_MERGE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\InetMerge
                         INET_SAME_FAMILY: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\InetSameFamily
                         MASKLEN: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\Masklen
