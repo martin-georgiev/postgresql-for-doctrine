@@ -43,7 +43,7 @@ Each category has its own page:
 [Mathematical and statistical functions](MATHEMATICAL-FUNCTIONS.md): arithmetic, rounding, trigonometry, random numbers, the bitwise and boolean aggregates (`BIT_AND`, `BOOL_OR`, `EVERY`, …) and the statistical aggregates (`CORR`, `STDDEV`, `PERCENTILE_CONT`, `MODE`, …).
 
 ### Utility functions
-[Utility functions](UTILITY-FUNCTIONS.md): type casting (`CAST`), formatting (`TO_CHAR`, `TO_NUMBER`), NULL checks (`ERROR_ON_NULL`), and UUID generation and inspection (`GEN_RANDOM_UUID`, `UUIDV4`, `UUIDV7`, `UUID_EXTRACT_TIMESTAMP`, `UUID_EXTRACT_VERSION`).
+[Utility functions](UTILITY-FUNCTIONS.md): type casting (`CAST`), formatting (`TO_CHAR`, `TO_NUMBER`), NULL checks (`ERROR_ON_NULL`, `NUM_NULLS`), and UUID generation and inspection (`GEN_RANDOM_UUID`, `UUIDV4`, `UUIDV7`, `UUID_EXTRACT_TIMESTAMP`, `UUID_EXTRACT_VERSION`).
 
 ### XML functions
 [XML functions](XML-FUNCTIONS.md): aggregation (`XMLAGG`), well-formedness checks (`XML_IS_WELL_FORMED`, `XML_IS_WELL_FORMED_DOCUMENT`, `XML_IS_WELL_FORMED_CONTENT`), construction (`XMLTEXT`, `XMLCOMMENT`, `XMLCONCAT`, `XMLPI`), serialization (`XMLSERIALIZE`) and XPath (`XPATH`, `XPATH_EXISTS`, `XMLEXISTS`).
@@ -52,7 +52,7 @@ Each category has its own page:
 [Window functions](WINDOW-FUNCTIONS.md): `OVER` for running any aggregate over a window, with frame clauses, the ranking functions `ROW_NUMBER`, `RANK`, `DENSE_RANK`, `PERCENT_RANK`, `CUME_DIST` and `NTILE`, and the value functions `LAG`, `LEAD`, `FIRST_VALUE`, `LAST_VALUE` and `NTH_VALUE`.
 
 ### Network address functions
-[Network address functions](NETWORK-FUNCTIONS.md): taking an `inet` or `cidr` value apart (`HOST`, `BROADCAST`, `NETWORK`, `NETMASK`, `HOSTMASK`), reading it (`FAMILY`, `MASKLEN`, `ABBREV`), combining two (`INET_MERGE`, `INET_SAME_FAMILY`) and changing the mask (`SET_MASKLEN`).
+[Network address functions](NETWORK-FUNCTIONS.md): taking an `inet` or `cidr` value apart (`HOST`, `BROADCAST`, `NETWORK`, `NETMASK`, `HOSTMASK`), reading it (`FAMILY`, `MASKLEN`, `ABBREV`), testing containment (`INET_CONTAINED_BY_OR_EQUALS`, `INET_CONTAINS_OR_EQUALS`), combining two (`INET_MERGE`, `INET_SAME_FAMILY`) and changing the mask (`SET_MASKLEN`).
 
 ### Hstore functions (requires [hstore](https://www.postgresql.org/docs/18/hstore.html) extension)
 [Hstore functions](HSTORE-FUNCTIONS.md): keys and values as arrays or sets (`HSTORE_AKEYS`, `HSTORE_SKEYS`, `HSTORE_AVALS`, `HSTORE_SVALS`), `HSTORE_DEFINED`, `HSTORE_DELETE`, and conversion to JSON (`HSTORE_TO_JSON`, `HSTORE_TO_JSON_LOOSE`).
@@ -61,10 +61,20 @@ Each category has its own page:
 [PostgreSQL ltree types](LTREE-TYPE.md): extracting subpaths, path length and position, the longest common ancestor, conversion to and from text, and the `lquery` and `ltxtquery` match operators.
 
 ### Vector distance functions (requires [pgvector](https://github.com/pgvector/pgvector) extension)
-Distance functions for fixed-dimension float vectors stored with the `vector` type:
+Distance functions for fixed-dimension float vectors stored with the `vector` type, and for bit strings stored with the `bit` type:
 - `L2_DISTANCE` - Euclidean (L2) distance between two vectors
 - `COSINE_DISTANCE` - Cosine distance between two vectors
 - `INNER_PRODUCT` - Inner (dot) product of two vectors
+- `NEGATIVE_INNER_PRODUCT` (`<#>`) - Inner product negated, for sorting
+- `L1_DISTANCE` (`<+>`) - L1 (taxicab) distance between two vectors
+- `HAMMING_DISTANCE` (`<~>`) - Number of differing bits between two bit strings
+- `JACCARD_DISTANCE` (`<%>`) - Jaccard distance between two bit strings
+
+An ascending `ORDER BY` on any of them except `INNER_PRODUCT` can use an HNSW index when the query has a limit (`setMaxResults()`). For the inner product, sort by `NEGATIVE_INNER_PRODUCT`. IVFFlat indexes work the same way, but not for `L1_DISTANCE` and `JACCARD_DISTANCE`.
+
+`L1_DISTANCE`, `HAMMING_DISTANCE` and `JACCARD_DISTANCE` need pgvector 0.7.0 or later.
+
+An ascending `ORDER BY` on `L2_DISTANCE` or `COSINE_DISTANCE` can use an HNSW or IVFFlat index when the query has a limit (`setMaxResults()`).
 
 ## Quick reference
 
@@ -79,6 +89,7 @@ Distance functions for fixed-dimension float vectors stored with the `vector` ty
 
 **JSON Operations:** ([full list](ARRAY-AND-JSON-FUNCTIONS.md))
 - `JSON_GET_FIELD_AS_TEXT` (`->>`) - Extract JSON field as text
+- `DELETE_KEY` (`-`) - Delete a key, or several, from a `jsonb` object, or matching strings from an array
 - `JSON_BUILD_OBJECT` - Build JSON objects
 - `JSON` - Parse text as JSON, optionally rejecting repeated keys (`WITH UNIQUE KEYS`)
 - `JSONB_PATH_EXISTS` - Test JSON path existence
@@ -101,6 +112,7 @@ Distance functions for fixed-dimension float vectors stored with the `vector` ty
 - `QUOTE_IDENT`/`QUOTE_LITERAL`/`QUOTE_NULLABLE` - Quote SQL identifiers and literals
 - `REGEXP` (`~`) - Regular expression matching
 - `REGEXP_SPLIT_TO_ARRAY` - Split text into an array at each regular expression match
+- `REPLACE` - Replace every occurrence of a substring
 - `STARTS_WITH` - Test if text starts with a substring
 - `STRPOS` - Find position of substring
 - `TRANSLATE` - Replace characters in a string
@@ -116,9 +128,14 @@ Distance functions for fixed-dimension float vectors stored with the `vector` ty
 - `DATE_ADD` - Add interval to date
 - `DATE_EXTRACT` - Extract date components
 - `DATERANGE` - Create date ranges
+- `IS_ADJACENT_TO` (`-|-`) - Test if ranges are adjacent
+- `ISEMPTY` - Test if a range is empty
 - `ISFINITE` - Test if date/timestamp/interval is finite
 - `JUSTIFY_DAYS`/`JUSTIFY_HOURS`/`JUSTIFY_INTERVAL` - Adjust interval representations
+- `LOWER_INC`/`UPPER_INC` - Test if a range bound is inclusive
+- `LOWER_INF`/`UPPER_INF` - Test if a range has no lower or upper bound
 - `MAKE_INTERVAL` - Build an interval from years, months, weeks, days, hours, minutes and seconds
+- `RANGE_MERGE` - Smallest range that includes two ranges, or a multirange
 - `RANGE_MINUS_MULTI`/`MULTIRANGE_MINUS_MULTI` - Subtract ranges or multiranges without failing on a gap
 - `STATEMENT_TIMESTAMP` - Timestamp of current SQL statement
 - `TRANSACTION_TIMESTAMP` - Timestamp of current transaction
@@ -140,6 +157,7 @@ Distance functions for fixed-dimension float vectors stored with the `vector` ty
 - `TO_NUMBER` - Parse formatted text as numbers
 - `TO_HEX`/`TO_BIN`/`TO_OCT` - Write an integer in hexadecimal, binary or octal
 - `ERROR_ON_NULL` - Return a value, or fail the query when it is NULL
+- `NUM_NULLS` - Count the NULL arguments
 - `GEN_RANDOM_UUID` - Generate a random UUID (version 4)
 - `UUIDV4` - Explicit UUID version 4 generation
 - `UUIDV7` - Generate a UUID (version 7) that sorts by creation time
@@ -150,6 +168,7 @@ Distance functions for fixed-dimension float vectors stored with the `vector` ty
 - `HOST`/`NETWORK`/`BROADCAST` - Extract address parts
 - `MASKLEN`/`NETMASK`/`HOSTMASK` - Mask information
 - `INET_MERGE` - Smallest network containing two addresses
+- `INET_CONTAINED_BY_OR_EQUALS` (`<<=`)/`INET_CONTAINS_OR_EQUALS` (`>>=`) - Test subnet containment
 
 **Hstore Operations:** ([full list](HSTORE-FUNCTIONS.md))
 - `HSTORE_AKEYS` - Return hstore keys as an array
@@ -173,6 +192,9 @@ Distance functions for fixed-dimension float vectors stored with the `vector` ty
 - `L2_DISTANCE` - Euclidean distance between vectors
 - `COSINE_DISTANCE` - Cosine distance between vectors
 - `INNER_PRODUCT` - Inner product of two vectors
+- `NEGATIVE_INNER_PRODUCT` - Negated inner product, for sorting
+- `L1_DISTANCE` - L1 distance between vectors
+- `HAMMING_DISTANCE`/`JACCARD_DISTANCE` - Distances between bit strings
 
 **Composite Types:**
 - `COMPOSITE_FIELD` - Access a field from a PostgreSQL composite type column → [Examples](USE-CASES-AND-EXAMPLES.md#using-postgresql-composite-types)

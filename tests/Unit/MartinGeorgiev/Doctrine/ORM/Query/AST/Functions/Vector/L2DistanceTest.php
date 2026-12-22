@@ -20,8 +20,9 @@ final class L2DistanceTest extends TestCase
     protected function getExpectedSqlStatements(): array
     {
         return [
-            'calculates l2 distance between two column vectors' => 'SELECT l2_distance(c0_.vector1, c0_.vector2) AS sclr_0 FROM ContainsVectors c0_',
-            'calculates l2 distance between column and literal vector' => "SELECT l2_distance(c0_.vector1, '[1,2,3]') AS sclr_0 FROM ContainsVectors c0_",
+            'calculates l2 distance between two column vectors' => 'SELECT (c0_.vector1 <-> (c0_.vector2)) AS sclr_0 FROM ContainsVectors c0_',
+            'calculates l2 distance between column and literal vector' => "SELECT (c0_.vector1 <-> ('[1,2,3]')) AS sclr_0 FROM ContainsVectors c0_",
+            'calculates l2 distance to a concatenated vector' => 'SELECT (c0_.vector1 <-> (c0_.vector1 || c0_.vector2)) AS sclr_0 FROM ContainsVectors c0_',
         ];
     }
 
@@ -30,6 +31,7 @@ final class L2DistanceTest extends TestCase
         return [
             'calculates l2 distance between two column vectors' => \sprintf('SELECT L2_DISTANCE(e.vector1, e.vector2) FROM %s e', ContainsVectors::class),
             'calculates l2 distance between column and literal vector' => \sprintf("SELECT L2_DISTANCE(e.vector1, '[1,2,3]') FROM %s e", ContainsVectors::class),
+            'calculates l2 distance to a concatenated vector' => \sprintf('SELECT L2_DISTANCE(e.vector1, CONCAT(e.vector1, e.vector2)) FROM %s e', ContainsVectors::class),
         ];
     }
 }
