@@ -105,8 +105,16 @@ These functions return properties and information about geometries.
 | ST_SRID | ST_SRID | Returns the spatial reference identifier of a geometry | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_SRID` |
 | ST_StartPoint | ST_STARTPOINT | Returns the first point of a geometry | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_StartPoint` |
 | ST_X | ST_X | Returns the X coordinate of a Point | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_X` |
+| ST_XMax | ST_XMAX | Returns the maximum X coordinate of a geometry or bounding box | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_XMax` |
+| ST_XMin | ST_XMIN | Returns the minimum X coordinate of a geometry or bounding box | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_XMin` |
 | ST_Y | ST_Y | Returns the Y coordinate of a Point | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Y` |
+| ST_YMax | ST_YMAX | Returns the maximum Y coordinate of a geometry or bounding box | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_YMax` |
+| ST_YMin | ST_YMIN | Returns the minimum Y coordinate of a geometry or bounding box | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_YMin` |
 | ST_Z | ST_Z | Returns the Z coordinate of a Point | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Z` |
+| ST_ZMax | ST_ZMAX | Returns the maximum Z coordinate of a geometry or bounding box | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_ZMax` |
+| ST_ZMin | ST_ZMIN | Returns the minimum Z coordinate of a geometry or bounding box | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_ZMin` |
+
+`ST_XMIN` to `ST_ZMAX` read a string literal or a parameter as `BOX3D(...)`, so wrap WKT in `ST_GEOMFROMTEXT`. They do not take `geography`.
 
 ## PostGIS measurement functions
 
@@ -187,6 +195,14 @@ These functions read and write the OGC Well-Known Text (WKT) representation and 
 | ST_GeomFromEWKT | ST_GEOMFROMEWKT | Creates a geometry from an EWKT representation, taking the SRID from the prefix | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_GeomFromEWKT` |
 | ST_AsText | ST_ASTEXT | Returns the geometry or geography as WKT, without the SRID | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_AsText` |
 | ST_AsEWKT | ST_ASEWKT | Returns the geometry or geography as EWKT, with the SRID | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_AsEWKT` |
+
+## PostGIS aggregate functions
+
+| PostgreSQL functions | Register for DQL as | Description | Implemented by |
+|---|---|---|---|
+| ST_Extent | ST_EXTENT | Aggregates geometries into their 2D bounding box | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Extent` |
+
+`ST_EXTENT` returns a string such as `BOX(0 0,1 1)`, without an SRID. To read one edge, wrap it: `ST_XMIN(ST_EXTENT(e.geometry))`. The box is 2D, so `ST_ZMIN` and `ST_ZMAX` mean nothing on it.
 
 ## PostGIS geometry processing functions
 
@@ -294,6 +310,10 @@ WHERE ST_Contains(e.polygon, ST_GeomFromText('POINT(1 2)', 4326)) = TRUE
 SELECT e FROM Entity e
 WHERE ST_Contains(e.polygon, ST_GeomFromEWKT('SRID=4326;POINT(1 2)')) = TRUE
 -- → Entity {id: 1}
+
+-- ST_Extent is an aggregate; wrap it to read one edge of the box
+SELECT ST_Extent(e.geometry) as extent, ST_XMin(ST_Extent(e.geometry)) as west FROM Entity e
+-- → ['extent' => 'BOX(-3 0,700 1.123456)', 'west' => -3.0]
 
 -- Parameters bind inside spatial functions as usual
 SELECT e FROM Entity e

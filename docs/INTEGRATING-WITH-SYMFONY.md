@@ -737,6 +737,7 @@ doctrine:
                         ST_ENDPOINT: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_EndPoint
                         ST_ENVELOPE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Envelope
                         ST_EQUALS: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Equals
+                        ST_EXTENT: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Extent
                         ST_EXTERIORRING: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_ExteriorRing
                         ST_FLIPCOORDINATES: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_FlipCoordinates
                         ST_FORCE2D: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Force2D
@@ -820,8 +821,14 @@ doctrine:
                         ST_VORONOIPOLYGONS: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_VoronoiPolygons
                         ST_WITHIN: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Within
                         ST_X: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_X
+                        ST_XMAX: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_XMax
+                        ST_XMIN: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_XMin
                         ST_Y: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Y
+                        ST_YMAX: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_YMax
+                        ST_YMIN: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_YMin
                         ST_Z: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Z
+                        ST_ZMAX: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_ZMax
+                        ST_ZMIN: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_ZMin
 
                         # PostGIS operators
                         BOUNDING_BOX_DISTANCE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\BoundingBoxDistance # <#>

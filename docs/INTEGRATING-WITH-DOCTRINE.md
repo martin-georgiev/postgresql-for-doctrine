@@ -509,6 +509,7 @@ $configuration->addCustomStringFunction('ST_DWITHIN', MartinGeorgiev\Doctrine\OR
 $configuration->addCustomStringFunction('ST_ENDPOINT', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_EndPoint::class);
 $configuration->addCustomStringFunction('ST_ENVELOPE', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Envelope::class);
 $configuration->addCustomStringFunction('ST_EQUALS', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Equals::class);
+$configuration->addCustomStringFunction('ST_EXTENT', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Extent::class);
 $configuration->addCustomStringFunction('ST_EXTERIORRING', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_ExteriorRing::class);
 $configuration->addCustomStringFunction('ST_FLIPCOORDINATES', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_FlipCoordinates::class);
 $configuration->addCustomStringFunction('ST_FORCE2D', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Force2D::class);
@@ -592,8 +593,14 @@ $configuration->addCustomStringFunction('ST_UNION', MartinGeorgiev\Doctrine\ORM\
 $configuration->addCustomStringFunction('ST_VORONOIPOLYGONS', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_VoronoiPolygons::class);
 $configuration->addCustomStringFunction('ST_WITHIN', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Within::class);
 $configuration->addCustomStringFunction('ST_X', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_X::class);
+$configuration->addCustomStringFunction('ST_XMAX', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_XMax::class);
+$configuration->addCustomStringFunction('ST_XMIN', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_XMin::class);
 $configuration->addCustomStringFunction('ST_Y', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Y::class);
+$configuration->addCustomStringFunction('ST_YMAX', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_YMax::class);
+$configuration->addCustomStringFunction('ST_YMIN', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_YMin::class);
 $configuration->addCustomStringFunction('ST_Z', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Z::class);
+$configuration->addCustomStringFunction('ST_ZMAX', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_ZMax::class);
+$configuration->addCustomStringFunction('ST_ZMIN', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_ZMin::class);
 
 # PostGIS operators
 $configuration->addCustomStringFunction('BOUNDING_BOX_DISTANCE', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\BoundingBoxDistance::class); # <#>
