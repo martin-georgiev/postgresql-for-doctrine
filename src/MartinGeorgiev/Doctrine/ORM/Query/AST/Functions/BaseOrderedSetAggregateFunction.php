@@ -9,8 +9,8 @@ use Doctrine\ORM\Query\Lexer;
 use Doctrine\ORM\Query\Parser;
 use Doctrine\ORM\Query\SqlWalker;
 use Doctrine\ORM\Query\TokenType;
+use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Traits\KeywordIdentifierTrait;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Traits\OrderableTrait;
-use MartinGeorgiev\Utils\DoctrineLexer;
 use MartinGeorgiev\Utils\DoctrineOrm;
 
 /**
@@ -22,6 +22,7 @@ use MartinGeorgiev\Utils\DoctrineOrm;
  */
 abstract class BaseOrderedSetAggregateFunction extends BaseFunction implements AggregateFunction
 {
+    use KeywordIdentifierTrait;
     use OrderableTrait;
 
     public function parse(Parser $parser): void
@@ -35,9 +36,7 @@ abstract class BaseOrderedSetAggregateFunction extends BaseFunction implements A
 
         $this->feedParserWithNodes($parser);
 
-        $lookaheadValue = DoctrineLexer::getLookaheadValue($parser->getLexer());
-        $isWithinKeyword = \is_string($lookaheadValue) && \strtoupper($lookaheadValue) === 'WITHIN';
-        if (!$isWithinKeyword) {
+        if (!$this->isKeywordIdentifier($parser->getLexer()->lookahead, 'WITHIN')) {
             $parser->syntaxError('WITHIN GROUP');
         }
 

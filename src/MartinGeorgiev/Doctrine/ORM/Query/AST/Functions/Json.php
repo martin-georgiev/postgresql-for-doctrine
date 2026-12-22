@@ -10,7 +10,7 @@ use Doctrine\ORM\Query\Lexer;
 use Doctrine\ORM\Query\Parser;
 use Doctrine\ORM\Query\SqlWalker;
 use Doctrine\ORM\Query\TokenType;
-use MartinGeorgiev\Utils\DoctrineLexer;
+use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Traits\KeywordIdentifierTrait;
 use MartinGeorgiev\Utils\DoctrineOrm;
 
 /**
@@ -30,6 +30,8 @@ use MartinGeorgiev\Utils\DoctrineOrm;
  */
 class Json extends FunctionNode
 {
+    use KeywordIdentifierTrait;
+
     public Node $expression;
 
     public bool $withUniqueKeys = false;
@@ -46,38 +48,15 @@ class Json extends FunctionNode
         $lexer = $parser->getLexer();
         if ($lexer->isNextToken($shouldUseLexer ? Lexer::T_WITH : TokenType::T_WITH)) {
             $parser->match($shouldUseLexer ? Lexer::T_WITH : TokenType::T_WITH);
-            $this->matchKeyword($parser, 'UNIQUE');
-            if ($this->isNextKeyword($parser, 'KEYS')) {
-                $this->matchKeyword($parser, 'KEYS');
+            $this->matchKeywordIdentifier($parser, 'UNIQUE');
+            if ($this->isKeywordIdentifier($lexer->lookahead, 'KEYS')) {
+                $this->matchKeywordIdentifier($parser, 'KEYS');
             }
 
             $this->withUniqueKeys = true;
         }
 
         $parser->match($shouldUseLexer ? Lexer::T_CLOSE_PARENTHESIS : TokenType::T_CLOSE_PARENTHESIS);
-    }
-
-    /**
-     * DQL does not know UNIQUE or KEYS, so the lexer hands them over as identifiers.
-     */
-    private function isNextKeyword(Parser $parser, string $keyword): bool
-    {
-        $lexer = $parser->getLexer();
-        $identifierType = DoctrineOrm::isPre219() ? Lexer::T_IDENTIFIER : TokenType::T_IDENTIFIER;
-        $value = DoctrineLexer::getLookaheadValue($lexer);
-
-        return DoctrineLexer::getLookaheadType($lexer) === $identifierType
-            && \is_string($value)
-            && \strtoupper($value) === $keyword;
-    }
-
-    private function matchKeyword(Parser $parser, string $keyword): void
-    {
-        if (!$this->isNextKeyword($parser, $keyword)) {
-            $parser->syntaxError($keyword);
-        }
-
-        $parser->match(DoctrineOrm::isPre219() ? Lexer::T_IDENTIFIER : TokenType::T_IDENTIFIER);
     }
 
     public function getSql(SqlWalker $sqlWalker): string
