@@ -657,8 +657,12 @@ doctrine:
 
                         # vector distance functions
                         COSINE_DISTANCE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\CosineDistance # <=>
+                        HAMMING_DISTANCE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\HammingDistance # <~>
                         INNER_PRODUCT: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\InnerProduct
+                        JACCARD_DISTANCE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\JaccardDistance # <%>
+                        L1_DISTANCE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\L1Distance # <+>
                         L2_DISTANCE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\L2Distance # <->
+                        NEGATIVE_INNER_PRODUCT: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\NegativeInnerProduct # <#>
 
                         # ltree functions
                         INDEX: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Ltree\Index

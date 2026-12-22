@@ -61,10 +61,18 @@ Each category has its own page:
 [PostgreSQL ltree types](LTREE-TYPE.md): extracting subpaths, path length and position, the longest common ancestor, conversion to and from text, and the `lquery` and `ltxtquery` match operators.
 
 ### Vector distance functions (requires [pgvector](https://github.com/pgvector/pgvector) extension)
-Distance functions for fixed-dimension float vectors stored with the `vector` type:
+Distance functions for fixed-dimension float vectors stored with the `vector` type, and for bit strings stored with the `bit` type:
 - `L2_DISTANCE` - Euclidean (L2) distance between two vectors
 - `COSINE_DISTANCE` - Cosine distance between two vectors
 - `INNER_PRODUCT` - Inner (dot) product of two vectors
+- `NEGATIVE_INNER_PRODUCT` (`<#>`) - Inner product negated, for sorting
+- `L1_DISTANCE` (`<+>`) - L1 (taxicab) distance between two vectors
+- `HAMMING_DISTANCE` (`<~>`) - Number of differing bits between two bit strings
+- `JACCARD_DISTANCE` (`<%>`) - Jaccard distance between two bit strings
+
+An ascending `ORDER BY` on any of them except `INNER_PRODUCT` can use an HNSW index when the query has a limit (`setMaxResults()`). For the inner product, sort by `NEGATIVE_INNER_PRODUCT`. IVFFlat indexes work the same way, but not for `L1_DISTANCE` and `JACCARD_DISTANCE`.
+
+`L1_DISTANCE`, `HAMMING_DISTANCE` and `JACCARD_DISTANCE` need pgvector 0.7.0 or later.
 
 An ascending `ORDER BY` on `L2_DISTANCE` or `COSINE_DISTANCE` can use an HNSW or IVFFlat index when the query has a limit (`setMaxResults()`).
 
@@ -174,6 +182,9 @@ An ascending `ORDER BY` on `L2_DISTANCE` or `COSINE_DISTANCE` can use an HNSW or
 - `L2_DISTANCE` - Euclidean distance between vectors
 - `COSINE_DISTANCE` - Cosine distance between vectors
 - `INNER_PRODUCT` - Inner product of two vectors
+- `NEGATIVE_INNER_PRODUCT` - Negated inner product, for sorting
+- `L1_DISTANCE` - L1 distance between vectors
+- `HAMMING_DISTANCE`/`JACCARD_DISTANCE` - Distances between bit strings
 
 **Composite Types:**
 - `COMPOSITE_FIELD` - Access a field from a PostgreSQL composite type column → [Examples](USE-CASES-AND-EXAMPLES.md#using-postgresql-composite-types)
