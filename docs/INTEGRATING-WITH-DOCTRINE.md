@@ -685,7 +685,9 @@ $configuration->addCustomStringFunction('XML_IS_WELL_FORMED_DOCUMENT', MartinGeo
 $configuration->addCustomStringFunction('XMLAGG', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\XmlAgg::class);
 $configuration->addCustomStringFunction('XMLCOMMENT', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\XmlComment::class);
 $configuration->addCustomStringFunction('XMLCONCAT', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\XmlConcat::class);
+$configuration->addCustomStringFunction('XMLELEMENT', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\XmlElement::class);
 $configuration->addCustomStringFunction('XMLEXISTS', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\XmlExists::class);
+$configuration->addCustomStringFunction('XMLFOREST', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\XmlForest::class);
 $configuration->addCustomStringFunction('XMLPI', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\XmlPi::class);
 $configuration->addCustomStringFunction('XMLSERIALIZE', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\XmlSerialize::class);
 $configuration->addCustomStringFunction('XMLTEXT', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\XmlText::class);
