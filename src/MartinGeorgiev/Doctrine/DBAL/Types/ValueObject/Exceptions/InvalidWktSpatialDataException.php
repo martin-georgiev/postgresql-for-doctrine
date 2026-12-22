@@ -47,7 +47,7 @@ final class InvalidWktSpatialDataException extends \InvalidArgumentException
 
     public static function forUnsupportedGeometryType(string $type): self
     {
-        $supportedTypes = \array_map(static fn (GeometryType $geometryType) => $geometryType->value, GeometryType::cases());
+        $supportedTypes = \array_map(static fn (GeometryType $geometryType): string => $geometryType->value, GeometryType::cases());
 
         return new self(\sprintf(
             'Unsupported geometry type: %s. Supported types: %s',

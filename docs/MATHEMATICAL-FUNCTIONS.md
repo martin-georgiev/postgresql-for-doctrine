@@ -120,7 +120,7 @@ In SQL, an [ordered-set aggregate](https://www.postgresql.org/docs/18/functions-
 | `mode() WITHIN GROUP (ORDER BY e.status)` | `MODE(WITHIN GROUP ORDER BY e.status)` |
 
 - No comma between the fraction and `WITHIN GROUP`, and no parentheses around `ORDER BY ...`. `MODE` takes no fraction, so its call starts straight with `WITHIN GROUP`.
-- `ORDER BY` takes exactly one item, optionally with `ASC` / `DESC`. PostgreSQL rejects more than one, and DQL does not accept a literal there.
+- `ORDER BY` takes exactly one item, optionally with `ASC` / `DESC` and then `NULLS FIRST` / `NULLS LAST`. PostgreSQL rejects more than one, and DQL does not accept a literal there. These aggregates ignore NULLs, so the nulls order does not change the result.
 - The fraction is a literal, a parameter, or an expression over columns listed in `GROUP BY`. PostgreSQL rejects a fraction that reads an ungrouped column.
 
 ## Utility and miscellaneous functions
