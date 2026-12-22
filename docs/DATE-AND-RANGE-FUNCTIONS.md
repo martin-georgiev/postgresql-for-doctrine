@@ -54,6 +54,7 @@ PostgreSQL provides several range types for representing ranges of values. These
 | lower_inf | LOWER_INF | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\LowerInf` |
 | multirange_minus_multi | MULTIRANGE_MINUS_MULTI | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\MultirangeMinusMulti` |
 | numrange | NUMRANGE | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Numrange` |
+| range_merge | RANGE_MERGE | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\RangeMerge` |
 | range_minus_multi | RANGE_MINUS_MULTI | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\RangeMinusMulti` |
 | tsrange | TSRANGE | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Tsrange` |
 | tstzrange | TSTZRANGE | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Tstzrange` |
@@ -75,13 +76,16 @@ These aggregate functions operate on range values.
 
 ## Range operators
 
-Range types work with the general operators for containment and overlap testing:
+Range types work with the general operators for containment, overlap and adjacency testing:
 
 | PostgreSQL operator | Register for DQL as | Description | Implemented by |
 |---|---|---|---|
 | @> | CONTAINS | Tests if range contains element or other range | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Contains` |
 | <@ | IS_CONTAINED_BY | Tests if element or range is contained by range | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\IsContainedBy` |
 | && | OVERLAPS | Tests if ranges overlap | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Overlaps` |
+| -\|- | IS_ADJACENT_TO | Tests if ranges are adjacent | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\IsAdjacentTo` |
+
+`IS_ADJACENT_TO` and `RANGE_MERGE` need at least one typed operand, such as a field or a constructor like `INT4RANGE`. `RANGE_MERGE` takes two ranges or one multirange.
 
 ## Usage examples
 
@@ -141,6 +145,14 @@ SELECT RANGE_MINUS_MULTI(e.active_period, DATERANGE('2023-04-01', '2023-05-01'))
 -- → ['remaining' => '[2023-03-01,2023-04-01)']
 --   ['remaining' => '[2023-05-01,2023-06-01)']
 
+-- IS_ADJACENT_TO: the ranges meet with no gap and no shared day
+SELECT e FROM Entity e WHERE IS_ADJACENT_TO(e.active_period, DATERANGE('2023-06-01', '2023-07-01')) = TRUE
+-- → Entity {id: 1}
+
+-- RANGE_MERGE: the result covers the gap between the two ranges too
+SELECT RANGE_MERGE(e.active_period, DATERANGE('2024-03-01', '2024-04-01')) as span FROM Entity e WHERE e.id = 2
+-- → ['span' => '[2024-01-01,2024-04-01)']
+
 -- Group by calendar month using DATE_TRUNC + DATE_ADD
 SELECT TSTZRANGE(DATE_TRUNC('month', e.created_at),
                  DATE_ADD(DATE_TRUNC('month', e.created_at), '1 month')) as month_range,
@@ -176,5 +188,5 @@ PostgreSQL ranges support [different bound types](https://www.postgresql.org/doc
 
 **Tips:**
 - Compare the range operators with `= TRUE` or `= FALSE` in DQL (see [Writing DQL](WRITING-DQL.md#boolean-functions-need-a-comparison)).
-- A [GiST index](https://www.postgresql.org/docs/18/rangetypes.html#RANGETYPES-INDEXING) on a range column speeds up the overlap and containment operators.
+- A [GiST index](https://www.postgresql.org/docs/18/rangetypes.html#RANGETYPES-INDEXING) on a range column speeds up the overlap, containment and adjacency operators.
 - `DATE_PART` and `DATE_EXTRACT` take [any field PostgreSQL knows](https://www.postgresql.org/docs/18/functions-datetime.html#FUNCTIONS-DATETIME-EXTRACT), such as `year`, `month`, `dow` (day of week) and `doy` (day of year).

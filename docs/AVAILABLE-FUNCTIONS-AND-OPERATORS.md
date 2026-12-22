@@ -125,12 +125,14 @@ An ascending `ORDER BY` on `L2_DISTANCE` or `COSINE_DISTANCE` can use an HNSW or
 - `DATE_ADD` - Add interval to date
 - `DATE_EXTRACT` - Extract date components
 - `DATERANGE` - Create date ranges
+- `IS_ADJACENT_TO` (`-|-`) - Test if ranges are adjacent
 - `ISEMPTY` - Test if a range is empty
 - `ISFINITE` - Test if date/timestamp/interval is finite
 - `JUSTIFY_DAYS`/`JUSTIFY_HOURS`/`JUSTIFY_INTERVAL` - Adjust interval representations
 - `LOWER_INC`/`UPPER_INC` - Test if a range bound is inclusive
 - `LOWER_INF`/`UPPER_INF` - Test if a range has no lower or upper bound
 - `MAKE_INTERVAL` - Build an interval from years, months, weeks, days, hours, minutes and seconds
+- `RANGE_MERGE` - Smallest range that includes two ranges, or a multirange
 - `RANGE_MINUS_MULTI`/`MULTIRANGE_MINUS_MULTI` - Subtract ranges or multiranges without failing on a gap
 - `STATEMENT_TIMESTAMP` - Timestamp of current SQL statement
 - `TRANSACTION_TIMESTAMP` - Timestamp of current transaction
