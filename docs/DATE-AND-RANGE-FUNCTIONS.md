@@ -49,12 +49,21 @@ PostgreSQL provides several range types for representing ranges of values. These
 | daterange | DATERANGE | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Daterange` |
 | int4range | INT4RANGE | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Int4range` |
 | int8range | INT8RANGE | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Int8range` |
+| isempty | ISEMPTY | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\IsEmpty` |
+| lower_inc | LOWER_INC | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\LowerInc` |
+| lower_inf | LOWER_INF | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\LowerInf` |
 | multirange_minus_multi | MULTIRANGE_MINUS_MULTI | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\MultirangeMinusMulti` |
 | numrange | NUMRANGE | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Numrange` |
 | range_merge | RANGE_MERGE | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\RangeMerge` |
 | range_minus_multi | RANGE_MINUS_MULTI | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\RangeMinusMulti` |
 | tsrange | TSRANGE | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Tsrange` |
 | tstzrange | TSTZRANGE | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Tstzrange` |
+| upper_inc | UPPER_INC | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\UpperInc` |
+| upper_inf | UPPER_INF | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\UpperInf` |
+
+`ISEMPTY` and the bound tests need a typed operand, such as a field or a constructor like `INT4RANGE`: PostgreSQL cannot tell the type of a lone string literal or parameter.
+
+A range's bounds need no registration: DQL's own `LOWER()` and `UPPER()` return them for a range field, as in `LOWER(e.active_period)`.
 
 ## Range aggregate functions
 

@@ -597,12 +597,17 @@ return [
         'INT4RANGE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Int4range::class,
         'INT8RANGE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Int8range::class,
         'IS_ADJACENT_TO' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\IsAdjacentTo::class, // -|-
+        'ISEMPTY' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\IsEmpty::class,
+        'LOWER_INC' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\LowerInc::class,
+        'LOWER_INF' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\LowerInf::class,
         'MULTIRANGE_MINUS_MULTI' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\MultirangeMinusMulti::class,
         'NUMRANGE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Numrange::class,
         'RANGE_MERGE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\RangeMerge::class,
         'RANGE_MINUS_MULTI' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\RangeMinusMulti::class,
         'TSRANGE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Tsrange::class,
         'TSTZRANGE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Tstzrange::class,
+        'UPPER_INC' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\UpperInc::class,
+        'UPPER_INF' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\UpperInf::class,
         
         # Arithmetic functions
         'CBRT' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Cbrt::class,
