@@ -723,6 +723,7 @@ $configuration->addCustomStringFunction('TO_TIMESTAMP', MartinGeorgiev\Doctrine\
 
 # comparison functions
 $configuration->addCustomStringFunction('ERROR_ON_NULL', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\ErrorOnNull::class);
+$configuration->addCustomStringFunction('NUM_NULLS', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\NumNulls::class);
 
 $connection = DriverManager::getConnection([
     'driver' => 'pdo_pgsql',
