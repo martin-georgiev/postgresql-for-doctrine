@@ -423,6 +423,7 @@ doctrine:
                         ANY_ON_RIGHT_EXISTS_ON_LEFT: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\AnyOnTheRightExistsOnTheLeft # ?|
                         RETURNS_VALUE_FOR_JSON_VALUE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\ReturnsValueForJsonValue # @?
                         DELETE_AT_PATH: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\DeleteAtPath # #-
+                        DELETE_KEY: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\DeleteKey # -
 
                         # array and string specific functions
                         IN_ARRAY: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\InArray
@@ -466,6 +467,7 @@ doctrine:
                         QUOTE_LITERAL: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\QuoteLiteral
                         QUOTE_NULLABLE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\QuoteNullable
                         REPEAT: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Repeat
+                        REPLACE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Replace
                         REVERSE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Reverse
                         RIGHT: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Right
                         RPAD: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Rpad
@@ -575,11 +577,18 @@ doctrine:
                         DATERANGE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Daterange
                         INT4RANGE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Int4range
                         INT8RANGE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Int8range
+                        IS_ADJACENT_TO: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\IsAdjacentTo # -|-
+                        ISEMPTY: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\IsEmpty
+                        LOWER_INC: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\LowerInc
+                        LOWER_INF: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\LowerInf
                         MULTIRANGE_MINUS_MULTI: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\MultirangeMinusMulti
                         NUMRANGE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Numrange
+                        RANGE_MERGE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\RangeMerge
                         RANGE_MINUS_MULTI: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\RangeMinusMulti
                         TSRANGE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Tsrange
                         TSTZRANGE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Tstzrange
+                        UPPER_INC: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\UpperInc
+                        UPPER_INF: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\UpperInf
                         
                         # Arithmetic functions
                         CBRT: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Cbrt
@@ -656,9 +665,13 @@ doctrine:
                         DISTANCE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Distance
 
                         # vector distance functions
-                        COSINE_DISTANCE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\CosineDistance
+                        COSINE_DISTANCE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\CosineDistance # <=>
+                        HAMMING_DISTANCE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\HammingDistance # <~>
                         INNER_PRODUCT: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\InnerProduct
-                        L2_DISTANCE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\L2Distance
+                        JACCARD_DISTANCE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\JaccardDistance # <%>
+                        L1_DISTANCE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\L1Distance # <+>
+                        L2_DISTANCE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\L2Distance # <->
+                        NEGATIVE_INNER_PRODUCT: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\NegativeInnerProduct # <#>
 
                         # ltree functions
                         INDEX: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Ltree\Index
@@ -692,6 +705,7 @@ doctrine:
                         ST_3DLENGTH: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_3DLength
                         ST_3DPERIMETER: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_3DPerimeter
                         ST_AREA: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Area
+                        ST_ASBINARY: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_AsBinary
                         ST_ASEWKT: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_AsEWKT
                         ST_ASGEOJSON: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_AsGeoJSON
                         ST_ASTEXT: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_AsText
@@ -719,10 +733,12 @@ doctrine:
                         ST_DIFFERENCE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Difference
                         ST_DISJOINT: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Disjoint
                         ST_DISTANCE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Distance
+                        ST_DISTANCESPHERE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_DistanceSphere
                         ST_DWITHIN: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_DWithin
                         ST_ENDPOINT: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_EndPoint
                         ST_ENVELOPE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Envelope
                         ST_EQUALS: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Equals
+                        ST_EXTENT: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Extent
                         ST_EXTERIORRING: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_ExteriorRing
                         ST_FLIPCOORDINATES: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_FlipCoordinates
                         ST_FORCE2D: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Force2D
@@ -730,6 +746,7 @@ doctrine:
                         ST_FORCE4D: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Force4D
                         ST_FRECHETDISTANCE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_FrechetDistance
                         ST_GENERATEPOINTS: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_GeneratePoints
+                        ST_GEOHASH: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_GeoHash
                         ST_GEOMETRYN: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_GeometryN
                         ST_GEOMETRYTYPE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_GeometryType
                         ST_GEOMFROMEWKT: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_GeomFromEWKT
@@ -743,6 +760,7 @@ doctrine:
                         ST_INTERSECTS: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Intersects
                         ST_ISCLOSED: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_IsClosed
                         ST_ISEMPTY: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_IsEmpty
+                        ST_ISSIMPLE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_IsSimple
                         ST_ISVALID: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_IsValid
                         ST_ISVALIDREASON: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_IsValidReason
                         ST_LENGTH: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Length
@@ -789,6 +807,7 @@ doctrine:
                         ST_SIMPLIFYPRESERVETOPOLOGY: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_SimplifyPreserveTopology
                         ST_SIMPLIFYVW: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_SimplifyVW
                         ST_SNAP: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Snap
+                        ST_SNAPTOGRID: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_SnapToGrid
                         ST_SPLIT: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Split
                         ST_SRID: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_SRID
                         ST_STARTPOINT: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_StartPoint
@@ -804,8 +823,14 @@ doctrine:
                         ST_VORONOIPOLYGONS: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_VoronoiPolygons
                         ST_WITHIN: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Within
                         ST_X: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_X
+                        ST_XMAX: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_XMax
+                        ST_XMIN: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_XMin
                         ST_Y: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Y
+                        ST_YMAX: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_YMax
+                        ST_YMIN: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_YMin
                         ST_Z: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Z
+                        ST_ZMAX: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_ZMax
+                        ST_ZMIN: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_ZMin
 
                         # PostGIS operators
                         BOUNDING_BOX_DISTANCE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\BoundingBoxDistance # <#>
@@ -858,6 +883,8 @@ doctrine:
                         FAMILY: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\Family
                         HOST: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\Host
                         HOSTMASK: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\Hostmask
+                        INET_CONTAINED_BY_OR_EQUALS: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\InetContainedByOrEquals # <<=
+                        INET_CONTAINS_OR_EQUALS: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\InetContainsOrEquals # >>=
                         INET_MERGE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\InetMerge
                         INET_SAME_FAMILY: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\InetSameFamily
                         MASKLEN: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\Masklen
@@ -913,7 +940,9 @@ doctrine:
                         XMLAGG: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\XmlAgg
                         XMLCOMMENT: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\XmlComment
                         XMLCONCAT: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\XmlConcat
+                        XMLELEMENT: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\XmlElement
                         XMLEXISTS: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\XmlExists
+                        XMLFOREST: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\XmlForest
                         XMLPI: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\XmlPi
                         XMLSERIALIZE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\XmlSerialize
                         XMLTEXT: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\XmlText
@@ -951,6 +980,7 @@ doctrine:
 
                         # comparison functions
                         ERROR_ON_NULL: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\ErrorOnNull
+                        NUM_NULLS: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\NumNulls
 ```
 
 ### Usage in entities

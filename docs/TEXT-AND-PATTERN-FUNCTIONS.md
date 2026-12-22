@@ -64,6 +64,7 @@ Some PostgreSQL operators have multiple meanings depending on the data types inv
 | quote_literal | QUOTE_LITERAL | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\QuoteLiteral` |
 | quote_nullable | QUOTE_NULLABLE | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\QuoteNullable` |
 | repeat | REPEAT | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Repeat` |
+| replace | REPLACE | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Replace` |
 | reverse | REVERSE | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Reverse` |
 | right | RIGHT | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Right` |
 | rpad | RPAD | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Rpad` |
