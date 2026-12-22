@@ -29,7 +29,6 @@ reviews:
       enabled: true
     phpstan:
       enabled: true
-      config_path: "ci/phpstan/config.neon"
       level: "max"
     shellcheck:
       enabled: true
