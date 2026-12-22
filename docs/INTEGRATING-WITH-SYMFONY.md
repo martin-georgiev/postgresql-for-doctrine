@@ -940,7 +940,9 @@ doctrine:
                         XMLAGG: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\XmlAgg
                         XMLCOMMENT: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\XmlComment
                         XMLCONCAT: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\XmlConcat
+                        XMLELEMENT: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\XmlElement
                         XMLEXISTS: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\XmlExists
+                        XMLFOREST: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\XmlForest
                         XMLPI: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\XmlPi
                         XMLSERIALIZE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\XmlSerialize
                         XMLTEXT: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\XmlText

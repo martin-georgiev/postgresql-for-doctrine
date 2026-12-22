@@ -46,7 +46,7 @@ Each category has its own page:
 [Utility functions](UTILITY-FUNCTIONS.md): type casting (`CAST`), formatting (`TO_CHAR`, `TO_NUMBER`), NULL checks (`ERROR_ON_NULL`, `NUM_NULLS`), and UUID generation and inspection (`GEN_RANDOM_UUID`, `UUIDV4`, `UUIDV7`, `UUID_EXTRACT_TIMESTAMP`, `UUID_EXTRACT_VERSION`).
 
 ### XML functions
-[XML functions](XML-FUNCTIONS.md): aggregation (`XMLAGG`), well-formedness checks (`XML_IS_WELL_FORMED`, `XML_IS_WELL_FORMED_DOCUMENT`, `XML_IS_WELL_FORMED_CONTENT`), construction (`XMLTEXT`, `XMLCOMMENT`, `XMLCONCAT`, `XMLPI`), serialization (`XMLSERIALIZE`) and XPath (`XPATH`, `XPATH_EXISTS`, `XMLEXISTS`).
+[XML functions](XML-FUNCTIONS.md): aggregation (`XMLAGG`), well-formedness checks (`XML_IS_WELL_FORMED`, `XML_IS_WELL_FORMED_DOCUMENT`, `XML_IS_WELL_FORMED_CONTENT`), construction (`XMLTEXT`, `XMLCOMMENT`, `XMLCONCAT`, `XMLPI`, `XMLELEMENT`, `XMLFOREST`), serialization (`XMLSERIALIZE`) and XPath (`XPATH`, `XPATH_EXISTS`, `XMLEXISTS`).
 
 ### Window functions
 [Window functions](WINDOW-FUNCTIONS.md): `OVER` for running any aggregate over a window, with frame clauses, the ranking functions `ROW_NUMBER`, `RANK`, `DENSE_RANK`, `PERCENT_RANK`, `CUME_DIST` and `NTILE`, and the value functions `LAG`, `LEAD`, `FIRST_VALUE`, `LAST_VALUE` and `NTH_VALUE`.
@@ -210,7 +210,9 @@ An ascending `ORDER BY` on `L2_DISTANCE` or `COSINE_DISTANCE` can use an HNSW or
 - `XMLAGG` - Aggregate XML values (supports `ORDER BY`)
 - `XMLCOMMENT` - Create an XML comment
 - `XMLCONCAT` - Concatenate multiple XML values into a single XML value
+- `XMLELEMENT` - Create an XML element with attributes and content
 - `XMLEXISTS` - Test if an XPath expression matches any nodes in an XML value
+- `XMLFOREST` - Create one XML element per named value
 - `XMLPI` - Create an XML processing instruction
 - `XMLSERIALIZE` - Serialize an XML value into a character string, optionally indented
 - `XMLTEXT` - Create an XML text node (with entity escaping)

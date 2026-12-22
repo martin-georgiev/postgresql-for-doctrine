@@ -10,7 +10,9 @@
 | xmlagg | XMLAGG | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\XmlAgg` |
 | xmlcomment | XMLCOMMENT | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\XmlComment` |
 | xmlconcat | XMLCONCAT | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\XmlConcat` |
+| xmlelement | XMLELEMENT | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\XmlElement` |
 | xmlexists | XMLEXISTS | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\XmlExists` |
+| xmlforest | XMLFOREST | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\XmlForest` |
 | xmlpi | XMLPI | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\XmlPi` |
 | xmlserialize | XMLSERIALIZE | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\XmlSerialize` |
 | xmltext | XMLTEXT | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\XmlText` |
@@ -62,6 +64,22 @@ SELECT XMLEXISTS('//item', e.xmlData) FROM App\Entity\Article e WHERE e.id = :id
 -- → [1 => true]
 SELECT XMLPI('php', 'echo "hello";') FROM App\Entity\Article e WHERE e.id = :id
 -- → [1 => '<?php echo "hello";?>']
+
+-- XMLELEMENT takes the element name as a string literal, then optional XMLATTRIBUTES, then any number of contents
+-- Every attribute needs AS and a name; quote a name that holds a hyphen or a colon
+SELECT XMLELEMENT('article', XMLATTRIBUTES(e.id AS id, e.category AS 'data-category'), e.xmlData) FROM App\Entity\Article e WHERE e.id = 2
+-- → [1 => '<article id="2" data-category="news"><feed><item><title>Third</title></item></feed></article>']
+SELECT e.category, XMLELEMENT('articles', XMLAGG(XMLELEMENT('article', XMLATTRIBUTES(e.id AS id), e.createdAt) ORDER BY e.id)) FROM App\Entity\Article e GROUP BY e.category
+-- → ['category' => 'blog', 1 => '<articles><article id="3">2026-09-03T08:00:00</article></articles>']
+--   ['category' => 'news', 1 => '<articles><article id="1">2026-09-01T08:00:00</article><article id="2">2026-09-02T08:00:00</article></articles>']
+
+-- XMLFOREST turns each value into an element and skips nulls; every value needs AS and a name
+SELECT XMLFOREST(e.id AS id, e.category AS category, e.createdAt AS createdAt) FROM App\Entity\Article e WHERE e.id = :id
+-- → [1 => '<id>1</id><category>news</category><createdAt>2026-09-01T08:00:00</createdAt>']
+
+-- PostgreSQL cannot infer the type of a bare parameter inside XMLELEMENT, XMLATTRIBUTES or XMLFOREST, so cast it
+SELECT XMLFOREST(CAST(:title AS TEXT) AS title) FROM App\Entity\Article e WHERE e.id = :id
+-- → [1 => '<title>Hello</title>'] for the title "Hello"
 
 -- XMLSERIALIZE takes DOCUMENT or CONTENT, then TEXT or VARCHAR, then an optional INDENT or NO INDENT
 SELECT XMLSERIALIZE(DOCUMENT e.xmlData AS TEXT INDENT) FROM App\Entity\Article e WHERE e.id = :id
