@@ -429,8 +429,12 @@ $configuration->addCustomStringFunction('DISTANCE', MartinGeorgiev\Doctrine\ORM\
 
 # vector distance functions
 $configuration->addCustomStringFunction('COSINE_DISTANCE', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\CosineDistance::class); # <=>
+$configuration->addCustomStringFunction('HAMMING_DISTANCE', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\HammingDistance::class); # <~>
 $configuration->addCustomStringFunction('INNER_PRODUCT', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\InnerProduct::class);
+$configuration->addCustomStringFunction('JACCARD_DISTANCE', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\JaccardDistance::class); # <%>
+$configuration->addCustomStringFunction('L1_DISTANCE', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\L1Distance::class); # <+>
 $configuration->addCustomStringFunction('L2_DISTANCE', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\L2Distance::class); # <->
+$configuration->addCustomStringFunction('NEGATIVE_INNER_PRODUCT', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\NegativeInnerProduct::class); # <#>
 
 # ltree functions
 $configuration->addCustomStringFunction('INDEX', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Ltree\Index::class);

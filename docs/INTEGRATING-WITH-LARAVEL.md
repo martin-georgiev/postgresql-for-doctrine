@@ -677,8 +677,12 @@ return [
 
         # vector distance functions
         'COSINE_DISTANCE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\CosineDistance::class, // <=>
+        'HAMMING_DISTANCE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\HammingDistance::class, // <~>
         'INNER_PRODUCT' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\InnerProduct::class,
+        'JACCARD_DISTANCE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\JaccardDistance::class, // <%>
+        'L1_DISTANCE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\L1Distance::class, // <+>
         'L2_DISTANCE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\L2Distance::class, // <->
+        'NEGATIVE_INNER_PRODUCT' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\NegativeInnerProduct::class, // <#>
 
         # ltree functions
         'INDEX' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Ltree\Index::class,
