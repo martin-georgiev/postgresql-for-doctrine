@@ -862,6 +862,8 @@ doctrine:
                         FAMILY: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\Family
                         HOST: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\Host
                         HOSTMASK: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\Hostmask
+                        INET_CONTAINED_BY_OR_EQUALS: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\InetContainedByOrEquals # <<=
+                        INET_CONTAINS_OR_EQUALS: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\InetContainsOrEquals # >>=
                         INET_MERGE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\InetMerge
                         INET_SAME_FAMILY: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\InetSameFamily
                         MASKLEN: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\Masklen
