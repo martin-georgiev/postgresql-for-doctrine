@@ -66,6 +66,8 @@ Distance functions for fixed-dimension float vectors stored with the `vector` ty
 - `COSINE_DISTANCE` - Cosine distance between two vectors
 - `INNER_PRODUCT` - Inner (dot) product of two vectors
 
+An ascending `ORDER BY` on `L2_DISTANCE` or `COSINE_DISTANCE` can use an HNSW or IVFFlat index when the query has a limit (`setMaxResults()`).
+
 ## Quick reference
 
 ### Most commonly used functions
