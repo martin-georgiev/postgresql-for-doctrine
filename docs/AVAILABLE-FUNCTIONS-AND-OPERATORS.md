@@ -87,6 +87,7 @@ Distance functions for fixed-dimension float vectors stored with the `vector` ty
 - `ST_INTERSECTS` - Test if geometries intersect
 - `ST_DISTANCE` - Calculate distance between geometries
 - `ST_CONTAINS` - Test spatial containment
+- `ST_SNAPTOGRID` - Snap the points of a geometry to a grid
 
 **Text Operations:** ([full list](TEXT-AND-PATTERN-FUNCTIONS.md))
 - `ASCII` - Get numeric code of first character
