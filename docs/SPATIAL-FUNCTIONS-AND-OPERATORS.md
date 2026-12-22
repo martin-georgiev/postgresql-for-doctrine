@@ -203,6 +203,16 @@ These functions read and write the OGC Well-Known Text (WKT) representation and 
 | ST_Extent | ST_EXTENT | Aggregates geometries into their 2D bounding box | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Extent` |
 
 `ST_EXTENT` returns a string such as `BOX(0 0,1 1)`, without an SRID. To read one edge, wrap it: `ST_XMIN(ST_EXTENT(e.geometry))`. The box is 2D, so `ST_ZMIN` and `ST_ZMAX` mean nothing on it.
+## PostGIS binary and GeoHash output functions
+
+| PostgreSQL functions | Register for DQL as | Description | Implemented by |
+|---|---|---|---|
+| ST_AsBinary | ST_ASBINARY | Returns the geometry or geography as WKB, without the SRID, with an optional byte order | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_AsBinary` |
+| ST_GeoHash | ST_GEOHASH | Returns the GeoHash of a geometry or geography, with an optional length | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_GeoHash` |
+
+- Both reject a bare string literal as ambiguous between `geometry` and `geography`; wrap it in `ST_GEOMFROMTEXT`.
+- `ST_GEOHASH` needs lon/lat coordinates. Without a length, a line or polygon gets a shorter hash than a point, which can be empty. With one, it gets that many characters for the centre of its bounding box.
+- `ST_ASBINARY` results arrive in PHP as a stream with the `pdo_pgsql` driver.
 
 ## PostGIS geometry processing functions
 
