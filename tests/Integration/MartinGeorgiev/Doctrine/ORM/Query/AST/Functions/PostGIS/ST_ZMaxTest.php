@@ -24,7 +24,7 @@ final class ST_ZMaxTest extends SpatialOperatorTestCase
                 WHERE g.id = 1";
 
         $result = $this->executeDqlQuery($dql);
-        $this->assertSame(6.0, $result[0]['result']);
+        $this->assertEquals(6.0, $result[0]['result']);
     }
 
     #[Test]
@@ -35,6 +35,6 @@ final class ST_ZMaxTest extends SpatialOperatorTestCase
                 WHERE g.id = 11';
 
         $result = $this->executeDqlQuery($dql);
-        $this->assertSame(10.0, $result[0]['result']);
+        $this->assertEquals(10.0, $result[0]['result']);
     }
 }

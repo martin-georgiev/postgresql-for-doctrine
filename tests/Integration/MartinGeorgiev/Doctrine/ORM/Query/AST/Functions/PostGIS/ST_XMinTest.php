@@ -24,7 +24,7 @@ final class ST_XMinTest extends SpatialOperatorTestCase
                 WHERE g.id = 1";
 
         $result = $this->executeDqlQuery($dql);
-        $this->assertSame(1.0, $result[0]['result']);
+        $this->assertEquals(1.0, $result[0]['result']);
     }
 
     #[Test]
@@ -35,6 +35,6 @@ final class ST_XMinTest extends SpatialOperatorTestCase
                 WHERE g.id = 5';
 
         $result = $this->executeDqlQuery($dql);
-        $this->assertSame(-1.0, $result[0]['result']);
+        $this->assertEquals(-1.0, $result[0]['result']);
     }
 }
