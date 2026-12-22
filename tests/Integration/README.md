@@ -66,6 +66,6 @@ docker rm postgres-doctrine-test
 
 ## CI Integration
 
-These tests are automatically run in GitHub Actions against PostgreSQL 16, 17 & 18 with PostGIS for all supported PHP versions.
+These tests are automatically run in GitHub Actions against PostgreSQL 16, 17 & 18 with PostGIS for all supported PHP versions. A pull request runs each PostgreSQL and PostGIS pair on one PHP version only.
 
 The workflow is defined in `.github/workflows/integration-tests.yml`.

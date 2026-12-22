@@ -99,9 +99,10 @@ jobs:
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        php: ['8.2', '8.3', '8.4', '8.5', '8.6']
-        postgis: ['3.4', '3.5', '3.6', '3.7']
-        postgres: ['16', '17', '18', '19']
+        # To keep the queue short, a pull request runs each PostgreSQL and PostGIS pair on one PHP version, main runs them all
+        php: ${{ fromJSON(github.event_name == 'pull_request' && '["8.6"]' || '["8.2", "8.3", "8.4", "8.5", "8.6"]') }}
+        postgis: ${{ fromJSON(github.event_name == 'pull_request' && '["3.6"]' || '["3.4", "3.5", "3.6", "3.7"]') }}
+        postgres: ${{ fromJSON(github.event_name == 'pull_request' && '["18"]' || '["16", "17", "18", "19"]') }}
         doctrine-orm: ['latest']
         exclude:
           # PostgreSQL 16: Docker images support only for PostGIS 3.4, 3.5
@@ -130,6 +131,16 @@ jobs:
             postgres: '18'
             postgis: '3.6'
             doctrine-orm: '2.20'
+          # The remaining pairs for a pull request, already part of the full matrix on main
+          - { postgres: '16', postgis: '3.4', php: '8.6', doctrine-orm: 'latest' }
+          - { postgres: '16', postgis: '3.5', php: '8.3', doctrine-orm: 'latest' }
+          - { postgres: '16', postgis: '3.7', php: '8.4', doctrine-orm: 'latest' }
+          - { postgres: '17', postgis: '3.4', php: '8.5', doctrine-orm: 'latest' }
+          - { postgres: '17', postgis: '3.5', php: '8.2', doctrine-orm: 'latest' }
+          - { postgres: '17', postgis: '3.6', php: '8.3', doctrine-orm: 'latest' }
+          - { postgres: '17', postgis: '3.7', php: '8.4', doctrine-orm: 'latest' }
+          - { postgres: '18', postgis: '3.7', php: '8.5', doctrine-orm: 'latest' }
+          - { postgres: '19', postgis: '3.7', php: '8.2', doctrine-orm: 'latest' }
 
     services:
       postgres:
