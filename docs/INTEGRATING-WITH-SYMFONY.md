@@ -575,11 +575,16 @@ doctrine:
                         DATERANGE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Daterange
                         INT4RANGE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Int4range
                         INT8RANGE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Int8range
+                        ISEMPTY: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\IsEmpty
+                        LOWER_INC: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\LowerInc
+                        LOWER_INF: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\LowerInf
                         MULTIRANGE_MINUS_MULTI: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\MultirangeMinusMulti
                         NUMRANGE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Numrange
                         RANGE_MINUS_MULTI: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\RangeMinusMulti
                         TSRANGE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Tsrange
                         TSTZRANGE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Tstzrange
+                        UPPER_INC: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\UpperInc
+                        UPPER_INF: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\UpperInf
                         
                         # Arithmetic functions
                         CBRT: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Cbrt

@@ -114,8 +114,11 @@ Distance functions for fixed-dimension float vectors stored with the `vector` ty
 - `DATE_ADD` - Add interval to date
 - `DATE_EXTRACT` - Extract date components
 - `DATERANGE` - Create date ranges
+- `ISEMPTY` - Test if a range is empty
 - `ISFINITE` - Test if date/timestamp/interval is finite
 - `JUSTIFY_DAYS`/`JUSTIFY_HOURS`/`JUSTIFY_INTERVAL` - Adjust interval representations
+- `LOWER_INC`/`UPPER_INC` - Test if a range bound is inclusive
+- `LOWER_INF`/`UPPER_INF` - Test if a range has no lower or upper bound
 - `MAKE_INTERVAL` - Build an interval from years, months, weeks, days, hours, minutes and seconds
 - `RANGE_MINUS_MULTI`/`MULTIRANGE_MINUS_MULTI` - Subtract ranges or multiranges without failing on a gap
 - `STATEMENT_TIMESTAMP` - Timestamp of current SQL statement
