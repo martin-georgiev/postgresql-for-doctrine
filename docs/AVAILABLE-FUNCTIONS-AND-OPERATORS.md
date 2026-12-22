@@ -89,6 +89,7 @@ An ascending `ORDER BY` on `L2_DISTANCE` or `COSINE_DISTANCE` can use an HNSW or
 
 **JSON Operations:** ([full list](ARRAY-AND-JSON-FUNCTIONS.md))
 - `JSON_GET_FIELD_AS_TEXT` (`->>`) - Extract JSON field as text
+- `DELETE_KEY` (`-`) - Delete a key, or several, from a `jsonb` object, or matching strings from an array
 - `JSON_BUILD_OBJECT` - Build JSON objects
 - `JSON` - Parse text as JSON, optionally rejecting repeated keys (`WITH UNIQUE KEYS`)
 - `JSONB_PATH_EXISTS` - Test JSON path existence

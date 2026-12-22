@@ -30,10 +30,13 @@ Some PostgreSQL operators have multiple meanings depending on the data types inv
 | ?\| | ANY_ON_RIGHT_EXISTS_ON_LEFT | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\AnyOnTheRightExistsOnTheLeft` |
 | @? | RETURNS_VALUE_FOR_JSON_VALUE | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\ReturnsValueForJsonValue` |
 | #- | DELETE_AT_PATH | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\DeleteAtPath` |
+| - | DELETE_KEY | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\DeleteKey` |
 | -> | JSON_GET_FIELD | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\JsonGetField` |
 | ->> | JSON_GET_FIELD_AS_TEXT | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\JsonGetFieldAsText`|
 | #> | JSON_GET_OBJECT | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\JsonGetObject` |
 | #>> | JSON_GET_OBJECT_AS_TEXT | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\JsonGetObjectAsText` |
+
+`DELETE_KEY` needs a typed `jsonb` first operand, such as a field or a `CAST`. As the second, a literal or a parameter is always one key, even when it looks like an array; for several keys use `ARRAY('a', 'b')`. To delete an array element by its index, cast the index: `DELETE_KEY(e.jsonbArray, CAST('1' AS INTEGER))`.
 
 ## Array functions
 
@@ -191,4 +194,8 @@ SELECT e.category, FILTER(COUNT(e.id), WHERE e.status = 'active') as active_coun
 SELECT e.category, FILTER(ARRAY_AGG(e.id ORDER BY e.createdAt), WHERE e.archivedAt IS NULL) as live_ids FROM Entity e GROUP BY e.category
 -- → ['category' => 'books', 'live_ids' => '{1}']
 --   ['category' => 'music', 'live_ids' => '{3}']
+
+-- DELETE_KEY takes several keys as ARRAY(...)
+SELECT DELETE_KEY(CAST('{"a":1,"b":2,"c":3}' AS JSONB), ARRAY('a', 'b')) as remaining FROM Entity e WHERE e.id = 1
+-- → ['remaining' => '{"c": 3}']
 ```
