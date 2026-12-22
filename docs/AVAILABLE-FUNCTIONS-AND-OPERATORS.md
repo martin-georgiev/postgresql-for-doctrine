@@ -87,6 +87,8 @@ Distance functions for fixed-dimension float vectors stored with the `vector` ty
 - `ST_INTERSECTS` - Test if geometries intersect
 - `ST_DISTANCE` - Calculate distance between geometries
 - `ST_CONTAINS` - Test spatial containment
+- `ST_XMIN`/`ST_XMAX`/`ST_YMIN`/`ST_YMAX`/`ST_ZMIN`/`ST_ZMAX` - Read one edge of a geometry or bounding box
+- `ST_EXTENT` - Aggregate geometries into their bounding box
 
 **Text Operations:** ([full list](TEXT-AND-PATTERN-FUNCTIONS.md))
 - `ASCII` - Get numeric code of first character
