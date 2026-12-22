@@ -23,4 +23,12 @@ final class ArrayAggTest extends ArrayTestCase
         $result = $this->executeDqlQuery($dql);
         $this->assertSame('{{apple,banana,orange}}', $result[0]['result']);
     }
+
+    #[Test]
+    public function returns_the_aggregated_values_with_nulls_first(): void
+    {
+        $dql = 'SELECT ARRAY_AGG(t.id ORDER BY ABS(NULLIF(t.id, 2)) NULLS FIRST) as result FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsArrays t WHERE t.id IN (1, 2)';
+        $result = $this->executeDqlQuery($dql);
+        $this->assertSame('{2,1}', $result[0]['result']);
+    }
 }
