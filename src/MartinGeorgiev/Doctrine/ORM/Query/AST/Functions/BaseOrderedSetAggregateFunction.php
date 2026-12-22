@@ -43,7 +43,7 @@ abstract class BaseOrderedSetAggregateFunction extends BaseFunction implements A
         $parser->match($shouldUseLexer ? Lexer::T_IDENTIFIER : TokenType::T_IDENTIFIER);
         $parser->match($shouldUseLexer ? Lexer::T_GROUP : TokenType::T_GROUP);
 
-        $this->orderByClause = $parser->OrderByClause();
+        $this->orderByClause = $this->parseRequiredOrderByClause($parser);
         $aggregatesASingleSortExpression = \count($this->orderByClause->orderByItems) === 1;
         if (!$aggregatesASingleSortExpression) {
             $parser->syntaxError('a single ORDER BY item');

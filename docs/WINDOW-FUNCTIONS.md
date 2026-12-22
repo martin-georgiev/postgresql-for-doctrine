@@ -33,11 +33,11 @@ Anything else, including a scalar function or a nested `OVER`, throws a `ParserE
 ## Window specification
 
 ```
-[PARTITION BY expression [, ...]] [ORDER BY expression [ASC | DESC] [, ...]] [frame clause]
+[PARTITION BY expression [, ...]] [ORDER BY expression [ASC | DESC] [NULLS {FIRST | LAST}] [, ...]] [frame clause]
 ```
 
 - `PARTITION BY` takes one or more comma-separated expressions: fields, arithmetic, function calls, literals and parameters.
-- `ORDER BY` takes the same items as a DQL `ORDER BY`, each with an optional `ASC` / `DESC`.
+- `ORDER BY` takes the same items as a DQL `ORDER BY`, each with an optional `ASC` / `DESC` and `NULLS FIRST` / `NULLS LAST`.
 - Every clause is optional, and they come in the order `PARTITION BY`, `ORDER BY`, frame.
 
 ## Frame clauses
@@ -217,7 +217,6 @@ SELECT s.id, s.amount, OVER(LAST_VALUE(s.amount), PARTITION BY s.region ORDER BY
 - **You cannot filter on a window result in DQL.** PostgreSQL [computes window functions after `WHERE`, `GROUP BY` and `HAVING`](https://www.postgresql.org/docs/18/tutorial-window.html), so `WHERE runningTotal > 100` is invalid SQL, not just invalid DQL. The standard fix - wrapping the query in a subquery in `FROM` and filtering outside it - is something DQL cannot express. Use a [native query with a `ResultSetMapping`](https://www.doctrine-project.org/projects/doctrine-orm/en/current/reference/native-sql.html#the-resultsetmapping), or filter the rows in PHP.
 - **A window-only function outside `OVER` parses, but PostgreSQL rejects it when the query runs** (`window function row_number requires an OVER clause`).
 - **No named windows.** There is no `WINDOW w AS (...)` clause; every call spells out its own specification, even when several calls share it.
-- **No `NULLS FIRST` / `NULLS LAST`.** The window `ORDER BY` reuses DQL's `ORDER BY` items, which do not support them.
 - **No `DISTINCT` in a window aggregate.** PostgreSQL rejects `OVER(COUNT(DISTINCT e.id))`.
 - **Results hydrate as scalars.** A window result is a scalar column, hydrated as the driver returns the aggregate's or function's type. Selected next to an entity, each result row is a mixed array such as `[0 => $entity, 'runningTotal' => '42.00']`.
 - **`Paginator` cannot sort by a window result by default.** With its defaults (`fetchJoinCollection: true` and output walkers enabled), Doctrine's `Paginator` rewrites the query's outer `ORDER BY` into its own `ROW_NUMBER() OVER (ORDER BY ...)`. Ordering by a window result alias then nests one window function inside another, which PostgreSQL rejects with `window functions are not allowed in window definitions`. Ordering by entity fields works. To order by the window result, construct the paginator with `new Paginator($query, false)` or call `$paginator->setUseOutputWalkers(false)`.
