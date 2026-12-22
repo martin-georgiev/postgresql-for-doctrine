@@ -27,6 +27,7 @@ use MartinGeorgiev\Utils\DoctrineOrm;
  */
 trait WindowSpecificationTrait
 {
+    use KeywordIdentifierTrait;
     use OrderableTrait;
 
     /**
@@ -255,30 +256,6 @@ trait WindowSpecificationTrait
         }
 
         $parser->syntaxError('CURRENT ROW, GROUP, TIES or NO OTHERS');
-    }
-
-    private function matchKeywordIdentifier(Parser $parser, string $keyword): void
-    {
-        if (!$this->isKeywordIdentifier($parser->getLexer()->lookahead, $keyword)) {
-            $parser->syntaxError($keyword);
-        }
-
-        $parser->match(DoctrineOrm::isPre219() ? Lexer::T_IDENTIFIER : TokenType::T_IDENTIFIER);
-    }
-
-    /**
-     * Matches a window keyword DQL does not know, which the lexer therefore hands over as an identifier.
-     */
-    private function isKeywordIdentifier(mixed $token, string $keyword): bool
-    {
-        $shouldUseLexer = DoctrineOrm::isPre219();
-        if ($this->getWindowTokenType($token) !== ($shouldUseLexer ? Lexer::T_IDENTIFIER : TokenType::T_IDENTIFIER)) {
-            return false;
-        }
-
-        $value = DoctrineLexer::getTokenField($token, 'value');
-
-        return \is_string($value) && \strtoupper($value) === $keyword;
     }
 
     private function getWindowTokenType(mixed $token): mixed
