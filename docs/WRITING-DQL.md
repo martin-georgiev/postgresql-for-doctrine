@@ -73,13 +73,14 @@ Three DQL names are also [Doctrine built-ins](https://www.doctrine-project.org/p
 | `?` | `MATCHES_ANY_LQUERY` | [`ltree` matches any `lquery` in the array](https://www.postgresql.org/docs/18/ltree.html#LTREE-OP-TABLE); casts the patterns to `lquery[]` | `Ltree\MatchesAnyLquery` |
 | `<->` | `GEOMETRY_DISTANCE` | [Distance between two geometries](https://postgis.net/docs/geometry_distance_knn.html) | `PostGIS\GeometryDistance` |
 | `<->` | `SIMILARITY_DISTANCE` | pg_trgm: [one minus the similarity of two strings](https://www.postgresql.org/docs/18/pgtrgm.html#PGTRGM-OP-TABLE) | `Trgm\SimilarityDistance` |
+| `<->` | `L2_DISTANCE` | pgvector: [Euclidean distance between two vectors](https://github.com/pgvector/pgvector#querying) | `Vector\L2Distance` |
 
 Except for the _ltree_ casts, names that share an operator render the same SQL, so it is still the operand types that decide what runs: `SPATIAL_CONTAINS(p.name, 'x')` runs a regular expression. Two consequences follow:
 
 - `@>` and `<@` have no geometry variant; for spatial containment use `SPATIAL_CONTAINS` (bounding boxes) or `ST_CONTAINS` (exact shapes).
-- When both operands are bare string literals, PostgreSQL [resolves them as `text`](https://www.postgresql.org/docs/18/typeconv-oper.html#OP-RESOL-BEST-MATCH). `'POLYGON((0 0,2 0,2 2,0 2,0 0))' ~ 'POINT(1 1)'` is a regular-expression match and returns false, while the same call with the polygon cast to `geometry` returns true. Keep a column on one side, or give one literal a type with `CAST(... AS GEOMETRY)`.
+- When both operands are bare string literals, PostgreSQL [resolves them as `text`](https://www.postgresql.org/docs/18/typeconv-oper.html#OP-RESOL-BEST-MATCH). `'POLYGON((0 0,2 0,2 2,0 2,0 0))' ~ 'POINT(1 1)'` is a regular-expression match and returns false, while the same call with the polygon cast to `geometry` returns true. Keep a column on one side, or give one literal a type with `CAST(... AS GEOMETRY)`. With _pg_trgm_ installed, `L2_DISTANCE` on two literals or two parameters is likewise a text distance.
 
-[_pgvector_'s distance operators](https://github.com/pgvector/pgvector#querying) are reached through the functions `L2_DISTANCE`, `COSINE_DISTANCE` and `INNER_PRODUCT` instead. In the SQL Doctrine logs, the `?` operators appear doubled, as `??`: PDO would read a single `?` as a placeholder, and [turns `??` back into `?`](https://www.php.net/manual/en/pdo.prepare.php#refsect1-pdo.prepare-description) before PostgreSQL sees it.
+[_pgvector_'s `<=>`](https://github.com/pgvector/pgvector#querying) is `COSINE_DISTANCE`. `INNER_PRODUCT` calls the function `inner_product()`, not the operator `<#>`, which negates the result. In the SQL Doctrine logs, the `?` operators appear doubled, as `??`: PDO would read a single `?` as a placeholder, and [turns `??` back into `?`](https://www.php.net/manual/en/pdo.prepare.php#refsect1-pdo.prepare-description) before PostgreSQL sees it.
 
 ### Coming from MySQL or DoctrineExtensions
 
