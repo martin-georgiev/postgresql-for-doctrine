@@ -491,6 +491,7 @@ $configuration->addCustomStringFunction('ST_DFULLYWITHIN', MartinGeorgiev\Doctri
 $configuration->addCustomStringFunction('ST_DIFFERENCE', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Difference::class);
 $configuration->addCustomStringFunction('ST_DISJOINT', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Disjoint::class);
 $configuration->addCustomStringFunction('ST_DISTANCE', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Distance::class);
+$configuration->addCustomStringFunction('ST_DISTANCESPHERE', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_DistanceSphere::class);
 $configuration->addCustomStringFunction('ST_DWITHIN', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_DWithin::class);
 $configuration->addCustomStringFunction('ST_ENDPOINT', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_EndPoint::class);
 $configuration->addCustomStringFunction('ST_ENVELOPE', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Envelope::class);
