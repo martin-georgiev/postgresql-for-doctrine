@@ -576,6 +576,7 @@ $configuration->addCustomStringFunction('ST_SIMPLIFYPOLYGONHULL', MartinGeorgiev
 $configuration->addCustomStringFunction('ST_SIMPLIFYPRESERVETOPOLOGY', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_SimplifyPreserveTopology::class);
 $configuration->addCustomStringFunction('ST_SIMPLIFYVW', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_SimplifyVW::class);
 $configuration->addCustomStringFunction('ST_SNAP', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Snap::class);
+$configuration->addCustomStringFunction('ST_SNAPTOGRID', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_SnapToGrid::class);
 $configuration->addCustomStringFunction('ST_SPLIT', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Split::class);
 $configuration->addCustomStringFunction('ST_SRID', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_SRID::class);
 $configuration->addCustomStringFunction('ST_STARTPOINT', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_StartPoint::class);

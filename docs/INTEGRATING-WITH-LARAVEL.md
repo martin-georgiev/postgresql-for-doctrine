@@ -824,6 +824,7 @@ return [
         'ST_SIMPLIFYPRESERVETOPOLOGY' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_SimplifyPreserveTopology::class,
         'ST_SIMPLIFYVW' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_SimplifyVW::class,
         'ST_SNAP' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Snap::class,
+        'ST_SNAPTOGRID' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_SnapToGrid::class,
         'ST_SPLIT' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Split::class,
         'ST_SRID' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_SRID::class,
         'ST_STARTPOINT' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_StartPoint::class,
