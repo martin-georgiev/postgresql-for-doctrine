@@ -678,9 +678,9 @@ return [
         'DISTANCE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Distance::class,
 
         # vector distance functions
-        'COSINE_DISTANCE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\CosineDistance::class,
+        'COSINE_DISTANCE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\CosineDistance::class, // <=>
         'INNER_PRODUCT' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\InnerProduct::class,
-        'L2_DISTANCE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\L2Distance::class,
+        'L2_DISTANCE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\L2Distance::class, // <->
 
         # ltree functions
         'INDEX' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Ltree\Index::class,
@@ -880,6 +880,8 @@ return [
         'FAMILY' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\Family::class,
         'HOST' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\Host::class,
         'HOSTMASK' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\Hostmask::class,
+        'INET_CONTAINED_BY_OR_EQUALS' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\InetContainedByOrEquals::class, // <<=
+        'INET_CONTAINS_OR_EQUALS' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\InetContainsOrEquals::class, // >>=
         'INET_MERGE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\InetMerge::class,
         'INET_SAME_FAMILY' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\InetSameFamily::class,
         'MASKLEN' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\Masklen::class,

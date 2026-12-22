@@ -52,7 +52,7 @@ Each category has its own page:
 [Window functions](WINDOW-FUNCTIONS.md): `OVER` for running any aggregate over a window, with frame clauses, the ranking functions `ROW_NUMBER`, `RANK`, `DENSE_RANK`, `PERCENT_RANK`, `CUME_DIST` and `NTILE`, and the value functions `LAG`, `LEAD`, `FIRST_VALUE`, `LAST_VALUE` and `NTH_VALUE`.
 
 ### Network address functions
-[Network address functions](NETWORK-FUNCTIONS.md): taking an `inet` or `cidr` value apart (`HOST`, `BROADCAST`, `NETWORK`, `NETMASK`, `HOSTMASK`), reading it (`FAMILY`, `MASKLEN`, `ABBREV`), combining two (`INET_MERGE`, `INET_SAME_FAMILY`) and changing the mask (`SET_MASKLEN`).
+[Network address functions](NETWORK-FUNCTIONS.md): taking an `inet` or `cidr` value apart (`HOST`, `BROADCAST`, `NETWORK`, `NETMASK`, `HOSTMASK`), reading it (`FAMILY`, `MASKLEN`, `ABBREV`), testing containment (`INET_CONTAINED_BY_OR_EQUALS`, `INET_CONTAINS_OR_EQUALS`), combining two (`INET_MERGE`, `INET_SAME_FAMILY`) and changing the mask (`SET_MASKLEN`).
 
 ### Hstore functions (requires [hstore](https://www.postgresql.org/docs/18/hstore.html) extension)
 [Hstore functions](HSTORE-FUNCTIONS.md): keys and values as arrays or sets (`HSTORE_AKEYS`, `HSTORE_SKEYS`, `HSTORE_AVALS`, `HSTORE_SVALS`), `HSTORE_DEFINED`, `HSTORE_DELETE`, and conversion to JSON (`HSTORE_TO_JSON`, `HSTORE_TO_JSON_LOOSE`).
@@ -65,6 +65,8 @@ Distance functions for fixed-dimension float vectors stored with the `vector` ty
 - `L2_DISTANCE` - Euclidean (L2) distance between two vectors
 - `COSINE_DISTANCE` - Cosine distance between two vectors
 - `INNER_PRODUCT` - Inner (dot) product of two vectors
+
+An ascending `ORDER BY` on `L2_DISTANCE` or `COSINE_DISTANCE` can use an HNSW or IVFFlat index when the query has a limit (`setMaxResults()`).
 
 ## Quick reference
 
@@ -150,6 +152,7 @@ Distance functions for fixed-dimension float vectors stored with the `vector` ty
 - `HOST`/`NETWORK`/`BROADCAST` - Extract address parts
 - `MASKLEN`/`NETMASK`/`HOSTMASK` - Mask information
 - `INET_MERGE` - Smallest network containing two addresses
+- `INET_CONTAINED_BY_OR_EQUALS` (`<<=`)/`INET_CONTAINS_OR_EQUALS` (`>>=`) - Test subnet containment
 
 **Hstore Operations:** ([full list](HSTORE-FUNCTIONS.md))
 - `HSTORE_AKEYS` - Return hstore keys as an array

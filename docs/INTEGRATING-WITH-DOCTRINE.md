@@ -430,9 +430,9 @@ $configuration->addCustomStringFunction('REGEXP_REPLACE', MartinGeorgiev\Doctrin
 $configuration->addCustomStringFunction('DISTANCE', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Distance::class);
 
 # vector distance functions
-$configuration->addCustomStringFunction('COSINE_DISTANCE', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\CosineDistance::class);
+$configuration->addCustomStringFunction('COSINE_DISTANCE', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\CosineDistance::class); # <=>
 $configuration->addCustomStringFunction('INNER_PRODUCT', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\InnerProduct::class);
-$configuration->addCustomStringFunction('L2_DISTANCE', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\L2Distance::class);
+$configuration->addCustomStringFunction('L2_DISTANCE', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\L2Distance::class); # <->
 
 # ltree functions
 $configuration->addCustomStringFunction('INDEX', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Ltree\Index::class);
@@ -632,6 +632,8 @@ $configuration->addCustomStringFunction('BROADCAST', MartinGeorgiev\Doctrine\ORM
 $configuration->addCustomStringFunction('FAMILY', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\Family::class);
 $configuration->addCustomStringFunction('HOST', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\Host::class);
 $configuration->addCustomStringFunction('HOSTMASK', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\Hostmask::class);
+$configuration->addCustomStringFunction('INET_CONTAINED_BY_OR_EQUALS', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\InetContainedByOrEquals::class); # <<=
+$configuration->addCustomStringFunction('INET_CONTAINS_OR_EQUALS', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\InetContainsOrEquals::class); # >>=
 $configuration->addCustomStringFunction('INET_MERGE', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\InetMerge::class);
 $configuration->addCustomStringFunction('INET_SAME_FAMILY', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\InetSameFamily::class);
 $configuration->addCustomStringFunction('MASKLEN', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\Masklen::class);

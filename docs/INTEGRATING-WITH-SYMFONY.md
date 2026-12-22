@@ -658,9 +658,9 @@ doctrine:
                         DISTANCE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Distance
 
                         # vector distance functions
-                        COSINE_DISTANCE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\CosineDistance
+                        COSINE_DISTANCE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\CosineDistance # <=>
                         INNER_PRODUCT: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\InnerProduct
-                        L2_DISTANCE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\L2Distance
+                        L2_DISTANCE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\L2Distance # <->
 
                         # ltree functions
                         INDEX: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Ltree\Index
@@ -860,6 +860,8 @@ doctrine:
                         FAMILY: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\Family
                         HOST: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\Host
                         HOSTMASK: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\Hostmask
+                        INET_CONTAINED_BY_OR_EQUALS: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\InetContainedByOrEquals # <<=
+                        INET_CONTAINS_OR_EQUALS: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\InetContainsOrEquals # >>=
                         INET_MERGE: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\InetMerge
                         INET_SAME_FAMILY: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\InetSameFamily
                         MASKLEN: MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\Masklen
