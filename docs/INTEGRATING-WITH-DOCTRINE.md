@@ -464,6 +464,7 @@ $configuration->addCustomStringFunction('ST_3DINTERSECTS', MartinGeorgiev\Doctri
 $configuration->addCustomStringFunction('ST_3DLENGTH', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_3DLength::class);
 $configuration->addCustomStringFunction('ST_3DPERIMETER', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_3DPerimeter::class);
 $configuration->addCustomStringFunction('ST_AREA', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Area::class);
+$configuration->addCustomStringFunction('ST_ASBINARY', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_AsBinary::class);
 $configuration->addCustomStringFunction('ST_ASEWKT', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_AsEWKT::class);
 $configuration->addCustomStringFunction('ST_ASGEOJSON', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_AsGeoJSON::class);
 $configuration->addCustomStringFunction('ST_ASTEXT', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_AsText::class);
@@ -502,6 +503,7 @@ $configuration->addCustomStringFunction('ST_FORCE3D', MartinGeorgiev\Doctrine\OR
 $configuration->addCustomStringFunction('ST_FORCE4D', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Force4D::class);
 $configuration->addCustomStringFunction('ST_FRECHETDISTANCE', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_FrechetDistance::class);
 $configuration->addCustomStringFunction('ST_GENERATEPOINTS', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_GeneratePoints::class);
+$configuration->addCustomStringFunction('ST_GEOHASH', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_GeoHash::class);
 $configuration->addCustomStringFunction('ST_GEOMETRYN', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_GeometryN::class);
 $configuration->addCustomStringFunction('ST_GEOMETRYTYPE', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_GeometryType::class);
 $configuration->addCustomStringFunction('ST_GEOMFROMEWKT', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_GeomFromEWKT::class);

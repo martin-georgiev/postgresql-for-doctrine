@@ -186,6 +186,17 @@ These functions read and write the OGC Well-Known Text (WKT) representation and 
 | ST_AsText | ST_ASTEXT | Returns the geometry or geography as WKT, without the SRID | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_AsText` |
 | ST_AsEWKT | ST_ASEWKT | Returns the geometry or geography as EWKT, with the SRID | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_AsEWKT` |
 
+## PostGIS binary and GeoHash output functions
+
+| PostgreSQL functions | Register for DQL as | Description | Implemented by |
+|---|---|---|---|
+| ST_AsBinary | ST_ASBINARY | Returns the geometry or geography as WKB, without the SRID, with an optional byte order | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_AsBinary` |
+| ST_GeoHash | ST_GEOHASH | Returns the GeoHash of a geometry or geography, with an optional length | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_GeoHash` |
+
+- Both reject a bare string literal as ambiguous between `geometry` and `geography`; wrap it in `ST_GEOMFROMTEXT`.
+- `ST_GEOHASH` needs lon/lat coordinates. Without a length, a line or polygon gets a shorter hash than a point, which can be empty. With one, it gets that many characters for the centre of its bounding box.
+- `ST_ASBINARY` results arrive in PHP as a stream with the `pdo_pgsql` driver.
+
 ## PostGIS geometry processing functions
 
 These functions modify and transform geometries including buffering, simplification, coordinate system changes, and geometric transformations.

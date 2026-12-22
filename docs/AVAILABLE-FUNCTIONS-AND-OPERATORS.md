@@ -87,6 +87,7 @@ Distance functions for fixed-dimension float vectors stored with the `vector` ty
 - `ST_INTERSECTS` - Test if geometries intersect
 - `ST_DISTANCE` - Calculate distance between geometries
 - `ST_CONTAINS` - Test spatial containment
+- `ST_GEOHASH`/`ST_ASBINARY` - GeoHash and WKB output
 
 **Text Operations:** ([full list](TEXT-AND-PATTERN-FUNCTIONS.md))
 - `ASCII` - Get numeric code of first character
