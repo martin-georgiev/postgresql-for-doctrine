@@ -99,6 +99,7 @@ An ascending `ORDER BY` on `L2_DISTANCE` or `COSINE_DISTANCE` can use an HNSW or
 - `ST_DISTANCE` - Calculate distance between geometries
 - `ST_CONTAINS` - Test spatial containment
 - `ST_DISTANCESPHERE` - Distance in meters between lon/lat geometries on a sphere
+- `ST_ISSIMPLE` - Test that a geometry has no anomalous points, such as self-intersection
 
 **Text Operations:** ([full list](TEXT-AND-PATTERN-FUNCTIONS.md))
 - `ASCII` - Get numeric code of first character

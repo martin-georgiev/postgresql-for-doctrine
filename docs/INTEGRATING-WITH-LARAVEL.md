@@ -777,6 +777,7 @@ return [
         'ST_INTERSECTS' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Intersects::class,
         'ST_ISCLOSED' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_IsClosed::class,
         'ST_ISEMPTY' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_IsEmpty::class,
+        'ST_ISSIMPLE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_IsSimple::class,
         'ST_ISVALID' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_IsValid::class,
         'ST_ISVALIDREASON' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_IsValidReason::class,
         'ST_LENGTH' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Length::class,

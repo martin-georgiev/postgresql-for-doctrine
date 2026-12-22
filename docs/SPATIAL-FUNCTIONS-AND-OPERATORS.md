@@ -93,6 +93,7 @@ These functions return properties and information about geometries.
 | ST_InteriorRingN | ST_INTERIORRINGN | Returns the Nth interior ring (hole) of a Polygon as a LineString | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_InteriorRingN` |
 | ST_IsClosed | ST_ISCLOSED | Returns true if the start and end points of a LineString are the same | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_IsClosed` |
 | ST_IsEmpty | ST_ISEMPTY | Returns true if the geometry is an empty geometry | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_IsEmpty` |
+| ST_IsSimple | ST_ISSIMPLE | Returns true if the geometry has no anomalous points, such as self-intersection or self-tangency | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_IsSimple` |
 | ST_IsValid | ST_ISVALID | Returns true if the geometry is well-formed and valid | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_IsValid` |
 | ST_IsValidReason | ST_ISVALIDREASON | Returns the reason why a geometry is invalid, or "Valid Geometry" when it is not | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_IsValidReason` |
 | ST_NPoints | ST_NPOINTS | Returns the number of points (vertices) in a geometry | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_NPoints` |
