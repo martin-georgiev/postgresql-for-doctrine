@@ -178,7 +178,7 @@ These DQL names return a boolean:
 | XML | `XMLEXISTS`, `XPATH_EXISTS`, `XML_IS_WELL_FORMED`, `XML_IS_WELL_FORMED_CONTENT`, `XML_IS_WELL_FORMED_DOCUMENT` |
 | PostGIS bounding boxes | `OVERLAPS_LEFT`, `OVERLAPS_RIGHT`, `OVERLAPS_ABOVE`, `OVERLAPS_BELOW`, `STRICTLY_LEFT`, `STRICTLY_RIGHT`, `STRICTLY_ABOVE`, `STRICTLY_BELOW`, `SPATIAL_CONTAINS`, `SPATIAL_CONTAINED_BY`, `SPATIAL_SAME`, `ND_OVERLAPS` |
 | PostGIS relationships | `ST_3DDFULLYWITHIN`, `ST_3DDWITHIN`, `ST_3DINTERSECTS`, `ST_CONTAINS`, `ST_CONTAINSPROPERLY`, `ST_COVEREDBY`, `ST_COVERS`, `ST_CROSSES`, `ST_DFULLYWITHIN`, `ST_DISJOINT`, `ST_DWITHIN`, `ST_EQUALS`, `ST_INTERSECTS`, `ST_ORDERINGEQUALS`, `ST_OVERLAPS`, `ST_POINTINSIDECIRCLE`, `ST_RELATEMATCH`, `ST_TOUCHES`, `ST_WITHIN`, and `ST_RELATE` with three arguments |
-| PostGIS properties | `ST_HASM`, `ST_HASZ`, `ST_ISCLOSED`, `ST_ISEMPTY`, `ST_ISVALID` |
+| PostGIS properties | `ST_HASM`, `ST_HASZ`, `ST_ISCLOSED`, `ST_ISEMPTY`, `ST_ISSIMPLE`, `ST_ISVALID` |
 | Aggregates | `BOOL_AND`, `BOOL_OR`, `EVERY` |
 
 The distance operators and the JSON accessors return values, not booleans; compare them like any other value, as in `GEOMETRY_DISTANCE(...) < 1000`.
@@ -258,7 +258,7 @@ GROUP BY c.name
 
 | Takes | Aggregates |
 |---|---|
-| `DISTINCT` and `ORDER BY` | `ARRAY_AGG`, `STRING_AGG`, `JSON_AGG`, `JSONB_AGG`, `RANGE_AGG`, `RANGE_INTERSECT_AGG`, `BIT_AND`, `BIT_OR`, `BIT_XOR`, `BOOL_AND`, `BOOL_OR`, `EVERY`, `STDDEV`, `STDDEV_POP`, `VARIANCE`, `VAR_POP` |
+| `DISTINCT` and `ORDER BY` | `ARRAY_AGG`, `STRING_AGG`, `JSON_AGG`, `JSONB_AGG`, `RANGE_AGG`, `RANGE_INTERSECT_AGG`, `BIT_AND`, `BIT_OR`, `BIT_XOR`, `BOOL_AND`, `BOOL_OR`, `EVERY`, `STDDEV`, `STDDEV_POP`, `VARIANCE`, `VAR_POP`, `ST_EXTENT` |
 | `ORDER BY` only | `XMLAGG` |
 | Neither | `ANY_VALUE`, `CORR`, `COVAR_POP`, `COVAR_SAMP`, `JSON_OBJECT_AGG`, `JSONB_OBJECT_AGG` |
 | `DISTINCT` only | [DQL's own `AVG`, `COUNT`, `MAX`, `MIN` and `SUM`](https://www.doctrine-project.org/projects/doctrine-orm/en/current/reference/dql-doctrine-query-language.html#aggregate-expressions) |
@@ -280,7 +280,7 @@ Anything else, including a nested `FILTER` or `OVER`, throws a `ParserException`
 SELECT FILTER(UPPER(s.status), WHERE s.status = 'paid') FROM App\Entity\Sale s
 ```
 
-The PostGIS aggregates, `ST_COVERAGEUNION` and the one-argument `ST_MAKELINE`, do not implement `AggregateFunction`, so neither can be wrapped.
+Of the PostGIS aggregates, `ST_COVERAGEUNION` and the one-argument `ST_MAKELINE` do not implement `AggregateFunction`, so neither can be wrapped.
 
 ## Literals and parameters
 

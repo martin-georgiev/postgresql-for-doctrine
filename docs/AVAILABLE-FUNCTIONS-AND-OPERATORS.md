@@ -98,6 +98,12 @@ An ascending `ORDER BY` on `L2_DISTANCE` or `COSINE_DISTANCE` can use an HNSW or
 - `ST_INTERSECTS` - Test if geometries intersect
 - `ST_DISTANCE` - Calculate distance between geometries
 - `ST_CONTAINS` - Test spatial containment
+- `ST_DISTANCESPHERE` - Distance in meters between lon/lat geometries on a sphere
+- `ST_ISSIMPLE` - Test that a geometry has no anomalous points, such as self-intersection
+- `ST_SNAPTOGRID` - Snap the points of a geometry to a grid
+- `ST_XMIN`/`ST_XMAX`/`ST_YMIN`/`ST_YMAX`/`ST_ZMIN`/`ST_ZMAX` - Read one edge of a geometry or bounding box
+- `ST_EXTENT` - Aggregate geometries into their bounding box
+- `ST_GEOHASH`/`ST_ASBINARY` - GeoHash and WKB output
 
 **Text Operations:** ([full list](TEXT-AND-PATTERN-FUNCTIONS.md))
 - `ASCII` - Get numeric code of first character
