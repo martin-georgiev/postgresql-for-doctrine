@@ -443,6 +443,7 @@ return [
         'ANY_ON_RIGHT_EXISTS_ON_LEFT' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\AnyOnTheRightExistsOnTheLeft::class, // ?|
         'RETURNS_VALUE_FOR_JSON_VALUE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\ReturnsValueForJsonValue::class, // @?
         'DELETE_AT_PATH' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\DeleteAtPath::class, // #-
+        'DELETE_KEY' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\DeleteKey::class, // -
 
         # array and string specific functions
         'IN_ARRAY' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\InArray::class,
@@ -486,6 +487,7 @@ return [
         'QUOTE_LITERAL' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\QuoteLiteral::class,
         'QUOTE_NULLABLE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\QuoteNullable::class,
         'REPEAT' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Repeat::class,
+        'REPLACE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Replace::class,
         'REVERSE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Reverse::class,
         'RIGHT' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Right::class,
         'RPAD' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Rpad::class,
@@ -595,11 +597,18 @@ return [
         'DATERANGE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Daterange::class,
         'INT4RANGE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Int4range::class,
         'INT8RANGE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Int8range::class,
+        'IS_ADJACENT_TO' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\IsAdjacentTo::class, // -|-
+        'ISEMPTY' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\IsEmpty::class,
+        'LOWER_INC' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\LowerInc::class,
+        'LOWER_INF' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\LowerInf::class,
         'MULTIRANGE_MINUS_MULTI' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\MultirangeMinusMulti::class,
         'NUMRANGE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Numrange::class,
+        'RANGE_MERGE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\RangeMerge::class,
         'RANGE_MINUS_MULTI' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\RangeMinusMulti::class,
         'TSRANGE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Tsrange::class,
         'TSTZRANGE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Tstzrange::class,
+        'UPPER_INC' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\UpperInc::class,
+        'UPPER_INF' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\UpperInf::class,
         
         # Arithmetic functions
         'CBRT' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Cbrt::class,
@@ -676,9 +685,13 @@ return [
         'DISTANCE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Distance::class,
 
         # vector distance functions
-        'COSINE_DISTANCE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\CosineDistance::class,
+        'COSINE_DISTANCE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\CosineDistance::class, // <=>
+        'HAMMING_DISTANCE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\HammingDistance::class, // <~>
         'INNER_PRODUCT' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\InnerProduct::class,
-        'L2_DISTANCE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\L2Distance::class,
+        'JACCARD_DISTANCE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\JaccardDistance::class, // <%>
+        'L1_DISTANCE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\L1Distance::class, // <+>
+        'L2_DISTANCE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\L2Distance::class, // <->
+        'NEGATIVE_INNER_PRODUCT' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\NegativeInnerProduct::class, // <#>
 
         # ltree functions
         'INDEX' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Ltree\Index::class,
@@ -879,6 +892,8 @@ return [
         'FAMILY' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\Family::class,
         'HOST' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\Host::class,
         'HOSTMASK' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\Hostmask::class,
+        'INET_CONTAINED_BY_OR_EQUALS' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\InetContainedByOrEquals::class, // <<=
+        'INET_CONTAINS_OR_EQUALS' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\InetContainsOrEquals::class, // >>=
         'INET_MERGE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\InetMerge::class,
         'INET_SAME_FAMILY' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\InetSameFamily::class,
         'MASKLEN' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\Masklen::class,
@@ -972,6 +987,7 @@ return [
 
         # comparison functions
         'ERROR_ON_NULL' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\ErrorOnNull::class,
+        'NUM_NULLS' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\NumNulls::class,
     ],
 
     ...

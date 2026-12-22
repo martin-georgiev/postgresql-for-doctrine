@@ -16,3 +16,11 @@
 | network | NETWORK | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\Network` |
 | set_masklen | SET_MASKLEN | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\SetMasklen` |
 
+## Network containment operators
+
+Both return a boolean, so [compare them with `= TRUE` or `= FALSE` in DQL](WRITING-DQL.md#boolean-functions-need-a-comparison).
+
+| PostgreSQL operator | Register for DQL as | Description | Implemented by |
+|---|---|---|---|
+| <<= | INET_CONTAINED_BY_OR_EQUALS | Tests if the left address or network is inside, or equal to, the right subnet | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\InetContainedByOrEquals` |
+| >>= | INET_CONTAINS_OR_EQUALS | Tests if the left subnet contains, or is equal to, the right address or network | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\InetContainsOrEquals` |

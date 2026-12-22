@@ -195,6 +195,7 @@ $configuration->addCustomStringFunction('ALL_ON_RIGHT_EXIST_ON_LEFT', MartinGeor
 $configuration->addCustomStringFunction('ANY_ON_RIGHT_EXISTS_ON_LEFT', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\AnyOnTheRightExistsOnTheLeft::class); # ?|
 $configuration->addCustomStringFunction('RETURNS_VALUE_FOR_JSON_VALUE', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\ReturnsValueForJsonValue::class); # @?
 $configuration->addCustomStringFunction('DELETE_AT_PATH', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\DeleteAtPath::class); # #-
+$configuration->addCustomStringFunction('DELETE_KEY', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\DeleteKey::class); # -
 
 # array and string specific functions
 $configuration->addCustomStringFunction('IN_ARRAY', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\InArray::class);
@@ -238,6 +239,7 @@ $configuration->addCustomStringFunction('QUOTE_IDENT', MartinGeorgiev\Doctrine\O
 $configuration->addCustomStringFunction('QUOTE_LITERAL', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\QuoteLiteral::class);
 $configuration->addCustomStringFunction('QUOTE_NULLABLE', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\QuoteNullable::class);
 $configuration->addCustomStringFunction('REPEAT', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Repeat::class);
+$configuration->addCustomStringFunction('REPLACE', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Replace::class);
 $configuration->addCustomStringFunction('REVERSE', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Reverse::class);
 $configuration->addCustomStringFunction('RIGHT', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Right::class);
 $configuration->addCustomStringFunction('RPAD', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Rpad::class);
@@ -347,11 +349,18 @@ $configuration->addCustomStringFunction('TRANSACTION_TIMESTAMP', MartinGeorgiev\
 $configuration->addCustomStringFunction('DATERANGE', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Daterange::class);
 $configuration->addCustomStringFunction('INT4RANGE', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Int4range::class);
 $configuration->addCustomStringFunction('INT8RANGE', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Int8range::class);
+$configuration->addCustomStringFunction('IS_ADJACENT_TO', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\IsAdjacentTo::class); # -|-
+$configuration->addCustomStringFunction('ISEMPTY', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\IsEmpty::class);
+$configuration->addCustomStringFunction('LOWER_INC', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\LowerInc::class);
+$configuration->addCustomStringFunction('LOWER_INF', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\LowerInf::class);
 $configuration->addCustomStringFunction('MULTIRANGE_MINUS_MULTI', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\MultirangeMinusMulti::class);
 $configuration->addCustomStringFunction('NUMRANGE', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Numrange::class);
+$configuration->addCustomStringFunction('RANGE_MERGE', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\RangeMerge::class);
 $configuration->addCustomStringFunction('RANGE_MINUS_MULTI', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\RangeMinusMulti::class);
 $configuration->addCustomStringFunction('TSRANGE', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Tsrange::class);
 $configuration->addCustomStringFunction('TSTZRANGE', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Tstzrange::class);
+$configuration->addCustomStringFunction('UPPER_INC', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\UpperInc::class);
+$configuration->addCustomStringFunction('UPPER_INF', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\UpperInf::class);
 
 # Arithmetic functions
 $configuration->addCustomStringFunction('CBRT', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Cbrt::class);
@@ -428,9 +437,13 @@ $configuration->addCustomStringFunction('REGEXP_REPLACE', MartinGeorgiev\Doctrin
 $configuration->addCustomStringFunction('DISTANCE', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Distance::class);
 
 # vector distance functions
-$configuration->addCustomStringFunction('COSINE_DISTANCE', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\CosineDistance::class);
+$configuration->addCustomStringFunction('COSINE_DISTANCE', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\CosineDistance::class); # <=>
+$configuration->addCustomStringFunction('HAMMING_DISTANCE', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\HammingDistance::class); # <~>
 $configuration->addCustomStringFunction('INNER_PRODUCT', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\InnerProduct::class);
-$configuration->addCustomStringFunction('L2_DISTANCE', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\L2Distance::class);
+$configuration->addCustomStringFunction('JACCARD_DISTANCE', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\JaccardDistance::class); # <%>
+$configuration->addCustomStringFunction('L1_DISTANCE', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\L1Distance::class); # <+>
+$configuration->addCustomStringFunction('L2_DISTANCE', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\L2Distance::class); # <->
+$configuration->addCustomStringFunction('NEGATIVE_INNER_PRODUCT', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\NegativeInnerProduct::class); # <#>
 
 # ltree functions
 $configuration->addCustomStringFunction('INDEX', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Ltree\Index::class);
@@ -631,6 +644,8 @@ $configuration->addCustomStringFunction('BROADCAST', MartinGeorgiev\Doctrine\ORM
 $configuration->addCustomStringFunction('FAMILY', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\Family::class);
 $configuration->addCustomStringFunction('HOST', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\Host::class);
 $configuration->addCustomStringFunction('HOSTMASK', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\Hostmask::class);
+$configuration->addCustomStringFunction('INET_CONTAINED_BY_OR_EQUALS', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\InetContainedByOrEquals::class); # <<=
+$configuration->addCustomStringFunction('INET_CONTAINS_OR_EQUALS', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\InetContainsOrEquals::class); # >>=
 $configuration->addCustomStringFunction('INET_MERGE', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\InetMerge::class);
 $configuration->addCustomStringFunction('INET_SAME_FAMILY', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\InetSameFamily::class);
 $configuration->addCustomStringFunction('MASKLEN', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\Masklen::class);
@@ -724,6 +739,7 @@ $configuration->addCustomStringFunction('TO_TIMESTAMP', MartinGeorgiev\Doctrine\
 
 # comparison functions
 $configuration->addCustomStringFunction('ERROR_ON_NULL', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\ErrorOnNull::class);
+$configuration->addCustomStringFunction('NUM_NULLS', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\NumNulls::class);
 
 $connection = DriverManager::getConnection([
     'driver' => 'pdo_pgsql',

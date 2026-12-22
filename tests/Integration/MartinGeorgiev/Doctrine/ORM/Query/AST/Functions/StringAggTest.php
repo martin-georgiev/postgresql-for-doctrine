@@ -24,4 +24,14 @@ final class StringAggTest extends TextTestCase
         $result = $this->executeDqlQuery($dql);
         $this->assertSame('this is a test string,lorem ipsum dolor,foo,special,chars;test', $result[0]['result']);
     }
+
+    #[Test]
+    public function returns_the_aggregated_values_with_nulls_last(): void
+    {
+        $dql = "SELECT STRING_AGG(t.text2, ',' ORDER BY ABS(NULLIF(t.id, 2)) DESC NULLS LAST) as result
+                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t
+                WHERE t.id IN (2, 3)";
+        $result = $this->executeDqlQuery($dql);
+        $this->assertSame('bar,sit amet', $result[0]['result']);
+    }
 }
