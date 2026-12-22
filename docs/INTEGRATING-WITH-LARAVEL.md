@@ -985,6 +985,7 @@ return [
 
         # comparison functions
         'ERROR_ON_NULL' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\ErrorOnNull::class,
+        'NUM_NULLS' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\NumNulls::class,
     ],
 
     ...
