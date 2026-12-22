@@ -238,6 +238,7 @@ $configuration->addCustomStringFunction('QUOTE_IDENT', MartinGeorgiev\Doctrine\O
 $configuration->addCustomStringFunction('QUOTE_LITERAL', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\QuoteLiteral::class);
 $configuration->addCustomStringFunction('QUOTE_NULLABLE', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\QuoteNullable::class);
 $configuration->addCustomStringFunction('REPEAT', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Repeat::class);
+$configuration->addCustomStringFunction('REPLACE', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Replace::class);
 $configuration->addCustomStringFunction('REVERSE', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Reverse::class);
 $configuration->addCustomStringFunction('RIGHT', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Right::class);
 $configuration->addCustomStringFunction('RPAD', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Rpad::class);

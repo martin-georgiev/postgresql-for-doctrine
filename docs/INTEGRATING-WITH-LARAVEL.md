@@ -486,6 +486,7 @@ return [
         'QUOTE_LITERAL' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\QuoteLiteral::class,
         'QUOTE_NULLABLE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\QuoteNullable::class,
         'REPEAT' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Repeat::class,
+        'REPLACE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Replace::class,
         'REVERSE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Reverse::class,
         'RIGHT' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Right::class,
         'RPAD' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Rpad::class,
