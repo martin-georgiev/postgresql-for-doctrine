@@ -36,6 +36,12 @@ description: Map PostgreSQL arrays, JSONB, ranges, PostGIS geometries, pgvector 
   </div>
 </section>
 
+<section class="used-by" aria-labelledby="used-by-title">
+  <h2 id="used-by-title">Used by</h2>
+  {% capture used_by %}{% include used_by.md %}{% endcapture %}
+  {{ used_by | markdownify }}
+</section>
+
 <section class="translator" aria-labelledby="examples-title">
     <h2 id="examples-title">From PostgreSQL to DQL</h2>
     <p class="translator__intro" id="translator-intro">Choose a feature to see the SQL and its Doctrine equivalent.</p>
