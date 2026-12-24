@@ -4,15 +4,15 @@
 
 Search `src/MartinGeorgiev/Doctrine/ORM/Query/AST/Functions/` for an existing function most similar to $ARGUMENTS. Read it and its base class. Read its tests too.
 
-Subdirectories map to PostgreSQL extensions or built-in domains: `PostGIS/`, `Network/`, `Ltree/`, `Vector/` (pgvector), `Fuzzystrmatch/`, `Trgm/` (pg_trgm). Functions from a new PostgreSQL extension get their own subdirectory. Core PostgreSQL functions go in the root `Functions/` directory.
+Subdirectories map to PostgreSQL extensions or built-in domains: `PostGIS/`, `Network/`, `Ltree/`, `Vector/` (pgvector), `Fuzzystrmatch/`, `Trgm/` (pg_trgm), `Hstore/`. Functions from a new PostgreSQL extension get their own subdirectory. Core PostgreSQL functions go in the root `Functions/` directory.
 
 ## 2. Create the function class
 
 Follow the reference function's structure. Key rules:
 - Pure numeric functions: extend `BaseArithmeticFunction` (uses `SimpleArithmeticExpression`), override `getMinArgumentCount()`/`getMaxArgumentCount()` for multi-arg. Do NOT extend `BaseVariadicFunction` directly for numeric-only functions.
 - Only use `BaseVariadicFunction` directly when different node types are needed per argument position (e.g., `StringPrimary` mixed with `SimpleArithmeticExpression`).
-- Numeric arguments MUST use `SimpleArithmeticExpression`, not `ArithmeticPrimary`, which rejects a signed number such as `-1`
-- Boolean parameters MUST use `StringPrimary`, not `SimpleArithmeticExpression` (see `.ai-tools/rules/variadic-functions.md`)
+- Numeric arguments use `SimpleArithmeticExpression`, not `ArithmeticPrimary`, which rejects a signed number such as `-1`
+- Boolean parameters use `StringPrimary`, not `SimpleArithmeticExpression` (see `.ai-tools/rules/variadic-functions.md`)
 - Use `BooleanValidationTrait` for boolean validation
 - Order node mapping patterns longest-first
 
@@ -29,15 +29,10 @@ Follow the reference function's structure. Key rules:
 
 Integration test method naming and structure:
 - At least 2 tests per function: one with literal(s), one with entity property/properties
-- Method names use **snake_case**. Pick the verb that matches what the function does:
-  - `calculates_*` — pure math functions: `calculates_gcd_of_literals`, `calculates_with_integer_exponent`, `calculates_with_column_values`
-  - `computes_*` — hash / deterministic transforms: `computes_md5_of_a_string`, `computes_md5_of_text_field`
-  - `generates_*` — non-deterministic / generators: `generates_uuid_v4`, `generates_unique_uuids`
-  - `returns_true_when_*` / `returns_false_when_*` — boolean-returning functions: `returns_true_when_entity_fields_are_similar`
-  - Function-name-as-verb — single-shot calls: `random`, `random_plus_entity_property`
-- Context suffixes by what the test exercises: `_of_literals`, `_with_entity_properties`, `_of_a_string`, `_of_text_field`, `_with_integer_exponent`, `_with_negative_base`, etc.
-- **NEVER embed exact test data in method names** (e.g., `calculates_gcd_of_literals` NOT `calculates_gcd_of_twelve_and_eight`)
-- **ALWAYS assert exact expected values** for deterministic functions — use `assertEquals`, `assertSame`, or `assertEqualsWithDelta` (for confirmed unreliable floats). NEVER use lazy `assertNotNull` when the result is known. Only use `assertNotNull` for truly non-deterministic functions (RANDOM, RANDOM_NORMAL).
+- Method names use **snake_case**. Take the verb from the table in `.ai-tools/rules/test-naming-patterns.md` (`returns_*` fits most functions), and use the same verb and subject in both tests
+- End the name with the source: `_from_a_literal` / `_from_literals`, `_from_an_entity_field` / `_from_entity_fields`. A test for another arity ends in `_with_<argument>` instead (see `.ai-tools/rules/testing-and-iteration.md`)
+- Keep exact test data out of method names: `returns_the_greatest_common_divisor_from_numeric_literals`, not `returns_the_greatest_common_divisor_of_twelve_and_eight`
+- Assert exact expected values for deterministic functions — use `assertEquals`, `assertSame`, or `assertEqualsWithDelta` (for confirmed unreliable floats). Use `assertNotNull` only for truly non-deterministic functions (RANDOM, RANDOM_NORMAL).
 - Don't add extra tests for edge cases — but the tests you do write must assert precise results
 - For optional-arg functions: test each distinct arity
 
@@ -46,7 +41,7 @@ Use existing fixture data, filter by specific IDs. PostGIS results are WKB hex �
 ## 4. Update documentation
 
 These are NOT auto-generated — agents must update them manually (check last 3-4 releases for scope):
-- `README.md` — add feature bullets under the relevant category
+- `README.md` — only for the first function from a new PostgreSQL extension: add a bullet under `### Functions`
 - `docs/AVAILABLE-FUNCTIONS-AND-OPERATORS.md` — add to the function index and quick reference
 - Group-specific doc if one exists (e.g., `docs/NETWORK-FUNCTIONS.md`, `docs/SPATIAL-FUNCTIONS-AND-OPERATORS.md`, `docs/ARRAY-AND-JSON-FUNCTIONS.md`, `docs/DATE-AND-RANGE-FUNCTIONS.md`, `docs/TEXT-AND-PATTERN-FUNCTIONS.md`, `docs/MATHEMATICAL-FUNCTIONS.md`)
 - `docs/INTEGRATING-WITH-DOCTRINE.md` — add `addCustomStringFunction()` registration

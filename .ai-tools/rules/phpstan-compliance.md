@@ -20,7 +20,7 @@ Reason: the project runs at level `max` with project-specific baselines and exte
 
 ## Type Assertions for Query Results
 
-`executeDqlQuery()` returns `mixed`. Before assertions that expect a concrete type:
+`executeDqlQuery()` returns rows whose values are `mixed`. Before assertions that expect a concrete type:
 
 1. **For string operations** (like `assertStringContainsString`):
    ```php

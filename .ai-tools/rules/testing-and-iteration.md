@@ -17,7 +17,7 @@ Source of truth for tested versions: `.github/workflows/integration-tests.yml`.
 Version-number format: `XXYYZZ` (e.g. `180000` = PostgreSQL 18.0.0; `30500` = PostGIS 3.5.0).
 
 ```php
-// ✓ Add check — CI tests PostGIS 3.4, 3.5, 3.6 but ST_HasM requires 3.5+
+// ✓ Add check — CI's oldest PostGIS is 3.4 but ST_HasM requires 3.5+
 protected function setUp(): void
 {
     parent::setUp();
@@ -108,15 +108,15 @@ Assert a computed geometry only after checking the value is identical on the old
 bin/phpunit --filter "ST_HasZ" --configuration ci/phpunit/config-integration.xml
 ```
 
-Use `composer test:unit` / `composer test:integration` only when full-suite coverage is genuinely needed.
+Use `composer run-unit-tests` / `composer run-integration-tests` only when full-suite coverage is genuinely needed.
 
 ## Iteration Limit on Test Failures
 
 **Rule**: Maximum **3 attempts** to fix a failing test by modifying implementation code. After 3 failures, stop and ask the user. Prevents trial-and-error debt.
 
-## DBAL Types: `getSQLDeclaration()` Is Not Tested by Integration Tests
+## DBAL Types: Parameterized `getSQLDeclaration()` Needs Its Own Tests
 
-Integration tests create tables with raw SQL and **never call `getSQLDeclaration()`**. A type that emits `VECTOR` instead of `VECTOR(1024)` is invisible to them.
+The DBAL type integration tests create their column from `getSQLDeclaration()`, but with no parameters unless the test overrides `getFieldDeclaration()`. Without that override, a type that emits `VECTOR` instead of `VECTOR(1024)` is invisible to them.
 
 **Required**: Every DBAL type that maps to a parameterized PostgreSQL type provides a proper SQL declaration AND unit tests for it.
 
@@ -130,7 +130,8 @@ Common PostgreSQL parameterization patterns:
 | `TYPE(subtype, srid)` — PostGIS | `GEOMETRY(type, srid)`, `GEOGRAPHY(type, srid)` |
 
 - **`TYPE(n)` cases**: use `LengthAwareSQLDeclarationTrait` (`src/.../Types/Traits/`) — it reads `fieldDeclaration['length']` and fulfills the override requirement without writing the method manually.
-- **Other parameterizations** (precision/scale, SRID, etc.): override `getSQLDeclaration()` directly and read the appropriate `$fieldDeclaration` keys (`'precision'`, `'scale'`, `'srid'`, etc.).
+- **PostGIS subtype and SRID**: use `SpatialColumnOptionsSQLDeclarationTrait` — it reads the `geometry_type` and `srid` keys. `BaseSpatialType` and `SpatialDataArray` already do.
+- **Other parameterizations** (precision/scale, etc.): override `getSQLDeclaration()` directly and read the appropriate `$fieldDeclaration` keys (`'precision'`, `'scale'`, etc.).
 
 Required unit tests for any override:
 1. No parameters → bare type name
@@ -175,7 +176,7 @@ $this->assertStringContainsString('LINESTRING', $result[0]['result']);
 private function insertSpecialData(): void { $this->connection->executeStatement('INSERT ...'); }
 
 // ✓ Correct — references central fixture by ID
-$this->runDqlQuery('... WHERE e.id = 4');
+$this->executeDqlQuery('... WHERE e.id = 4');
 ```
 
 ## Fixture Data: Resilient to Growth

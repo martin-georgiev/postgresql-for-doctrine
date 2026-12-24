@@ -9,7 +9,7 @@ type: always_apply
 # Exception Handling
 
 ## Use Domain-Specific Exceptions
-NEVER use generic exceptions like `ConversionException`, `InvalidArgumentException`, or `\Throwable` directly in DBAL types. ALWAYS create and use domain-specific exceptions.
+Don't use generic exceptions like `ConversionException`, `InvalidArgumentException`, or `\Throwable` directly in DBAL types. Create and use domain-specific exceptions.
 
 **Pattern**: `Invalid{TypeName}For{PHP|Database}Exception`
 

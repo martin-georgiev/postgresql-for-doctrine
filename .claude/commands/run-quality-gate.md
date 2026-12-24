@@ -1,6 +1,6 @@
 # Run quality gate on changed files
 
-Run the same checks CI will run, scoped to changed files for speed.
+Run the main code checks CI runs, scoped to changed files for speed. CI also runs `composer check-docs`, `composer check-test-suite`, a dependency audit and duplicate-code detection, which this gate doesn't cover.
 
 ## Steps
 
