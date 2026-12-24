@@ -29,6 +29,7 @@ Subfolders exist only for **PostgreSQL extensions**. Core PostgreSQL functions a
 | pgvector | `Vector/` | `docs/AVAILABLE-FUNCTIONS-AND-OPERATORS.md` only |
 | ltree | `Ltree/` | `docs/LTREE-TYPE.md` |
 | fuzzystrmatch | `Fuzzystrmatch/` | `docs/TEXT-AND-PATTERN-FUNCTIONS.md` |
+| hstore | `Hstore/` | `docs/HSTORE-FUNCTIONS.md` |
 
 > **`Network/` is a one-off exception.** Network address functions (`inet`, `cidr`) are core PostgreSQL — no extension needed — but they were placed in `Functions/Network/` before the extension-only rule was established. Use `Functions/Network/` for new network functions. Do **not** create other core-PostgreSQL subfolders; this folder is the only planned deviation from the rule.
 
@@ -42,6 +43,7 @@ Subfolders exist only for **PostgreSQL extensions**. Core PostgreSQL functions a
 | Network address (`inet`, `cidr`) | `docs/NETWORK-FUNCTIONS.md` |
 | Text, pattern matching, hashing | `docs/TEXT-AND-PATTERN-FUNCTIONS.md` |
 | Type conversion, formatting, UUID | `docs/UTILITY-FUNCTIONS.md` |
+| Window | `docs/WINDOW-FUNCTIONS.md` |
 | XML | `docs/XML-FUNCTIONS.md` |
 
 ## 2. Class-level PHPDoc
