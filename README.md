@@ -15,6 +15,7 @@
   <a href="https://coveralls.io/github/martin-georgiev/postgresql-for-doctrine?branch=main"><img src="https://coveralls.io/repos/github/martin-georgiev/postgresql-for-doctrine/badge.svg?branch=main" alt="Coverage Status"></a>
   <a href="https://packagist.org/packages/martin-georgiev/postgresql-for-doctrine"><img src="https://poser.pugx.org/martin-georgiev/postgresql-for-doctrine/version" alt="Latest Stable Version"></a>
   <a href="https://packagist.org/packages/martin-georgiev/postgresql-for-doctrine"><img src="https://poser.pugx.org/martin-georgiev/postgresql-for-doctrine/downloads" alt="Total Downloads"></a>
+  <a href="https://packagist.org/packages/martin-georgiev/postgresql-for-doctrine"><img src="https://poser.pugx.org/martin-georgiev/postgresql-for-doctrine/d/monthly" alt="Monthly Downloads"></a>
 </p>
 
 ## Quick Start
@@ -53,6 +54,19 @@ $query = $em->createQuery('
     AND JSON_GET_FIELD(e.data, :field) = :value
 ');
 ```
+
+## 🌍 Used by
+
+From government platforms to open-source products, public codebases that depend, or have depended, on this library include:
+
+- [Dutch Ministry of Health, Welfare and Sport](https://github.com/minvws/nl-rdo-woo-web/blob/c88ac22e6a7b2a8fc04625432baa850551f19f25/composer.json#L38) - publishing government documents under the Open Government Act
+- [French Ministry for Ecological Transition](https://github.com/MTES-MCT/dialog/blob/ba1fb6532435324dbaa7a1048404d312900a6047/composer.json#L21) - DiaLog, digitising road traffic regulations
+- [French Ministry of Justice](https://github.com/betagouv/mon-indemnisation-justice/blob/ae265bca15177bcac9d28fc619cbb3c32ce19be3/backend/composer.json#L25) - compensation claims platform built with beta.gouv.fr
+- [CoopCycle](https://github.com/coopcycle/coopcycle-web/blob/6885d9afe9c29fbaa61eaaa0d9dfddc6e99fe68d/composer.json#L103) - logistics for bike delivery cooperatives
+- [Mbin](https://github.com/MbinOrg/mbin/blob/0ac5d4f226d9e194d472100042e91e7a839c8a43/composer.json#L48) - federated content aggregation and microblogging
+- [Phrasea](https://github.com/alchemy-fr/phrasea/blob/916182080241e1d9df2a13253cc2c9ae3184908b/databox/api/composer.json#L195) by Alchemy - digital asset management
+
+Many more projects, public and private, rely on it across the PHP web.
 
 ## 🚀 Features Highlight
 
@@ -251,6 +265,14 @@ docker compose down -v
 ```
 
 See [tests/Integration/README.md](tests/Integration/README.md) for more details.
+
+## 📣 Mentioned by
+
+- Andreas Braun of MongoDB used it in PostgreSQL and Doctrine examples in the "Abstraction Attraction: How ORMs Shape and Limit Our Thinking" talk at SymfonyLive Berlin 2026
+- A [SymfonyCon Lisbon 2018 talk](https://speakerdeck.com/llaakkkk/what-ive-learnt-after-starting-to-work-with-symfony-and-postgresql) by Lena Kirichok compares it with other packages
+- [PostHog](https://github.com/PostHog/posthog/blob/91bf421c3992a75773e7b2a5194978f76b57fa22/products/warehouse_sources/backend/temporal/data_imports/sources/postgres/source.py#L755) and [Specfy stack-analyser](https://github.com/specfy/stack-analyser/blob/14b97f27855679ec02bfae28ed8aa2af03704547/src/rules/db/postgres.ts#L29) list it among the packages that signal PostgreSQL use
+- [jsor/doctrine-postgis](https://github.com/jsor/doctrine-postgis/blob/87f6c34787b1a62ea2e7a7a213103e1b29044753/docs/symfony.md?plain=1#L111) points to it for real database types
+- [awesome-doctrine](https://github.com/biberlabs/awesome-doctrine/blob/6a6df506f406e5950f5fa3e5bbf975ba03cb6c6c/README.md?plain=1#L81) lists it
 
 ## ⭐ Support the Project
 

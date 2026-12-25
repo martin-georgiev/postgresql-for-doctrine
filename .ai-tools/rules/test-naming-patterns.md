@@ -37,15 +37,15 @@ The verb expresses what the test verifies:
 final class FooTest extends TestCase
 {
     /**
-     * @var AbstractPlatform&MockObject
+     * @var AbstractPlatform&Stub
      */
-    private MockObject $platform;
+    private Stub $platform;
 
     private Foo $fixture;
 
     protected function setUp(): void
     {
-        $this->platform = $this->createMock(AbstractPlatform::class);
+        $this->platform = $this->createStub(AbstractPlatform::class);
         $this->fixture = new Foo();
     }
 
@@ -101,7 +101,7 @@ final class FooTypeTest extends ScalarTypeTestCase
     #[Test]
     public function rejects_empty_string(): void
     {
-        $this->expectException(InvalidFooForPHPException::class);
+        $this->expectException(InvalidFooForDatabaseException::class);
         $typeName = $this->getTypeName();
         $columnType = $this->getPostgresTypeName();
         $this->runDbalBindingRoundTrip($typeName, $columnType, '');
@@ -112,7 +112,7 @@ final class FooTypeTest extends ScalarTypeTestCase
     #[Test]
     public function rejects_invalid_value(mixed $value): void
     {
-        $this->expectException(InvalidFooForPHPException::class);
+        $this->expectException(InvalidFooForDatabaseException::class);
         $typeName = $this->getTypeName();
         $columnType = $this->getPostgresTypeName();
         $this->runDbalBindingRoundTrip($typeName, $columnType, $value);
@@ -288,6 +288,6 @@ Array types carry both. They drive different methods and never merge into each o
 
 `null` is an item-level row only on the write side. The item hook never sees the `NULL` token — the parser resolves it — so `['postgresValue' => 'NULL', 'expectedValue' => null]` would throw. Reading it is the standalone `converts_null_item_to_php_value`.
 
-A literal the write side spells differently is a row in the read-only provider — `providePostgresOutputValues` for items, `provideValidPostgresArraysForPHP` for arrays — never a standalone test.
+A literal the write side spells differently is a row in the read-only provider — `provideValidItemTransformationsToPHP` for items, `provideValidPostgresArraysForPHP` for arrays — never a standalone test.
 
 Before naming any provider, grep for the name: the repo already has one for nearly every shape.

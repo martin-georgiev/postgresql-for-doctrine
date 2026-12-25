@@ -194,6 +194,13 @@ run from the project's root:
   composer run-static-analysis
   ```
 
+- Check the documentation's DQL examples and setup guides, and that every type and function is registered in the integration tests:
+
+  ```bash
+  composer check-docs
+  composer check-test-suite
+  ```
+
 - Run the full test suite:
 
   ```bash
@@ -244,7 +251,7 @@ class ArrayAppend extends BaseFunction
     {
         $this->setFunctionPrototype('array_append(%s, %s)');
         $this->addNodeMapping('StringPrimary'); // corresponds to param №1 in the prototype set in setFunctionPrototype
-        $this->addNodeMapping('Literal'); // corresponds to param №2 in the prototype set in setFunctionPrototype
+        $this->addNodeMapping('NewValue'); // corresponds to param №2 in the prototype set in setFunctionPrototype
         // Add more node mappings if needed.
     }
 }
@@ -260,7 +267,7 @@ It causes query parsing failures.
 The test suite has fast unit tests and database-backed integration tests. Follow the conventions below when you add or change a test.
 
 ### Tools and how to run tests
-- Framework: PHPUnit 10 (PHP attributes like #[Test], #[DataProvider])
+- Framework: PHPUnit 10 or 11 (PHP attributes like #[Test], #[DataProvider])
 - Static analysis: PHPStan (+ doctrine + phpunit extensions)
 - Architecture checks: deptrac
 - Code style and refactoring: PHP-CS-Fixer, Rector
@@ -273,8 +280,8 @@ Composer scripts:
 
 Integration tests require a PostgreSQL with PostGIS:
 - Easiest: Docker Compose
-  - Start: `docker-compose up -d`
-  - Stop: `docker-compose down -v`
+  - Start: `docker compose up -d`
+  - Stop: `docker compose down -v`
 - Alternatively (dev shell): `devenv up`
 - See tests/Integration/README.md for environment variables and details
 
@@ -283,7 +290,7 @@ Coverage reports are written to var/logs/test-coverage/{unit|integration}/.
 ### Choosing unit vs. integration tests
 - Prefer unit tests for:
   - Pure value objects and small utilities (no DB/ORM)
-  - Doctrine DBAL Type conversions (PHP <-> database string) using an AbstractPlatform mock
+  - Doctrine DBAL Type conversions (PHP <-> database string) using an AbstractPlatform stub
   - DQL AST function SQL generation (no DB round-trip)
 - Prefer integration tests for:
   - Verifying DBAL types round-trip correctly against a real PostgreSQL
@@ -297,10 +304,10 @@ Keep unit tests fast and deterministic; use integration tests to validate behavi
 - Naming:
   - Class names end with `Test` (`PointTest`, `CidrTest`)
   - One file/class per subject
-  - Concrete tests may be `final`
+  - Test classes are `final`
 - Structure:
   - Extend `PHPUnit\Framework\TestCase` or an existing base test class in Unit when available
-  - Use `setUp()` to create an `AbstractPlatform` mock and the subject under test when testing DBAL Types
+  - Use `setUp()` to create an `AbstractPlatform` stub and the subject under test when testing DBAL Types
   - Use `#[DataProvider]` for bidirectional transformation scenarios (one provider used for both PHP->DB and DB->PHP tests)
 - Assertions:
   - Use domain-specific exceptions in negative tests (`InvalidCidrForPHPException`, `InvalidRangeForDatabaseException`)
@@ -319,7 +326,7 @@ Keep unit tests fast and deterministic; use integration tests to validate behavi
 Anti-patterns to avoid in unit tests:
 - No echo/print statements
 - Avoid Reflection; test through public APIs
-- Avoid raw/native SQL when verifying DBAL Types; prefer conversion tests with platform mock
+- Avoid raw/native SQL when verifying DBAL Types; prefer conversion tests with a platform stub
 - Avoid excessive PHPStan suppression; prefer PHPDoc over `@phpstan-ignore`
 
 ### Integration test patterns and organization
@@ -332,19 +339,22 @@ Anti-patterns to avoid in unit tests:
     - Array types: `ArrayTypeTestCase`
     - Scalar types: `ScalarTypeTestCase`
     - Range types: `RangeTypeTestCase` (includes operator tests and `assertRangeEquals`)
+    - Range arrays: `RangeArrayTypeTestCase`
+    - Multirange types: `MultirangeTypeTestCase`
+    - Vector types: `VectorTypeTestCase`
     - Spatial arrays: `SpatialArrayTypeTestCase` (ARRAY[...] insertion for WKT)
 - Per-type organization:
   - One integration test class per DBAL Type (`MacaddrTypeTest`, `JsonbTypeTest`, `IntegerArrayTypeTest`)
   - Implement:
     - `protected function getTypeName(): string` (Doctrine type name)
-    - `protected function getPostgresTypeName(): string` (column type)
+    - `protected function getPostgresTypeName(): string` (column type), only when it differs from what the type's `getSQLDeclaration()` returns
   - Data-driven tests:
     - Provide a `provideValidTransformations()` where applicable
     - Use `runDbalBindingRoundTrip($typeName, $columnType, $value)` for round-trips
 - Range integration tests:
   - Extend `RangeTypeTestCase`
-  - Provide a data provider for range values and add `#[DataProvider('provideValidTransformations')]` to `can_handle_range_values()`
-  - Optionally add operator scenarios via `provideOperatorScenarios()` returning [name, DQL, expectedIds]
+  - Provide the range values in `provideValidTransformations()`; the base class runs `roundtrips_value()` with them
+  - Provide the operator scenarios in `provideOperatorScenarios()`, each returning [DQL, expectedIds] under a descriptive key
 
 Anti-patterns to avoid in integration tests:
 - Do not modify or rely on global/public schema; tests use the dedicated `test` schema created per test run
@@ -362,7 +372,7 @@ Commonly used bases and what they provide:
   - `tests/Unit/.../ORM/Query/AST/Functions/TestCase`: DQL to SQL transformation checks
 - Integration (DBAL Types):
   - `TestCase`: connection/schema setup, round-trip helper, assertions
-  - `ArrayTypeTestCase`, `ScalarTypeTestCase`, `RangeTypeTestCase`, `SpatialArrayTypeTestCase`
+  - `ArrayTypeTestCase`, `ScalarTypeTestCase`, `RangeTypeTestCase`, `RangeArrayTypeTestCase`, `MultirangeTypeTestCase`, `VectorTypeTestCase`, `SpatialArrayTypeTestCase`
 
 Prefer extending these base classes over duplicating setup/utility code.
 
@@ -379,42 +389,51 @@ Prefer extending these base classes over duplicating setup/utility code.
 - Range/operator tests seed their own tables (see `RangeTypeTestCase`’s `createRangeOperatorsTable()` and insert helpers)
 
 ### Code style in test files
-- Use PHP attributes `#[Test]` and `#[DataProvider]` (PHPUnit 10)
+- Use PHP attributes `#[Test]` and `#[DataProvider]`
 - Descriptive dataset names in data providers improve failure readability
-- Prefer clear method names starting with verbs: `can_...`, `throws_...`, `dql_is_...`
+- Prefer clear method names starting with verbs: `converts_...`, `returns_...`, `roundtrips_...`, `rejects_...`, `throws_exception_for_...` (the full table is in `.ai-tools/rules/test-naming-patterns.md`)
 - Keep tests small and focused; avoid commentary that restates code; write comments only to explain intent or PostgreSQL-specific behavior
 - Maintain alphabetical order in documentation blocks and lists when applicable
 
 ### Minimal examples
-Unit test for a DBAL Type (mock platform, bidirectional conversions):
+Unit test for a DBAL Type (stubbed platform, bidirectional conversions):
 
 ```php
 final class InetTest extends TestCase
 {
     /**
-     * @var AbstractPlatform&MockObject
+     * @var AbstractPlatform&Stub
      */
-    private MockObject $platform;
+    private Stub $platform;
+
     private Inet $fixture;
 
     protected function setUp(): void
     {
-        $this->platform = $this->createMock(AbstractPlatform::class);
+        $this->platform = $this->createStub(AbstractPlatform::class);
         $this->fixture = new Inet();
     }
 
     #[DataProvider('provideValidTransformations')]
     #[Test]
-    public function can_transform_from_php_value(?string $php, ?string $pg): void
+    public function converts_to_database_value(?string $phpValue, ?string $postgresValue): void
     {
-        $this->assertEquals($pg, $this->fixture->convertToDatabaseValue($php, $this->platform));
+        $this->assertSame($postgresValue, $this->fixture->convertToDatabaseValue($phpValue, $this->platform));
     }
 
     #[DataProvider('provideValidTransformations')]
     #[Test]
-    public function can_transform_to_php_value(?string $php, ?string $pg): void
+    public function converts_to_php_value(?string $phpValue, ?string $postgresValue): void
     {
-        $this->assertEquals($php, $this->fixture->convertToPHPValue($pg, $this->platform));
+        $this->assertSame($phpValue, $this->fixture->convertToPHPValue($postgresValue, $this->platform));
+    }
+
+    public static function provideValidTransformations(): array
+    {
+        return [
+            'null' => ['phpValue' => null, 'postgresValue' => null],
+            'IPv4 address' => ['phpValue' => '192.168.0.1', 'postgresValue' => '192.168.0.1'],
+        ];
     }
 }
 ```
@@ -424,10 +443,17 @@ Integration test for an array type:
 ```php
 final class TextArrayTypeTest extends ArrayTypeTestCase
 {
-    protected function getTypeName(): string { return 'text[]'; }
-    protected function getPostgresTypeName(): string { return 'TEXT[]'; }
-    #[DataProvider('provideValidTransformations')] #[Test]
-    public function can_handle_array_values(string $name, array $value): void { parent::can_handle_array_values($name, $value); }
+    protected function getTypeName(): string
+    {
+        return 'text[]';
+    }
+
+    public static function provideValidTransformations(): array
+    {
+        return [
+            'simple text array' => [['foo', 'bar', 'baz']],
+        ];
+    }
 }
 ```
 
@@ -436,10 +462,24 @@ Range integration test:
 ```php
 final class Int4RangeTypeTest extends RangeTypeTestCase
 {
-    protected function getTypeName(): string { return 'int4range'; }
-    protected function getPostgresTypeName(): string { return 'INT4RANGE'; }
-    #[DataProvider('provideValidTransformations')] #[Test]
-    public function can_handle_range_values(string $name, RangeValueObject $range): void { parent::can_handle_range_values($name, $range); }
+    protected function getTypeName(): string
+    {
+        return 'int4range';
+    }
+
+    public static function provideValidTransformations(): array
+    {
+        return [
+            'simple int4range' => [new Int4RangeValueObject(1, 10, true, false)],
+        ];
+    }
+
+    public static function provideOperatorScenarios(): array
+    {
+        return [
+            'contains int4range' => ['SELECT r.id FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsRanges r WHERE CONTAINS(r.int4Range, \'[3,7)\') = TRUE', [1]],
+        ];
+    }
 }
 ```
 

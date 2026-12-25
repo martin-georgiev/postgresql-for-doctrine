@@ -10,13 +10,14 @@ src/MartinGeorgiev/Doctrine/
   DBAL/Types/Exceptions/   # Domain-specific exceptions per type
   DBAL/Types/ValueObject/  # Immutable value objects for composite types
   DBAL/Types/Traits/       # Shared validation/conversion traits
-  ORM/Query/AST/Functions/ # DQL function implementations (~475 functions)
+  ORM/Query/AST/Functions/ # DQL function implementations
     Network/               # Network address functions (inet, cidr, macaddr)
     PostGIS/               # Spatial functions (ST_*)
     Ltree/                 # Hierarchical label tree functions
     Vector/                # pgvector similarity search functions
     Fuzzystrmatch/         # Fuzzy string matching functions
     Trgm/                  # Trigram similarity functions
+    Hstore/                # hstore key-value functions
 tests/
   Unit/                    # PHPUnit unit tests (mirrors src/ structure)
   Integration/             # Docker-based integration tests (real PostgreSQL + PostGIS)
@@ -38,4 +39,4 @@ ci/
 
 ## Rules
 
-Detailed coding standards and rules with examples live in `.ai-tools/rules/`, auto-loaded by Claude Code, Cursor, Windsurf, AugmentCode, and GitHub Copilot via symlinks.
+Detailed coding standards and rules with examples live in `.ai-tools/rules/`, auto-loaded by Claude Code, Cursor, Windsurf, and GitHub Copilot via symlinks.

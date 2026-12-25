@@ -15,7 +15,7 @@ You can use Docker Compose to start PostgreSQL with PostGIS:
 
 ```bash
 # Start PostgreSQL with PostGIS using Docker Compose
-docker-compose up -d
+docker compose up -d
 ```
 
 Or use a plain Docker command:
@@ -54,7 +54,7 @@ POSTGRES_HOST=custom-host POSTGRES_PORT=5433 composer run-integration-tests
 If you used Docker Compose:
 
 ```bash
-docker-compose down -v
+docker compose down -v
 ```
 
 If you used plain Docker:
@@ -66,6 +66,6 @@ docker rm postgres-doctrine-test
 
 ## CI Integration
 
-These tests are automatically run in GitHub Actions against PostgreSQL 16, 17 & 18 with PostGIS for all supported PHP versions.
+These tests are automatically run in GitHub Actions against PostgreSQL 16, 17, 18 & 19 with PostGIS for all supported PHP versions.
 
 The workflow is defined in `.github/workflows/integration-tests.yml`.
