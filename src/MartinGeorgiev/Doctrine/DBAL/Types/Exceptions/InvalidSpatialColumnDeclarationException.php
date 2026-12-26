@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace MartinGeorgiev\Doctrine\DBAL\Types\Exceptions;
 
+use MartinGeorgiev\Utils\OffendingValue;
+
 /**
  * Extends \LogicException because a bad `geometry_type` or `srid` column option is a
  * mapping mistake raised while building the SQL declaration, not a per-value conversion
@@ -18,7 +20,7 @@ final class InvalidSpatialColumnDeclarationException extends \LogicException
 {
     private static function create(string $message, mixed $value): self
     {
-        return new self(\sprintf($message, \var_export($value, true)));
+        return new self(\sprintf($message, OffendingValue::describe($value)));
     }
 
     public static function forInvalidGeometryType(mixed $value): self

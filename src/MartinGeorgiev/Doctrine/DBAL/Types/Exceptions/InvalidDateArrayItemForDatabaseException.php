@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace MartinGeorgiev\Doctrine\DBAL\Types\Exceptions;
 
 use Doctrine\DBAL\Types\ConversionException;
+use MartinGeorgiev\Utils\OffendingValue;
 
 /**
  * @since 4.4
@@ -15,6 +16,6 @@ class InvalidDateArrayItemForDatabaseException extends ConversionException
 {
     public static function forInvalidType(mixed $value): self
     {
-        return new self(\sprintf('Array values must be instances of DateTimeInterface, %s given', \var_export($value, true)));
+        return new self(\sprintf('Array values must be instances of DateTimeInterface, %s given', OffendingValue::describe($value)));
     }
 }

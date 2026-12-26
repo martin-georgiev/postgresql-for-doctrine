@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Exceptions;
 
+use MartinGeorgiev\Utils\OffendingValue;
+
 /**
  * Exception thrown when creating Sparsevec value objects with invalid data.
  *
@@ -15,7 +17,7 @@ final class InvalidSparsevecException extends \InvalidArgumentException
 {
     private static function create(string $message, mixed $value): self
     {
-        return new self(\sprintf($message, \var_export($value, true)));
+        return new self(\sprintf($message, OffendingValue::describe($value)));
     }
 
     public static function forInvalidFormat(mixed $value): self
@@ -42,7 +44,7 @@ final class InvalidSparsevecException extends \InvalidArgumentException
         return new self(\sprintf(
             'Element value at key %d must be int or float, got %s',
             $key,
-            \var_export($value, true)
+            OffendingValue::describe($value)
         ));
     }
 }

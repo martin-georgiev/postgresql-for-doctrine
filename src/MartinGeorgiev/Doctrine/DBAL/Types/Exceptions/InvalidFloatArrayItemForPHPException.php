@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace MartinGeorgiev\Doctrine\DBAL\Types\Exceptions;
 
 use Doctrine\DBAL\Types\ConversionException;
+use MartinGeorgiev\Utils\OffendingValue;
 
 /**
  * @since 3.0
@@ -15,7 +16,7 @@ class InvalidFloatArrayItemForPHPException extends ConversionException
 {
     private static function create(string $message, mixed $value, string $type): self
     {
-        return new self(\sprintf($message, \var_export($value, true), $type));
+        return new self(\sprintf($message, OffendingValue::describe($value), $type));
     }
 
     public static function forValueThatIsNotAValidPHPFloat(mixed $value, string $type): self
