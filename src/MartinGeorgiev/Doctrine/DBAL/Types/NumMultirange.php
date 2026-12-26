@@ -24,8 +24,8 @@ final class NumMultirange extends BaseMultirangeType
      */
     protected const TYPE_NAME = Type::NUMMULTIRANGE;
 
-    protected function createFromString(string $value): NumericMultirangeValueObject
+    protected function getValueObjectClass(): string
     {
-        return NumericMultirangeValueObject::fromString($value);
+        return NumericMultirangeValueObject::class;
     }
 }

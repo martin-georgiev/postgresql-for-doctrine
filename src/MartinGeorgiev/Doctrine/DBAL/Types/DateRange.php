@@ -6,7 +6,6 @@ namespace MartinGeorgiev\Doctrine\DBAL\Types;
 
 use MartinGeorgiev\Doctrine\DBAL\Type;
 use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\DateRange as DateRangeValueObject;
-use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Range;
 
 /**
  * Implementation of PostgreSQL DATERANGE type.
@@ -25,8 +24,8 @@ class DateRange extends BaseRangeType
      */
     protected const TYPE_NAME = Type::DATERANGE;
 
-    protected function createFromString(string $value): Range
+    protected function getValueObjectClass(): string
     {
-        return DateRangeValueObject::fromString($value);
+        return DateRangeValueObject::class;
     }
 }

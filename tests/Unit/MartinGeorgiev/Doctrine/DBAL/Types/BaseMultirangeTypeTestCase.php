@@ -8,6 +8,8 @@ use Doctrine\DBAL\Platforms\AbstractPlatform;
 use MartinGeorgiev\Doctrine\DBAL\Types\BaseMultirangeType;
 use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidMultirangeForDatabaseException;
 use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidMultirangeForPHPException;
+use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Int4Multirange;
+use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Int8Multirange;
 use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Multirange;
 use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Range;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -108,6 +110,16 @@ abstract class BaseMultirangeTypeTestCase extends TestCase
             'integer' => [123],
             'array' => [[]],
         ];
+    }
+
+    #[Test]
+    public function throws_exception_for_a_multirange_of_another_type(): void
+    {
+        $anotherType = $this->getExpectedValueObjectClass() === Int4Multirange::class ? new Int8Multirange() : new Int4Multirange();
+
+        $this->expectException(InvalidMultirangeForDatabaseException::class);
+
+        $this->fixture->convertToDatabaseValue($anotherType, $this->platform); // @phpstan-ignore argument.type
     }
 
     #[DataProvider('provideInvalidPHPValueInputs')]

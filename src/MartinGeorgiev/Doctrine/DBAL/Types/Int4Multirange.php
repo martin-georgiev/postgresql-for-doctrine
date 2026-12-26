@@ -24,8 +24,8 @@ final class Int4Multirange extends BaseMultirangeType
      */
     protected const TYPE_NAME = Type::INT4MULTIRANGE;
 
-    protected function createFromString(string $value): Int4MultirangeValueObject
+    protected function getValueObjectClass(): string
     {
-        return Int4MultirangeValueObject::fromString($value);
+        return Int4MultirangeValueObject::class;
     }
 }

@@ -26,6 +26,21 @@ Before 5.0 any object, resource, nested array, non-zero number or numeric string
 
 `new Int4Range(10, 1)` was saved as `empty`, which lost both bounds. It now throws `InvalidRangeException`, just as PostgreSQL rejects `'[10,1)'::int4range`. This applies to every range type, also inside a multirange. Where the bounds come from user input, check their order first. For a range that holds nothing, use `Int4Range::empty()`.
 
+### 4. A range column takes only its own range type
+
+Before 5.0 a range column accepted any range object, so a `TstzRange` saved to a `daterange` column lost its times. It now throws `InvalidRangeForDatabaseException`, or `InvalidMultirangeForDatabaseException` for a multirange. This also applies where nothing was lost, such as an `Int4Range` in an `int8range` column.
+
+A custom type that extends `BaseRangeType` or `BaseMultirangeType` must now name its value object. A custom type that extends a built-in range type needs this only if it uses its own value object:
+
+```php
+protected function getValueObjectClass(): string
+{
+    return MyRange::class;
+}
+```
+
+`createFromString()` now calls `fromString()` on that class, so you can remove your own version if it does only that.
+
 ## How to upgrade to version 4.9
 
 This release corrects the exceptions in two places. The value object ones are internal construction details, never part of the documented surface; the `Invalid{Type}For{PHP|Database}Exception` family is. Both ship as a minor - this library treats exception changes as backwards compatible.

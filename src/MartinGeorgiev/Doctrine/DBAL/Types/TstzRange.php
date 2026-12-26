@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace MartinGeorgiev\Doctrine\DBAL\Types;
 
 use MartinGeorgiev\Doctrine\DBAL\Type;
-use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Range;
 use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\TstzRange as TstzRangeValueObject;
 
 /**
@@ -25,8 +24,8 @@ class TstzRange extends BaseRangeType
      */
     protected const TYPE_NAME = Type::TSTZRANGE;
 
-    protected function createFromString(string $value): Range
+    protected function getValueObjectClass(): string
     {
-        return TstzRangeValueObject::fromString($value);
+        return TstzRangeValueObject::class;
     }
 }

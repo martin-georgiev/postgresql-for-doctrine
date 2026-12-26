@@ -6,7 +6,6 @@ namespace MartinGeorgiev\Doctrine\DBAL\Types;
 
 use MartinGeorgiev\Doctrine\DBAL\Type;
 use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Int8Range as Int8RangeValueObject;
-use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Range;
 
 /**
  * Implementation of PostgreSQL INT8RANGE type.
@@ -25,8 +24,8 @@ class Int8Range extends BaseRangeType
      */
     protected const TYPE_NAME = Type::INT8RANGE;
 
-    protected function createFromString(string $value): Range
+    protected function getValueObjectClass(): string
     {
-        return Int8RangeValueObject::fromString($value);
+        return Int8RangeValueObject::class;
     }
 }

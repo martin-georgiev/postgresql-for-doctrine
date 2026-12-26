@@ -29,7 +29,7 @@ abstract class BaseRangeType extends BaseType
             return null;
         }
 
-        if (!$value instanceof Range) {
+        if (!$value instanceof ($this->getValueObjectClass())) {
             throw InvalidRangeForDatabaseException::forInvalidType($value);
         }
 
@@ -63,7 +63,15 @@ abstract class BaseRangeType extends BaseType
     }
 
     /**
+     * @return class-string<R>
+     */
+    abstract protected function getValueObjectClass(): string;
+
+    /**
      * @return R
      */
-    abstract protected function createFromString(string $value): Range;
+    protected function createFromString(string $value): Range
+    {
+        return ($this->getValueObjectClass())::fromString($value);
+    }
 }
