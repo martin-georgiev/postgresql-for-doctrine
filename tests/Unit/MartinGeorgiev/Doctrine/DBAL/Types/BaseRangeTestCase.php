@@ -8,6 +8,8 @@ use Doctrine\DBAL\Platforms\AbstractPlatform;
 use MartinGeorgiev\Doctrine\DBAL\Types\BaseRangeType;
 use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidRangeForDatabaseException;
 use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidRangeForPHPException;
+use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Int4Range;
+use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Int8Range;
 use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Range;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -127,6 +129,16 @@ abstract class BaseRangeTestCase extends TestCase
             'integer value' => [123],
             'array value' => [[1, 2, 3]],
         ];
+    }
+
+    #[Test]
+    public function throws_exception_for_a_range_of_another_type(): void
+    {
+        $anotherType = $this->getExpectedValueObjectClass() === Int4Range::class ? new Int8Range(1, 10) : new Int4Range(1, 10);
+
+        $this->expectException(InvalidRangeForDatabaseException::class);
+
+        $this->fixture->convertToDatabaseValue($anotherType, $this->platform); // @phpstan-ignore argument.type
     }
 
     #[DataProvider('provideInvalidPHPValues')]

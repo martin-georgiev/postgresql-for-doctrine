@@ -25,6 +25,11 @@ class DateRange extends BaseRangeType
      */
     protected const TYPE_NAME = Type::DATERANGE;
 
+    protected function getValueObjectClass(): string
+    {
+        return DateRangeValueObject::class;
+    }
+
     protected function createFromString(string $value): Range
     {
         return DateRangeValueObject::fromString($value);

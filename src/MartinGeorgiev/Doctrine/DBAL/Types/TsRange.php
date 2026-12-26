@@ -25,6 +25,11 @@ class TsRange extends BaseRangeType
      */
     protected const TYPE_NAME = Type::TSRANGE;
 
+    protected function getValueObjectClass(): string
+    {
+        return TsRangeValueObject::class;
+    }
+
     protected function createFromString(string $value): Range
     {
         return TsRangeValueObject::fromString($value);

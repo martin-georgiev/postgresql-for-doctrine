@@ -29,8 +29,8 @@ abstract class BaseMultirangeType extends BaseType
             return null;
         }
 
-        if (!$value instanceof Multirange) {
-            throw InvalidMultirangeForDatabaseException::forInvalidType($value);
+        if (!$value instanceof ($this->getValueObjectClass())) {
+            throw InvalidMultirangeForDatabaseException::forInvalidType($value, $this->getValueObjectClass());
         }
 
         return (string) $value;
@@ -66,4 +66,12 @@ abstract class BaseMultirangeType extends BaseType
      * @return M
      */
     abstract protected function createFromString(string $value): Multirange;
+
+    /**
+     * @return class-string<Multirange<*>>
+     */
+    protected function getValueObjectClass(): string
+    {
+        return Multirange::class;
+    }
 }

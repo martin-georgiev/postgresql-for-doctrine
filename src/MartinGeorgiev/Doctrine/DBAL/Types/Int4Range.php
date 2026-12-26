@@ -25,6 +25,11 @@ class Int4Range extends BaseRangeType
      */
     protected const TYPE_NAME = Type::INT4RANGE;
 
+    protected function getValueObjectClass(): string
+    {
+        return Int4RangeValueObject::class;
+    }
+
     protected function createFromString(string $value): Range
     {
         return Int4RangeValueObject::fromString($value);

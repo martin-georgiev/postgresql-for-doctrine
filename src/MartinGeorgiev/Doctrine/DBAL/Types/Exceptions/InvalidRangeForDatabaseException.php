@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace MartinGeorgiev\Doctrine\DBAL\Types\Exceptions;
 
 use Doctrine\DBAL\Types\ConversionException;
+use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Range;
 use MartinGeorgiev\Utils\OffendingValue;
 
 /**
@@ -19,9 +20,9 @@ final class InvalidRangeForDatabaseException extends ConversionException
         return new self(\sprintf($message, OffendingValue::describe($value)));
     }
 
-    public static function forInvalidType(mixed $value): self
+    public static function forInvalidType(mixed $value, string $expectedClass = Range::class): self
     {
-        return self::create('Database value must be a Range object, %s given', $value);
+        return self::create('Database value must be a '.$expectedClass.' object, %s given', $value);
     }
 
     public static function forInvalidFormat(string $value): self

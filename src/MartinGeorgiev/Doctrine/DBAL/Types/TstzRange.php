@@ -25,6 +25,11 @@ class TstzRange extends BaseRangeType
      */
     protected const TYPE_NAME = Type::TSTZRANGE;
 
+    protected function getValueObjectClass(): string
+    {
+        return TstzRangeValueObject::class;
+    }
+
     protected function createFromString(string $value): Range
     {
         return TstzRangeValueObject::fromString($value);

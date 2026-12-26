@@ -25,6 +25,11 @@ class NumRange extends BaseRangeType
      */
     protected const TYPE_NAME = Type::NUMRANGE;
 
+    protected function getValueObjectClass(): string
+    {
+        return NumericRange::class;
+    }
+
     protected function createFromString(string $value): Range
     {
         return NumericRange::fromString($value);

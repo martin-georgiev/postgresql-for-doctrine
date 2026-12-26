@@ -25,6 +25,11 @@ class Int8Range extends BaseRangeType
      */
     protected const TYPE_NAME = Type::INT8RANGE;
 
+    protected function getValueObjectClass(): string
+    {
+        return Int8RangeValueObject::class;
+    }
+
     protected function createFromString(string $value): Range
     {
         return Int8RangeValueObject::fromString($value);
