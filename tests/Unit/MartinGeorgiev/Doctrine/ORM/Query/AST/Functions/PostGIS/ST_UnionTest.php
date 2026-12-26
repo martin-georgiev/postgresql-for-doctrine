@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS;
 
+use Doctrine\ORM\Query\QueryException;
 use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Exception\InvalidArgumentForVariadicFunctionException;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Filter;
@@ -45,6 +46,15 @@ final class ST_UnionTest extends TestCase
             'with FILTER' => \sprintf('SELECT FILTER(ST_UNION(g.geometry1), WHERE g.id > 1) FROM %s g', ContainsGeometries::class),
             'with OVER' => \sprintf('SELECT OVER(ST_UNION(g.geometry1), ORDER BY g.id) FROM %s g', ContainsGeometries::class),
         ];
+    }
+
+    #[Test]
+    public function throws_exception_for_distinct_with_two_geometries(): void
+    {
+        $this->expectException(QueryException::class);
+
+        $dql = \sprintf('SELECT ST_UNION(DISTINCT g.geometry1, g.geometry2) FROM %s g', ContainsGeometries::class);
+        $this->buildEntityManager()->createQuery($dql)->getSQL();
     }
 
     #[Test]
