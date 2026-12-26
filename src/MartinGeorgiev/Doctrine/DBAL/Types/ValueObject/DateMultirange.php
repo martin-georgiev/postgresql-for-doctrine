@@ -16,8 +16,8 @@ namespace MartinGeorgiev\Doctrine\DBAL\Types\ValueObject;
  */
 final class DateMultirange extends Multirange
 {
-    protected static function parseRange(string $rangeString): DateRange
+    protected static function getRangeClass(): string
     {
-        return DateRange::fromString($rangeString);
+        return DateRange::class;
     }
 }

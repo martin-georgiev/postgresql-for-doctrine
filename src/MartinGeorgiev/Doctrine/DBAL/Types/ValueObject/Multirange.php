@@ -27,7 +27,13 @@ abstract class Multirange implements \Stringable
      */
     public function __construct(
         protected readonly array $ranges = [],
-    ) {}
+    ) {
+        foreach ($ranges as $range) {
+            if (!$range instanceof (static::getRangeClass())) {
+                throw InvalidMultirangeException::forInvalidRangeType($range);
+            }
+        }
+    }
 
     public function __toString(): string
     {
@@ -121,7 +127,15 @@ abstract class Multirange implements \Stringable
     }
 
     /**
+     * @return class-string<R>
+     */
+    abstract protected static function getRangeClass(): string;
+
+    /**
      * @return R
      */
-    abstract protected static function parseRange(string $rangeString): Range;
+    protected static function parseRange(string $rangeString): Range
+    {
+        return (static::getRangeClass())::fromString($rangeString);
+    }
 }

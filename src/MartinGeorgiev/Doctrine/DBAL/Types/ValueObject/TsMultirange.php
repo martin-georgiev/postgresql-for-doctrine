@@ -16,8 +16,8 @@ namespace MartinGeorgiev\Doctrine\DBAL\Types\ValueObject;
  */
 final class TsMultirange extends Multirange
 {
-    protected static function parseRange(string $rangeString): TsRange
+    protected static function getRangeClass(): string
     {
-        return TsRange::fromString($rangeString);
+        return TsRange::class;
     }
 }

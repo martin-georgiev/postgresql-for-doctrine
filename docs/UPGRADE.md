@@ -32,6 +32,8 @@ Before 5.0 any object, resource, nested array, non-zero number or numeric string
 
 Before 5.0 a range column accepted any range object, so a `TstzRange` saved to a `daterange` column lost its times. It now throws `InvalidRangeForDatabaseException`, or `InvalidMultirangeForDatabaseException` for a multirange. This also applies where nothing was lost, such as an `Int4Range` in an `int8range` column.
 
+A multirange checks its ranges the same way: `new DateMultirange([$tstzRange])` throws `InvalidMultirangeException`. If you wrote your own multirange value object, add `getRangeClass()` to it.
+
 A custom type that extends `BaseRangeType` or `BaseMultirangeType` must now name its value object. A custom type that extends a built-in range type needs this only if it uses its own value object:
 
 ```php
