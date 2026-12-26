@@ -30,4 +30,9 @@ class DoublePrecisionArray extends BaseFloatArray
     {
         return '1.7976931348623157E+308';
     }
+
+    protected function isClearlyInRange(float $value): bool
+    {
+        return static::class === self::class && \is_finite($value);
+    }
 }

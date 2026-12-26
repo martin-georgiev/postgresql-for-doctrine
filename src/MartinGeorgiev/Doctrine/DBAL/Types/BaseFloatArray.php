@@ -53,6 +53,10 @@ abstract class BaseFloatArray extends BaseArray
             return;
         }
 
+        if (\is_float($item) && $this->isClearlyInRange($item)) {
+            return;
+        }
+
         $stringValue = \is_float($item) ? PostgresFloat::format($item) : (string) $item;
         if (PostgresFloat::isNonFinite($stringValue)) {
             return;
@@ -73,6 +77,15 @@ abstract class BaseFloatArray extends BaseArray
         if ($this->roundsToZero($stringValue)) {
             throw InvalidFloatArrayItemForDatabaseException::absoluteValueIsTooCloseToZero($item);
         }
+    }
+
+    /**
+     * Lets a float skip the checks on its text. Answer true only when those checks cannot reject the value,
+     * and never on behalf of a subclass, which may narrow the range.
+     */
+    protected function isClearlyInRange(float $value): bool
+    {
+        return false;
     }
 
     protected function isBelowMinValue(string $value): bool
@@ -137,6 +150,9 @@ abstract class BaseFloatArray extends BaseArray
         }
 
         $floatValue = (float) $stringValue;
+        if ($this->isClearlyInRange($floatValue)) {
+            return $floatValue;
+        }
 
         if ($floatValue < (float) $this->getMinValue() || $floatValue > (float) $this->getMaxValue()) {
             throw InvalidFloatArrayItemForPHPException::forValueThatIsNotAValidPHPFloat($item, static::TYPE_NAME);

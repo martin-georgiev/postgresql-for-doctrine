@@ -26,6 +26,8 @@ final class RealArrayTest extends BaseFloatArrayTestCase
     {
         return \array_merge(parent::provideInvalidDatabaseValueInputs(), [
             'too large' => ['3.5E+38'],
+            'a float that is too large' => [3.5E+38],
+            'a float that rounds to zero in real' => [7.0E-46],
             'too small' => ['-3.5E+38'],
             'rounds to zero in real' => ['7e-46'],
             'rounds to zero in real (negative)' => ['-7e-46'],
@@ -178,5 +180,33 @@ final class RealArrayTest extends BaseFloatArrayTestCase
             '{Infinity,-Infinity,NaN,1.5}',
             $this->fixture->convertToDatabaseValue([\INF, -\INF, \NAN, 1.5], $this->createStub(AbstractPlatform::class))
         );
+    }
+
+    #[Test]
+    public function throws_exception_for_a_float_outside_the_range_a_subclass_narrows(): void
+    {
+        $fixture = new class extends RealArray {
+            protected function getMaxValue(): string
+            {
+                return '100';
+            }
+        };
+
+        $this->expectException(InvalidFloatArrayItemForPHPException::class);
+
+        $fixture->transformArrayItemForPHP('150.5');
+    }
+
+    #[Test]
+    public function validates_a_float_against_the_checks_a_subclass_overrides(): void
+    {
+        $fixture = new class extends RealArray {
+            protected function isAboveMaxValue(string $value): bool
+            {
+                return (float) $value > 100;
+            }
+        };
+
+        $this->assertFalse($fixture->isValidArrayItemForDatabase(150.5));
     }
 }

@@ -104,6 +104,12 @@ final class NumericRange extends Range
             return $aIsNotANumber <=> $bIsNotANumber;
         }
 
+        $areBothIntegers = \is_int($a) && \is_int($b);
+        $areBothFloats = \is_float($a) && \is_float($b);
+        if ($areBothIntegers || $areBothFloats) {
+            return $a <=> $b;
+        }
+
         $isEitherInfinite = !\is_finite((float) $a) || !\is_finite((float) $b);
         if ($isEitherInfinite) {
             return (float) $a <=> (float) $b;
@@ -216,7 +222,8 @@ final class NumericRange extends Range
             throw InvalidRangeException::forNonFiniteBound($value);
         }
 
-        if (self::compareDecimals(PostgresFloat::format($floatValue), $value) !== 0) {
+        $formattedFloat = PostgresFloat::format($floatValue);
+        if ($formattedFloat !== $value && self::compareDecimals($formattedFloat, $value) !== 0) {
             return $value;
         }
 

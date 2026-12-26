@@ -44,6 +44,17 @@ class RealArray extends BaseFloatArray
         return '3.4028235677973366E+38';
     }
 
+    protected function isClearlyInRange(float $value): bool
+    {
+        if (static::class !== self::class) {
+            return false;
+        }
+
+        $magnitude = \abs($value);
+
+        return $magnitude === 0.0 || ($magnitude > 1.0E-44 && $magnitude < 3.4E+38);
+    }
+
     /**
      * PostgreSQL rounds the text straight to real, while PHP rounds it to a double first.
      * Near the two midpoints that double can land on the other side, so the range is decided on the text as written.
