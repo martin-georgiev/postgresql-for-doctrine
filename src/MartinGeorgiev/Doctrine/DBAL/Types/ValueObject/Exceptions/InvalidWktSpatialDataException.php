@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Exceptions;
 
 use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\GeometryType;
+use MartinGeorgiev\Utils\OffendingValue;
 
 /**
  * Exception thrown when creating or manipulating WktSpatialData value objects with invalid data.
@@ -17,7 +18,7 @@ final class InvalidWktSpatialDataException extends \InvalidArgumentException
 {
     private static function create(string $message, mixed $value): self
     {
-        return new self(\sprintf($message, \var_export($value, true)));
+        return new self(\sprintf($message, OffendingValue::describe($value)));
     }
 
     public static function forEmptyWkt(): self

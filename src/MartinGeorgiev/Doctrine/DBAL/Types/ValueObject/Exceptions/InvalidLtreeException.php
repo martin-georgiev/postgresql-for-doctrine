@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Exceptions;
 
+use MartinGeorgiev\Utils\OffendingValue;
+
 /**
  * Exception thrown when creating or manipulating Ltree value objects with invalid data.
  *
@@ -21,7 +23,7 @@ final class InvalidLtreeException extends \InvalidArgumentException
         return new self(\sprintf(
             'Invalid path from root format. Expected %s, got: %s',
             $expectedFormat,
-            \var_export($value, true)
+            OffendingValue::describe($value)
         ));
     }
 
@@ -30,7 +32,7 @@ final class InvalidLtreeException extends \InvalidArgumentException
         return new self(\sprintf(
             'Invalid node format: Expected %s, got: %s',
             $expectedFormat,
-            \var_export($value, true)
+            OffendingValue::describe($value)
         ));
     }
 

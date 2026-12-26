@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Exceptions;
 
+use MartinGeorgiev\Utils\OffendingValue;
+
 /**
  * Exception thrown when creating or manipulating Circle value objects with invalid data.
  *
@@ -15,7 +17,7 @@ final class InvalidCircleException extends \InvalidArgumentException
 {
     private static function create(string $message, mixed $value): self
     {
-        return new self(\sprintf($message, \var_export($value, true)));
+        return new self(\sprintf($message, OffendingValue::describe($value)));
     }
 
     public static function forInvalidFormat(string $value, string $expectedPattern, ?\Throwable $throwable = null): self
@@ -23,7 +25,7 @@ final class InvalidCircleException extends \InvalidArgumentException
         return new self(\sprintf(
             'Invalid circle format. Expected format matching %s, got: %s',
             \var_export($expectedPattern, true),
-            \var_export($value, true)
+            OffendingValue::describe($value)
         ), 0, $throwable);
     }
 
