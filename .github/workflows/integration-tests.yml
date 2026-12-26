@@ -63,6 +63,12 @@ jobs:
           elif echo "$CHANGED_FILES" | grep -q "^tests/Integration/"; then
             echo "src_changed=true" >> $GITHUB_OUTPUT
             echo "::notice::Integration test files changed, integration tests will run"
+          elif echo "$CHANGED_FILES" | grep -q "^fixtures/"; then
+            echo "src_changed=true" >> $GITHUB_OUTPUT
+            echo "::notice::Fixture files changed, integration tests will run"
+          elif echo "$CHANGED_FILES" | grep -q "^ci/docker/"; then
+            echo "src_changed=true" >> $GITHUB_OUTPUT
+            echo "::notice::Database setup scripts changed, integration tests will run"
           elif echo "$CHANGED_FILES" | grep -q "^\.github/workflows/integration-tests\.yml$"; then
             echo "src_changed=true" >> $GITHUB_OUTPUT
             echo "::notice::Integration tests workflow changed, integration tests will run"
