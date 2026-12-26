@@ -47,6 +47,26 @@ final class PathTypeTest extends TestCase
             'path with floats' => [PathValueObject::fromString('[(1.5,2.5),(3.5,4.5)]')],
             'path with negative coordinates' => [PathValueObject::fromString('[(-1,-2),(-3,-4)]')],
             'path with infinite coordinates' => [PathValueObject::fromString('[(Infinity,2),(-Infinity,-2)]')],
+        ];
+    }
+
+    #[DataProvider('provideValuesWithThousandsOfPoints')]
+    #[Test]
+    public function roundtrips_value_with_thousands_of_points(PathValueObject $value): void
+    {
+        $typeName = $this->getTypeName();
+        $columnType = $this->getPostgresTypeName();
+
+        // assertEquals() on this many objects takes over a minute
+        $this->runDbalBindingRoundTripAssertingRepresentation($typeName, $columnType, $value);
+    }
+
+    /**
+     * @return array<string, array{PathValueObject}>
+     */
+    public static function provideValuesWithThousandsOfPoints(): array
+    {
+        return [
             'open path with 100,000 points' => [new PathValueObject(true, ...\array_map(static fn (int $index): Point => new Point($index, -$index), \range(1, 100_000)))],
             'closed path with 100,000 points' => [new PathValueObject(false, ...\array_map(static fn (int $index): Point => new Point($index, -$index), \range(1, 100_000)))],
         ];
