@@ -28,9 +28,4 @@ final class Int8Multirange extends BaseMultirangeType
     {
         return Int8MultirangeValueObject::class;
     }
-
-    protected function createFromString(string $value): Int8MultirangeValueObject
-    {
-        return Int8MultirangeValueObject::fromString($value);
-    }
 }

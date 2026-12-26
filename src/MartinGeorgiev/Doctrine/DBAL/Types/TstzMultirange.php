@@ -28,9 +28,4 @@ final class TstzMultirange extends BaseMultirangeType
     {
         return TstzMultirangeValueObject::class;
     }
-
-    protected function createFromString(string $value): TstzMultirangeValueObject
-    {
-        return TstzMultirangeValueObject::fromString($value);
-    }
 }

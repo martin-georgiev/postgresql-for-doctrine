@@ -28,9 +28,4 @@ final class NumMultirange extends BaseMultirangeType
     {
         return NumericMultirangeValueObject::class;
     }
-
-    protected function createFromString(string $value): NumericMultirangeValueObject
-    {
-        return NumericMultirangeValueObject::fromString($value);
-    }
 }

@@ -6,7 +6,6 @@ namespace MartinGeorgiev\Doctrine\DBAL\Types;
 
 use MartinGeorgiev\Doctrine\DBAL\Type;
 use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Int4Range as Int4RangeValueObject;
-use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Range;
 
 /**
  * Implementation of PostgreSQL INT4RANGE type.
@@ -28,10 +27,5 @@ class Int4Range extends BaseRangeType
     protected function getValueObjectClass(): string
     {
         return Int4RangeValueObject::class;
-    }
-
-    protected function createFromString(string $value): Range
-    {
-        return Int4RangeValueObject::fromString($value);
     }
 }

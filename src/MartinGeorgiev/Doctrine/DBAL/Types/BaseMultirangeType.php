@@ -63,15 +63,15 @@ abstract class BaseMultirangeType extends BaseType
     }
 
     /**
-     * @return class-string<Multirange<*>>
+     * @return class-string<M>
      */
-    protected function getValueObjectClass(): string
-    {
-        return Multirange::class;
-    }
+    abstract protected function getValueObjectClass(): string;
 
     /**
      * @return M
      */
-    abstract protected function createFromString(string $value): Multirange;
+    protected function createFromString(string $value): Multirange
+    {
+        return ($this->getValueObjectClass())::fromString($value);
+    }
 }

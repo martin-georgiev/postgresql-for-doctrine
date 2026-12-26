@@ -28,9 +28,4 @@ final class DateMultirange extends BaseMultirangeType
     {
         return DateMultirangeValueObject::class;
     }
-
-    protected function createFromString(string $value): DateMultirangeValueObject
-    {
-        return DateMultirangeValueObject::fromString($value);
-    }
 }

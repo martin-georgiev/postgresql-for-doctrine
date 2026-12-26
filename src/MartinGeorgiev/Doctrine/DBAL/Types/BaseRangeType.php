@@ -63,15 +63,15 @@ abstract class BaseRangeType extends BaseType
     }
 
     /**
-     * @return class-string<Range<*>>
+     * @return class-string<R>
      */
-    protected function getValueObjectClass(): string
-    {
-        return Range::class;
-    }
+    abstract protected function getValueObjectClass(): string;
 
     /**
      * @return R
      */
-    abstract protected function createFromString(string $value): Range;
+    protected function createFromString(string $value): Range
+    {
+        return ($this->getValueObjectClass())::fromString($value);
+    }
 }
