@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS;
 
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Area;
+use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_GeomFromText;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Union;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -14,6 +15,7 @@ final class ST_UnionTest extends SpatialOperatorTestCase
     {
         return [
             'ST_AREA' => ST_Area::class,
+            'ST_GEOMFROMTEXT' => ST_GeomFromText::class,
             'ST_UNION' => ST_Union::class,
         ];
     }
@@ -38,5 +40,27 @@ final class ST_UnionTest extends SpatialOperatorTestCase
 
         $result = $this->executeDqlQuery($dql);
         $this->assertEquals(0, $result[0]['result']);
+    }
+
+    #[Test]
+    public function returns_the_union_from_an_entity_field(): void
+    {
+        $dql = "SELECT ST_AREA(ST_UNION(g.geometry1)) as result
+                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g
+                WHERE g.id IN (4, 6)";
+
+        $result = $this->executeDqlQuery($dql);
+        $this->assertSame(7.0, $result[0]['result']);
+    }
+
+    #[Test]
+    public function returns_the_union_from_a_wkt_literal(): void
+    {
+        $dql = "SELECT ST_AREA(ST_UNION(ST_GEOMFROMTEXT('POLYGON((0 0, 0 2, 2 2, 2 0, 0 0))'))) as result
+                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g
+                WHERE g.id IN (4, 6)";
+
+        $result = $this->executeDqlQuery($dql);
+        $this->assertSame(4.0, $result[0]['result']);
     }
 }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS;
 
-use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\BaseFunction;
+use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\BaseAggregateFunction;
 
 /**
  * Implementation of PostGIS ST_CoverageUnion().
@@ -19,11 +19,11 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\BaseFunction;
  *
  * @example Using it in DQL: "SELECT ST_CoverageUnion(g.geometry) FROM Entity g"
  */
-class ST_CoverageUnion extends BaseFunction
+class ST_CoverageUnion extends BaseAggregateFunction
 {
     protected function customizeFunction(): void
     {
-        $this->setFunctionPrototype('ST_CoverageUnion(%s)');
+        $this->setFunctionPrototype('ST_CoverageUnion(%s%s%s)');
         $this->addNodeMapping('StringPrimary');
     }
 }
