@@ -7,6 +7,7 @@ namespace MartinGeorgiev\Doctrine\DBAL\Types;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Types\ConversionException;
 use MartinGeorgiev\Utils\Exception\InvalidArrayFormatException;
+use MartinGeorgiev\Utils\OffendingValue;
 use MartinGeorgiev\Utils\PostgresArrayToPHPArrayTransformer;
 use MartinGeorgiev\Utils\PostgresBackslashEscaper;
 
@@ -80,14 +81,14 @@ abstract class BaseArray extends BaseType
     protected function throwInvalidPostgresTypeException(mixed $value): never
     {
         throw new ConversionException(
-            \sprintf('Given PostgreSQL value must be a PHP string, %s given.', \var_export($value, true))
+            \sprintf('Given PostgreSQL value must be a PHP string, %s given.', OffendingValue::describe($value))
         );
     }
 
     protected function createInvalidTypeException(mixed $value): \InvalidArgumentException
     {
         return new \InvalidArgumentException(
-            \sprintf('Given PHP value must be a PHP array, %s given.', \var_export($value, true))
+            \sprintf('Given PHP value must be a PHP array, %s given.', OffendingValue::describe($value))
         );
     }
 

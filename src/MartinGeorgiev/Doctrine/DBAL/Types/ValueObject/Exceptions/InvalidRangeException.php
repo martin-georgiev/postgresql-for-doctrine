@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Exceptions;
 
+use MartinGeorgiev\Utils\OffendingValue;
+
 /**
  * Exception thrown when creating or manipulating Range value objects with invalid data.
  *
@@ -38,7 +40,7 @@ final class InvalidRangeException extends \InvalidArgumentException
             '%s bound must be %s, %s given',
             $bound ?? self::ANY_BOUND,
             $expectedType,
-            \var_export($value, true)
+            OffendingValue::describe($value)
         ));
     }
 

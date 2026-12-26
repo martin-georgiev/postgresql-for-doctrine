@@ -16,7 +16,7 @@ class InvalidCompositeForDatabaseException extends ConversionException
 {
     private static function create(string $message, mixed $value): self
     {
-        return new self(\sprintf($message, \var_export($value, true)));
+        return new self(\sprintf($message, OffendingValue::describe($value)));
     }
 
     public static function forInvalidType(mixed $value): self
