@@ -398,13 +398,4 @@ final class WktSpatialDataTest extends TestCase
             'elevation needing more than 14 significant digits' => [1, 2, 100.12345678901234, null, 'POINT Z(1 2 100.12345678901234)'],
         ];
     }
-
-    #[Test]
-    public function parses_from_wkt(): void
-    {
-        // @phpstan-ignore staticMethod.deprecated
-        $wktSpatialData = WktSpatialData::fromWkt('SRID=4326;POINT(1 2)');
-
-        $this->assertSame('SRID=4326;POINT(1 2)', (string) $wktSpatialData);
-    }
 }

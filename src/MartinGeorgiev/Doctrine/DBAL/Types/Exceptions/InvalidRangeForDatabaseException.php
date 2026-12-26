@@ -23,9 +23,4 @@ final class InvalidRangeForDatabaseException extends ConversionException
     {
         return self::create('Database value must be a Range object, %s given', $value);
     }
-
-    public static function forInvalidFormat(string $value): self
-    {
-        return self::create('Invalid range format: %s', $value);
-    }
 }
