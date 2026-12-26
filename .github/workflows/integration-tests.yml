@@ -63,9 +63,9 @@ jobs:
           elif echo "$CHANGED_FILES" | grep -q "^tests/Integration/"; then
             echo "src_changed=true" >> $GITHUB_OUTPUT
             echo "::notice::Integration test files changed, integration tests will run"
-          elif echo "$CHANGED_FILES" | grep -q "^\.github/"; then
+          elif echo "$CHANGED_FILES" | grep -q "^\.github/workflows/integration-tests\.yml$"; then
             echo "src_changed=true" >> $GITHUB_OUTPUT
-            echo "::notice::GitHub workflow files changed, integration tests will run"
+            echo "::notice::Integration tests workflow changed, integration tests will run"
           elif echo "$CHANGED_FILES" | grep -q "^composer\.json$"; then
             echo "src_changed=true" >> $GITHUB_OUTPUT
             echo "::notice::composer.json changed, integration tests will run"
@@ -187,11 +187,6 @@ jobs:
             composer install --prefer-dist --no-interaction --no-progress
           fi
 
-      - name: Install PostgreSQL client tools
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y postgresql-client
-
       - name: Install pgvector extension in PostgreSQL service
         run: |
           docker cp ci/docker/install-pgvector.sh ${JOB_SERVICES_POSTGRES_ID}:/opt/install-pgvector.sh
@@ -226,13 +221,15 @@ jobs:
         run: |
           docker cp ~/pgx-ulid-artifacts/. ${JOB_SERVICES_POSTGRES_ID}:/opt/pgx-ulid-artifacts/
           docker exec ${JOB_SERVICES_POSTGRES_ID} sh -c 'cp /opt/pgx-ulid-artifacts/pgx_ulid.so "$(pg_config --pkglibdir)/" && cp /opt/pgx-ulid-artifacts/ulid.control /opt/pgx-ulid-artifacts/ulid--*.sql "$(pg_config --sharedir)/extension/"'
-          PGPASSWORD=postgres psql -h localhost -U postgres -d postgres_doctrine_test -c "CREATE EXTENSION ulid; DROP EXTENSION ulid;"
+          docker exec ${JOB_SERVICES_POSTGRES_ID} psql -U postgres -d postgres_doctrine_test -c "CREATE EXTENSION ulid; DROP EXTENSION ulid;"
         env:
           JOB_SERVICES_POSTGRES_ID: ${{ job.services.postgres.id }}
 
       - name: Verify PostgreSQL connection and setup
         run: |
-          PGPASSWORD=postgres psql -h localhost -U postgres -d postgres_doctrine_test -c "CREATE SCHEMA IF NOT EXISTS test; SELECT PostGIS_Version();"
+          docker exec ${JOB_SERVICES_POSTGRES_ID} psql -U postgres -d postgres_doctrine_test -c "CREATE SCHEMA IF NOT EXISTS test; SELECT PostGIS_Version();"
+        env:
+          JOB_SERVICES_POSTGRES_ID: ${{ job.services.postgres.id }}
 
       - name: Run integration test suite
         run: |
