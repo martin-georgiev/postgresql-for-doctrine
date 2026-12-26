@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\MartinGeorgiev\Doctrine\DBAL\Types\ValueObject;
 
+use DateTime as MutableDateTime;
 use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\DateRange;
 use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Exceptions\InvalidRangeException;
 use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Range;
@@ -174,6 +175,61 @@ final class DateRangeTest extends BaseRangeTestCase
 
         $this->assertSame('[2023-06-01,2023-07-01)', (string) $dateRange);
         $this->assertFalse($dateRange->isEmpty());
+    }
+
+    #[DataProvider('provideYearsThatAreNotFourDigits')]
+    #[Test]
+    public function creates_year_and_month_ranges_for_years_that_are_not_four_digits(int $year, string $expectedYear, string $expectedMonth): void
+    {
+        $this->assertSame($expectedYear, (string) DateRange::year($year));
+        $this->assertSame($expectedMonth, (string) DateRange::month($year, 12));
+    }
+
+    /**
+     * @return array<string, array{int, string, string}>
+     */
+    public static function provideYearsThatAreNotFourDigits(): array
+    {
+        return [
+            'before the common era' => [-43, '[0044-01-01 BC,0043-01-01 BC)', '[0044-12-01 BC,0043-01-01 BC)'],
+            'first year' => [1, '[0001-01-01,0002-01-01)', '[0001-12-01,0002-01-01)'],
+            'two digits' => [50, '[0050-01-01,0051-01-01)', '[0050-12-01,0051-01-01)'],
+            'five digits' => [10000, '[10000-01-01,10001-01-01)', '[10000-12-01,10001-01-01)'],
+        ];
+    }
+
+    #[DataProvider('provideInvalidMonths')]
+    #[Test]
+    public function throws_exception_for_invalid_months(int $month): void
+    {
+        $this->expectException(InvalidRangeException::class);
+
+        DateRange::month(2024, $month);
+    }
+
+    /**
+     * @return array<string, array{int}>
+     */
+    public static function provideInvalidMonths(): array
+    {
+        return [
+            'month before January' => [0],
+            'month after December' => [13],
+        ];
+    }
+
+    #[Test]
+    public function preserves_its_bounds_when_the_given_dates_change(): void
+    {
+        $lower = new MutableDateTime('2023-01-01 10:00:00');
+        $upper = new MutableDateTime('2023-01-05 18:00:00');
+        $range = new DateRange($lower, $upper);
+        $expected = (string) $range;
+
+        $lower->modify('+1 year');
+        $upper->modify('+2 years');
+
+        $this->assertSame($expected, (string) $range);
     }
 
     public static function provideContainsTestCases(): \Generator
