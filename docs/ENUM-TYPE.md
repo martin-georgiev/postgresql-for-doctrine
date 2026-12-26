@@ -187,6 +187,42 @@ two round-trip distinctly:
 $sale->statusTrail = [Status::NULL_LABEL, null]; // {"NULL",NULL} - first is the label, second is SQL NULL
 ```
 
+## Enums in a `text[]` column
+
+You can also keep enum values in a plain `text[]` or `varchar[]` column, without creating a PostgreSQL enum type. PostgreSQL then stores ordinary strings and does not know which enum they came from, so a plain `text[]` property is written with enums but read back with strings:
+
+```php
+#[ORM\Column(type: 'text[]')]
+private array $statuses = [];
+
+// saved:  [SaleStatus::PENDING, SaleStatus::SHIPPED]
+// loaded: ['pending', 'shipped']
+```
+
+To get the enums back, name the enum in the mapping with [Doctrine's `enumType`](https://www.doctrine-project.org/projects/doctrine-orm/en/current/reference/basic-mapping.html):
+
+```php
+/**
+ * @var array<int, SaleStatus>
+ */
+#[ORM\Column(type: 'text[]', enumType: SaleStatus::class)]
+private array $statuses = [];
+
+// saved:  [SaleStatus::PENDING, SaleStatus::SHIPPED]
+// loaded: [SaleStatus::PENDING, SaleStatus::SHIPPED]
+```
+
+Where you already have the strings, convert them yourself: `\array_map(SaleStatus::from(...), $statuses)`.
+
+Keep in mind:
+
+- **Without `enumType`, the property changes type.** It holds enums until the entity is loaded again and strings after that, so a comparison such as `\in_array(SaleStatus::PENDING, $statuses, true)` stops matching.
+- **Removing a case or changing its value breaks old rows.** With `enumType`, loading a value that no longer has a case throws an exception. Update the stored values first. Renaming a case is safe while its value stays the same.
+- **`enumType` does not take `null` items.** `[SaleStatus::PENDING, null]` fails with a `TypeError`.
+- **PostgreSQL does not check the values.** Any string fits in a `text[]`. If the database should reject unknown values, use a PostgreSQL enum with [`EnumArray`](#arrays-of-enum-values).
+
+An enum backed by integers fits an `integer[]` column better, also with `enumType`.
+
 ## Migrations
 
 ### Adding a new enum type

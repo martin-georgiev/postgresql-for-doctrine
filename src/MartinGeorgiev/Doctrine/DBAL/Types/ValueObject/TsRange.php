@@ -17,8 +17,29 @@ use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Exceptions\InvalidRangeExcept
 final class TsRange extends BaseTimestampRange
 {
     /**
+     * PHP moves a time that the default time zone skips in spring, which can put the lower bound past the upper one.
+     * No time is skipped in UTC, so bounds that are in order there were in order as written.
+     */
+    public static function fromString(string $rangeString): static
+    {
+        try {
+            return parent::fromString($rangeString);
+        } catch (InvalidRangeException $invalidRangeException) {
+            $rangeStringInUtc = \preg_replace('/(?<=[ T])\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?=(?: BC)?"?[,\])])/', '$0+00', $rangeString);
+
+            try {
+                parent::fromString((string) $rangeStringInUtc);
+            } catch (InvalidRangeException) {
+                throw $invalidRangeException;
+            }
+
+            return self::empty();
+        }
+    }
+
+    /**
      * A tsrange holds wall-clock times, and formatValue() writes each bound's own wall clock whatever its time zone,
-     * as Doctrine's datetime types do. Comparing the instants instead would save a valid range as empty, or write
+     * as Doctrine's datetime types do. Comparing the instants instead would reject a valid range, or write
      * bounds PostgreSQL rejects.
      */
     protected function compareBounds(mixed $a, mixed $b): int

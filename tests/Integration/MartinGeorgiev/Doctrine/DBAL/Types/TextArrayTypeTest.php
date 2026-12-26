@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\DBAL\Types;
 
+use Fixtures\MartinGeorgiev\Doctrine\TrickyLabels;
+use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidTextArrayItemForDatabaseException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -111,5 +113,29 @@ final class TextArrayTypeTest extends ArrayTypeTestCase
         $result = $this->fetchConvertedValueForPostgresLiteral($typeName, $columnType, '[2:3]={a,b}');
 
         $this->assertSame(['a', 'b'], $result);
+    }
+
+    #[Test]
+    public function roundtrips_backed_enums_as_their_values(): void
+    {
+        $typeName = $this->getTypeName();
+        $columnType = $this->getPostgresTypeName();
+
+        $this->runDbalBindingRoundTripExpectingDifferentRetrievedValue(
+            $typeName,
+            $columnType,
+            TrickyLabels::cases(),
+            \array_column(TrickyLabels::cases(), 'value')
+        );
+    }
+
+    #[Test]
+    public function rejects_date(): void
+    {
+        $this->expectException(InvalidTextArrayItemForDatabaseException::class);
+
+        $typeName = $this->getTypeName();
+        $columnType = $this->getPostgresTypeName();
+        $this->runDbalBindingRoundTrip($typeName, $columnType, [new \DateTimeImmutable('2026-01-02')]);
     }
 }
