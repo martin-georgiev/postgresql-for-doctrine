@@ -2,6 +2,8 @@
 
 ## How to upgrade to version 5.0
 
+Version 5.0 needs PHP 8.3 or later.
+
 ### 1. `text[]` and `varchar[]` no longer store class names
 
 Before 5.0 an object without a `__toString()` method was saved as the name of its class, and a resource as `(resource)`, without an error. Now:
@@ -40,6 +42,10 @@ protected function getValueObjectClass(): string
 ```
 
 `createFromString()` now calls `fromString()` on that class, so you can remove your own version if it does only that.
+
+### 5. A date or timestamp range keeps its own dates
+
+Before 5.0 a range kept the `\DateTime` object you gave it, so changing that object later also changed the range. Now the range keeps a copy, and `getLower()` and `getUpper()` return a `\DateTimeImmutable`. To change a bound, create a new range.
 
 ## How to upgrade to version 4.9
 
