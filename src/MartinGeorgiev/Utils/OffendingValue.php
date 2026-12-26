@@ -57,12 +57,12 @@ final class OffendingValue
                 $value instanceof \DateTimeZone => $value->getName(),
                 default => null,
             };
+
+            return $content === null ? $className : \sprintf('%s(%s)', $className, self::describeString($content));
         } catch (\Throwable) {
             // A subclass can fail here, and its error would replace the exception being built
             return $className;
         }
-
-        return $content === null ? $className : \sprintf('%s(%s)', $className, self::describeString($content));
     }
 
     private static function formatInterval(\DateInterval $dateInterval): string
