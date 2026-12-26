@@ -242,6 +242,12 @@ final class Int4RangeTest extends BaseRangeTestCase
         yield 'upper bounded abbreviated infinity uppercase' => ['[0,INF)'];
     }
 
+    #[Test]
+    public function accepts_reversed_bounds_for_an_explicitly_empty_range(): void
+    {
+        $this->assertSame('empty', (string) new Int4Range(10, 1, isExplicitlyEmpty: true));
+    }
+
     public static function provideReversedRangeStrings(): array
     {
         return [

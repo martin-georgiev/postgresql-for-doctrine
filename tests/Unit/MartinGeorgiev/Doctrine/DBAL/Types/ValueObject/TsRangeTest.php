@@ -337,6 +337,21 @@ final class TsRangeTest extends BaseTimestampRangeTestCase
         $this->assertSame('[2023-01-01 10:00:00.000000,)', (string) $tsRange);
     }
 
+    #[Test]
+    public function parses_a_time_skipped_by_the_default_time_zone(): void
+    {
+        $defaultTimeZone = \date_default_timezone_get();
+        \date_default_timezone_set('Europe/London');
+
+        try {
+            $tsRange = TsRange::fromString('["2023-03-26 01:30:00","2023-03-26 02:00:00")');
+        } finally {
+            \date_default_timezone_set($defaultTimeZone);
+        }
+
+        $this->assertSame('[2023-03-26 01:30:00.000000,2023-03-26 02:00:00.000000)', (string) $tsRange);
+    }
+
     public static function provideReversedRangeStrings(): array
     {
         return [

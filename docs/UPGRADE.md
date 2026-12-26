@@ -20,7 +20,7 @@ Rows that already hold a class name are not repaired, and the original value can
 
 ### 2. `bool[]` takes only booleans
 
-Before 5.0 any object, resource, nested array or non-zero number in a `bool[]` was saved as `true`. Now an item is a boolean, `null`, `0`, `1` or a string such as `'true'`, `'f'`, `'yes'` or `'off'`. Anything else throws `InvalidBooleanArrayItemForDatabaseException`; before, an unknown string threw PHP's `\UnexpectedValueException`.
+Before 5.0 any object, resource, nested array, non-zero number or numeric string such as `'2'` in a `bool[]` was saved as `true`. Now an item is a boolean, `null`, `0`, `1` or a string such as `'true'`, `'f'`, `'yes'` or `'off'`. Anything else, including the floats `0.0` and `1.0`, throws `InvalidBooleanArrayItemForDatabaseException`; before, an unknown string threw PHP's `\UnexpectedValueException`.
 
 ### 3. A range rejects reversed bounds
 
