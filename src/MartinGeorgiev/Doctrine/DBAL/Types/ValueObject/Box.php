@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace MartinGeorgiev\Doctrine\DBAL\Types\ValueObject;
 
 use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Exceptions\InvalidBoxException;
+use MartinGeorgiev\Utils\PostgresFloat;
 
 /**
  * Represents a PostgreSQL box geometric type.
@@ -16,12 +17,9 @@ use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Exceptions\InvalidBoxExceptio
  *
  * @author Martin Georgiev <martin.georgiev@gmail.com>
  */
-final readonly class Box extends BaseGeometricValue
+final readonly class Box implements \Stringable
 {
-    /**
-     * @var string
-     */
-    private const BOX_REGEX = '/^'.self::POINT_PATTERN.'\s*,\s*'.self::POINT_PATTERN.'$/';
+    private const string BOX_REGEX = '/^'.Point::PATTERN.'\s*,\s*'.Point::PATTERN.'$/';
 
     public function __construct(
         private Point $upperRight,
@@ -32,10 +30,10 @@ final readonly class Box extends BaseGeometricValue
     {
         return \sprintf(
             '(%s,%s),(%s,%s)',
-            $this->upperRight->getX(),
-            $this->upperRight->getY(),
-            $this->lowerLeft->getX(),
-            $this->lowerLeft->getY()
+            PostgresFloat::format($this->upperRight->getX()),
+            PostgresFloat::format($this->upperRight->getY()),
+            PostgresFloat::format($this->lowerLeft->getX()),
+            PostgresFloat::format($this->lowerLeft->getY())
         );
     }
 
@@ -51,12 +49,13 @@ final readonly class Box extends BaseGeometricValue
 
     public static function fromString(string $value): self
     {
-        if (!\preg_match(self::BOX_REGEX, $value)) {
+        if (!\preg_match(self::BOX_REGEX, $value, $matches)) {
             throw InvalidBoxException::forInvalidFormat($value, self::BOX_REGEX);
         }
 
-        $points = self::extractPoints($value);
-
-        return new self($points[0], $points[1]);
+        return new self(
+            new Point(PostgresFloat::parse($matches[1]), PostgresFloat::parse($matches[2])),
+            new Point(PostgresFloat::parse($matches[3]), PostgresFloat::parse($matches[4]))
+        );
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace MartinGeorgiev\Doctrine\DBAL\Types\ValueObject;
 
 use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Exceptions\InvalidWktSpatialDataException;
+use MartinGeorgiev\Utils\PostgresFloat;
 
 /**
  * Spatial data value object supporting EWKT (with optional SRID prefix) and WKT.
@@ -14,17 +15,22 @@ use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Exceptions\InvalidWktSpatialD
  * - SRID=4326;POINT(-122.4194 37.7749)
  * - LINESTRING(0 0, 1 1)
  * - POLYGON((0 0, 0 1, 1 1, 1 0, 0 0))
+ * - POLYGON EMPTY
  *
+ * @see https://postgis.net/docs/using_postgis_dbmanagement.html
  * @since 3.5
  *
  * @author Martin Georgiev <martin.georgiev@gmail.com>
  */
 final readonly class WktSpatialData implements \Stringable
 {
+    /**
+     * Null body means an EMPTY geometry, PostGIS's parenthesis-free form for "no coordinates".
+     */
     private function __construct(
         private ?int $srid,
         private GeometryType $geometryType,
-        private string $wktBody,
+        private ?string $wktBody,
         private ?DimensionalModifier $dimensionalModifier = null
     ) {}
 
@@ -35,7 +41,9 @@ final readonly class WktSpatialData implements \Stringable
             $typeWithModifier .= ' '.$this->dimensionalModifier->value;
         }
 
-        $typeAndBody = $typeWithModifier.'('.$this->wktBody.')';
+        $typeAndBody = $this->wktBody === null
+            ? $typeWithModifier.' EMPTY'
+            : $typeWithModifier.'('.$this->wktBody.')';
         if ($this->srid === null) {
             return $typeAndBody;
         }
@@ -43,7 +51,15 @@ final readonly class WktSpatialData implements \Stringable
         return 'SRID='.$this->srid.';'.$typeAndBody;
     }
 
+    /**
+     * @deprecated since 4.9, use fromString(). Removed in 5.0.
+     */
     public static function fromWkt(string $wkt): self
+    {
+        return self::fromString($wkt);
+    }
+
+    public static function fromString(string $wkt): self
     {
         $wkt = \trim($wkt);
         if ($wkt === '') {
@@ -67,24 +83,56 @@ final readonly class WktSpatialData implements \Stringable
             $wkt = \substr($wkt, $sridSeparatorPosition + 1);
         }
 
-        $wktTypeWithOptionalModifiersPattern = '/^([A-Z][A-Z0-9_]*)(?:\s+(ZM|Z|M))?\s*\((.*)\)$/s';
+        $wktTypeWithOptionalModifiersPattern = '/^([A-Z][A-Z0-9_]*)(?:\s+(ZM|Z|M))?(?:\s*\((.*)\)|\s+(EMPTY))$/s';
         if (!\preg_match($wktTypeWithOptionalModifiersPattern, $wkt, $matches)) {
-            throw InvalidWktSpatialDataException::forInvalidWktFormat($wkt);
+            throw InvalidWktSpatialDataException::forInvalidFormat($wkt);
         }
 
         $typeString = $matches[1];
-        $dimensionalModifier = $matches[2] === '' ? null : DimensionalModifier::tryFrom($matches[2]);
-        $body = \trim($matches[3]);
-        if ($body === '') {
-            throw InvalidWktSpatialDataException::forEmptyCoordinateSection();
+        $modifierMatch = $matches[2] ?? '';
+        $dimensionalModifier = $modifierMatch === '' ? null : DimensionalModifier::tryFrom($modifierMatch);
+        $isEmpty = ($matches[4] ?? '') === 'EMPTY';
+        if ($isEmpty) {
+            $body = null;
+        } else {
+            $body = \trim($matches[3] ?? '');
+            if ($body === '') {
+                throw InvalidWktSpatialDataException::forEmptyCoordinateSection();
+            }
         }
 
         $geometryType = GeometryType::tryFrom($typeString);
+        $mayCarryAGluedModifier = $geometryType === null && $dimensionalModifier === null;
+        if ($mayCarryAGluedModifier) {
+            [$geometryType, $dimensionalModifier] = self::splitGluedDimensionalModifier($typeString);
+        }
+
         if ($geometryType === null) {
             throw InvalidWktSpatialDataException::forUnsupportedGeometryType($typeString);
         }
 
         return new self($srid, $geometryType, $body, $dimensionalModifier);
+    }
+
+    /**
+     * ST_AsEWKT() glues the modifier to the type name, as in POINTM(1 2 3), so POINTM reads as POINT M.
+     *
+     * @return array{GeometryType|null, DimensionalModifier|null}
+     */
+    private static function splitGluedDimensionalModifier(string $typeString): array
+    {
+        foreach (DimensionalModifier::cases() as $dimensionalModifier) {
+            if (!\str_ends_with($typeString, $dimensionalModifier->value)) {
+                continue;
+            }
+
+            $geometryType = GeometryType::tryFrom(\substr($typeString, 0, -\strlen($dimensionalModifier->value)));
+            if ($geometryType instanceof GeometryType) {
+                return [$geometryType, $dimensionalModifier];
+            }
+        }
+
+        return [null, null];
     }
 
     /**
@@ -128,7 +176,7 @@ final readonly class WktSpatialData implements \Stringable
         float|int|string $latitude,
         ?int $srid = null
     ): self {
-        return new self($srid, GeometryType::POINT, \sprintf('%s %s', $longitude, $latitude));
+        return new self($srid, GeometryType::POINT, \sprintf('%s %s', self::formatCoordinate($longitude), self::formatCoordinate($latitude)));
     }
 
     /**
@@ -145,7 +193,17 @@ final readonly class WktSpatialData implements \Stringable
         float|int|string $elevation,
         ?int $srid = null
     ): self {
-        return new self($srid, GeometryType::POINT, \sprintf('%s %s %s', $longitude, $latitude, $elevation), DimensionalModifier::Z);
+        return new self(
+            $srid,
+            GeometryType::POINT,
+            \sprintf('%s %s %s', self::formatCoordinate($longitude), self::formatCoordinate($latitude), self::formatCoordinate($elevation)),
+            DimensionalModifier::Z
+        );
+    }
+
+    private static function formatCoordinate(float|int|string $coordinate): string
+    {
+        return \is_float($coordinate) ? PostgresFloat::format($coordinate) : (string) $coordinate;
     }
 
     public function getSrid(): ?int
@@ -161,6 +219,11 @@ final readonly class WktSpatialData implements \Stringable
     public function getDimensionalModifier(): ?DimensionalModifier
     {
         return $this->dimensionalModifier;
+    }
+
+    public function isEmpty(): bool
+    {
+        return $this->wktBody === null;
     }
 
     public function getWkt(): string

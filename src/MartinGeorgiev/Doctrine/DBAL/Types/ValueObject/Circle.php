@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace MartinGeorgiev\Doctrine\DBAL\Types\ValueObject;
 
 use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Exceptions\InvalidCircleException;
+use MartinGeorgiev\Utils\PostgresFloat;
 
 /**
  * Represents a PostgreSQL circle geometric type.
@@ -16,17 +17,15 @@ use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Exceptions\InvalidCircleExcep
  *
  * @author Martin Georgiev <martin.georgiev@gmail.com>
  */
-final readonly class Circle extends BaseGeometricValue
+final readonly class Circle implements \Stringable
 {
     /**
-     * @var string
+     * PostgreSQL accepts a NaN or Infinity radius but rejects every negative one, -Infinity included, so this pattern
+     * stays unsigned while allowing the non-finite spellings.
      */
-    private const RADIUS_PATTERN = '\d+(?:\.\d+)?(?:[eE][+-]?\d+)?';
+    private const string RADIUS_PATTERN = PostgresFloat::UNSIGNED_PATTERN;
 
-    /**
-     * @var string
-     */
-    private const CIRCLE_REGEX = '/^<\s*\(\s*('.self::COORDINATE_PATTERN.')\s*,\s*('.self::COORDINATE_PATTERN.')\s*\)\s*,\s*('.self::RADIUS_PATTERN.')\s*>$/';
+    private const string CIRCLE_REGEX = '/^<\s*\(\s*('.PostgresFloat::PATTERN.')\s*,\s*('.PostgresFloat::PATTERN.')\s*\)\s*,\s*('.self::RADIUS_PATTERN.')\s*>$/';
 
     public function __construct(
         private Point $center,
@@ -39,7 +38,12 @@ final readonly class Circle extends BaseGeometricValue
 
     public function __toString(): string
     {
-        return \sprintf('<(%s,%s),%s>', $this->center->getX(), $this->center->getY(), $this->radius);
+        return \sprintf(
+            '<(%s,%s),%s>',
+            PostgresFloat::format($this->center->getX()),
+            PostgresFloat::format($this->center->getY()),
+            PostgresFloat::format($this->radius)
+        );
     }
 
     public function getCenter(): Point
@@ -58,6 +62,9 @@ final readonly class Circle extends BaseGeometricValue
             throw InvalidCircleException::forInvalidFormat($value, self::CIRCLE_REGEX);
         }
 
-        return new self(new Point((float) $matches[1], (float) $matches[2]), (float) $matches[3]);
+        return new self(
+            new Point(PostgresFloat::parse($matches[1]), PostgresFloat::parse($matches[2])),
+            PostgresFloat::parse($matches[3])
+        );
     }
 }

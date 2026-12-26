@@ -14,6 +14,9 @@ final class TextArrayTypeTest extends ArrayTypeTestCase
         return 'text[]';
     }
 
+    /**
+     * @param array<int, string> $arrayValue
+     */
     #[DataProvider('provideValidTransformations')]
     #[DataProvider('provideGithubIssue424TestCases')]
     #[DataProvider('provideGithubIssue482TestCases')]
@@ -47,6 +50,9 @@ final class TextArrayTypeTest extends ArrayTypeTestCase
             'text array with null element as string' => [
                 ['foo', 'null', 'baz'],
             ],
+            'text array with elements carrying the nested-array marker' => [
+                ['a},{b', '{x}', '{{1,2},{3,4}}'],
+            ],
         ];
     }
 
@@ -54,6 +60,8 @@ final class TextArrayTypeTest extends ArrayTypeTestCase
      * This test scenarios specifically verify the scenarios from GitHub issue #424
      * where PostgreSQL optimizes {"1","test"} to {1,test} and we have to ensure
      * that TextArray correctly preserves string types when converted back for PHP.
+     *
+     * @return array<string, array{array<int, string>}>
      */
     public static function provideGithubIssue424TestCases(): array
     {
@@ -79,6 +87,8 @@ final class TextArrayTypeTest extends ArrayTypeTestCase
      * being truncated to "502" and "505" when round-tripping through the database.
      * PostgreSQL returns these unquoted as {502.00,505.00}, and the fix ensures
      * they are preserved as strings with trailing zeros intact.
+     *
+     * @return array<string, array{array<int, string>}>
      */
     public static function provideGithubIssue482TestCases(): array
     {
@@ -90,5 +100,16 @@ final class TextArrayTypeTest extends ArrayTypeTestCase
                 ['0.0', '0.00', '0.000'],
             ],
         ];
+    }
+
+    #[Test]
+    public function converts_values_emitted_by_postgres(): void
+    {
+        $typeName = $this->getTypeName();
+        $columnType = $this->getPostgresTypeName();
+
+        $result = $this->fetchConvertedValueForPostgresLiteral($typeName, $columnType, '[2:3]={a,b}');
+
+        $this->assertSame(['a', 'b'], $result);
     }
 }

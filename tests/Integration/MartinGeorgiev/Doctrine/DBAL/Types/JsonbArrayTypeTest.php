@@ -14,8 +14,45 @@ final class JsonbArrayTypeTest extends ArrayTypeTestCase
         return 'jsonb[]';
     }
 
+    #[Test]
+    public function converts_a_null_item_to_a_sql_null_element(): void
+    {
+        [$tableName, $columnName] = $this->prepareTestTable($this->getPostgresTypeName());
+
+        try {
+            $this->connection->createQueryBuilder()
+                ->insert(self::DATABASE_SCHEMA.'.'.$tableName)
+                ->values([$columnName => ':value'])
+                ->setParameter('value', [null, 1], $this->getTypeName())
+                ->executeStatement();
+
+            $storedLiteral = $this->connection->fetchOne(\sprintf(
+                'SELECT ("%s")::text FROM %s.%s WHERE id = 1',
+                $columnName,
+                self::DATABASE_SCHEMA,
+                $tableName
+            ));
+            $this->assertSame('{NULL,1}', $storedLiteral);
+
+            // jsonb_typeof answers 'null' for a JSON null and SQL NULL only for a SQL NULL element - the sole way to tell them apart.
+            $firstElementType = $this->connection->fetchOne(\sprintf(
+                'SELECT jsonb_typeof(("%s")[1]) FROM %s.%s WHERE id = 1',
+                $columnName,
+                self::DATABASE_SCHEMA,
+                $tableName
+            ));
+            $this->assertNull($firstElementType);
+        } finally {
+            $this->dropTestTableIfItExists($tableName);
+        }
+    }
+
+    /**
+     * @param array<int, mixed> $arrayValue
+     */
     #[DataProvider('provideValidTransformations')]
     #[DataProvider('provideTypeInferenceTestCases')]
+    #[DataProvider('provideScalarItemTestCases')]
     #[Test]
     public function roundtrips_value(array $arrayValue): void
     {
@@ -74,8 +111,22 @@ final class JsonbArrayTypeTest extends ArrayTypeTestCase
     }
 
     /**
-     * Verify that JsonbArray performs type inference correctly (default behavior) as
-     * JSON values should maintain their proper types (integers, floats, booleans, null).
+     * @return array<string, array{array<int, mixed>}>
+     */
+    public static function provideScalarItemTestCases(): array
+    {
+        return [
+            'jsonb array of numbers' => [[1, -2, 3.5]],
+            'jsonb array of booleans' => [[true, false]],
+            'jsonb array of strings' => [['hello', 'null', '1']],
+            'jsonb array of booleans beside their string lookalikes' => [[true, false, 'true', 'false', 't', 'f']],
+            'jsonb array of json nulls' => [[null, null]],
+            'jsonb array mixing scalars and objects' => [[1, 'two', true, null, ['key' => 'value'], [1, 2]]],
+        ];
+    }
+
+    /**
+     * @return array<string, array{array<int, array<string, mixed>>}>
      */
     public static function provideTypeInferenceTestCases(): array
     {

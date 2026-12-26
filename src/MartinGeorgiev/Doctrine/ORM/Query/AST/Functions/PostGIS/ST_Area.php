@@ -7,7 +7,7 @@ namespace MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\BaseVariadicFunctionWithOptionalBooleanLastArgument;
 
 /**
- * Implementation of PostGIS ST_Area() function.
+ * Implementation of PostGIS ST_Area().
  *
  * Returns the area of the geometry if it is a polygon or multi-polygon.
  * For non-areal geometries, 0 is returned.
@@ -18,7 +18,7 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\BaseVariadicFunctionWithOpti
  * @author Martin Georgiev <martin.georgiev@gmail.com>
  *
  * @example Using it in DQL (geometry): "SELECT ST_AREA(g.geometry) FROM Entity g"
- * @example Using it in DQL (geography): "SELECT ST_AREA(g.geography, TRUE) FROM Entity g"
+ * @example Using it in DQL (geography): "SELECT ST_AREA(g.geography, 'true') FROM Entity g"
  */
 class ST_Area extends BaseVariadicFunctionWithOptionalBooleanLastArgument
 {

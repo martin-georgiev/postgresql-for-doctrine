@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace Tests\Unit\MartinGeorgiev\Doctrine\DBAL\Types;
 
 use Doctrine\DBAL\Platforms\AbstractPlatform;
+use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidGeometryForDatabaseException;
 use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidGeometryForPHPException;
 use MartinGeorgiev\Doctrine\DBAL\Types\GeometryArray;
 use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\WktSpatialData;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -18,14 +19,29 @@ use PHPUnit\Framework\TestCase;
  */
 final class GeometryArrayTest extends TestCase
 {
+    use SpatialColumnOptionsTestTrait;
+
     private GeometryArray $type;
 
-    private AbstractPlatform&MockObject $platform;
+    private AbstractPlatform&Stub $platform;
 
     protected function setUp(): void
     {
         $this->type = new GeometryArray();
-        $this->platform = $this->createMock(AbstractPlatform::class);
+        $this->platform = $this->createStub(AbstractPlatform::class);
+    }
+
+    /**
+     * @param array<string, mixed> $fieldDeclaration
+     */
+    protected function getSQLDeclarationFor(array $fieldDeclaration): string
+    {
+        return $this->type->getSQLDeclaration($fieldDeclaration, $this->platform);
+    }
+
+    protected function getExpectedSQLDeclaration(string $typeModifier): string
+    {
+        return 'GEOMETRY'.$typeModifier.'[]';
     }
 
     #[Test]
@@ -35,11 +51,102 @@ final class GeometryArrayTest extends TestCase
     }
 
     #[Test]
+    public function wraps_sql_expression_for_ewkt_conversion(): void
+    {
+        $sql = $this->type->convertToPHPValueSQL('geom_col', $this->platform);
+
+        $this->assertSame(
+            "CASE WHEN geom_col IS NULL THEN NULL ELSE ARRAY(SELECT CASE WHEN ST_SRID(item) = 0 THEN ST_AsText(item, 25) ELSE 'SRID=' || ST_SRID(item) || ';' || ST_AsText(item, 25) END FROM unnest(geom_col) WITH ORDINALITY AS items(item, position) ORDER BY position) END",
+            $sql
+        );
+    }
+
+    #[Test]
+    public function returns_true_for_sql_conversion_requirement(): void
+    {
+        $this->assertTrue($this->type->canRequireSQLConversion());
+    }
+
+    #[Test]
     public function converts_null_to_database_value(): void
     {
         $result = $this->type->convertToDatabaseValue(null, $this->platform);
 
         $this->assertNull($result);
+    }
+
+    #[DataProvider('provideLiteralsWithAnEmptyElement')]
+    #[Test]
+    public function throws_exception_for_an_empty_element_in_an_unquoted_literal(string $postgresValue): void
+    {
+        $this->expectException(InvalidGeometryForPHPException::class);
+
+        $this->type->convertToPHPValue($postgresValue, $this->platform);
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function provideLiteralsWithAnEmptyElement(): array
+    {
+        return [
+            'trailing delimiter' => ['{POINT(1 2):}'],
+            'leading delimiter' => ['{:POINT(1 2)}'],
+            'consecutive delimiters' => ['{POINT(1 2)::POINT(3 4)}'],
+        ];
+    }
+
+    #[Test]
+    public function splits_an_unquoted_literal_on_the_element_delimiter(): void
+    {
+        $result = $this->type->convertToPHPValue('{POINT(1 2):POINT(3 4)}', $this->platform);
+
+        $this->assertIsArray($result);
+        $this->assertCount(2, $result);
+        $this->assertInstanceOf(WktSpatialData::class, $result[0]);
+        $this->assertInstanceOf(WktSpatialData::class, $result[1]);
+        $this->assertSame('POINT(1 2)', (string) $result[0]);
+        $this->assertSame('POINT(3 4)', (string) $result[1]);
+    }
+
+    #[Test]
+    public function escapes_a_quote_and_a_backslash_in_the_wkt_body(): void
+    {
+        $phpValue = [
+            WktSpatialData::fromString('POINT(1 "2)'),
+            WktSpatialData::fromString('POINT(3 \\4)'),
+        ];
+
+        $this->assertSame(
+            '{"POINT(1 \\"2)":"POINT(3 \\\\4)"}',
+            $this->type->convertToDatabaseValue($phpValue, $this->platform)
+        );
+    }
+
+    #[Test]
+    public function converts_null_item_to_database_value(): void
+    {
+        $this->assertSame('{NULL}', $this->type->convertToDatabaseValue([null], $this->platform));
+    }
+
+    #[DataProvider('provideLiteralsTheArrayParserRejects')]
+    #[Test]
+    public function throws_exception_for_a_literal_the_array_parser_rejects(string $postgresValue): void
+    {
+        $this->expectException(InvalidGeometryForPHPException::class);
+
+        $this->type->convertToPHPValue($postgresValue, $this->platform);
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function provideLiteralsTheArrayParserRejects(): array
+    {
+        return [
+            'unclosed quote' => ['{"unclosed}'],
+            'multi-dimensional array with its index bounds' => ['[1:1][1:1]={{"POINT(1 2)"}}'],
+        ];
     }
 
     #[Test]
@@ -66,59 +173,59 @@ final class GeometryArrayTest extends TestCase
     {
         return [
             'single point' => [
-                [WktSpatialData::fromWkt('POINT(1 2)')],
-                '{POINT(1 2)}',
+                [WktSpatialData::fromString('POINT(1 2)')],
+                '{"POINT(1 2)"}',
             ],
             'point with z dimension' => [
-                [WktSpatialData::fromWkt('POINT Z(1 2 3)')],
-                '{POINT Z(1 2 3)}',
+                [WktSpatialData::fromString('POINT Z(1 2 3)')],
+                '{"POINT Z(1 2 3)"}',
             ],
             'mixed dimensional modifiers' => [
                 [
-                    WktSpatialData::fromWkt('POINT Z(1 2 3)'),
-                    WktSpatialData::fromWkt('LINESTRING M(0 0 1, 1 1 2)'),
+                    WktSpatialData::fromString('POINT Z(1 2 3)'),
+                    WktSpatialData::fromString('LINESTRING M(0 0 1, 1 1 2)'),
                 ],
-                '{POINT Z(1 2 3),LINESTRING M(0 0 1, 1 1 2)}',
+                '{"POINT Z(1 2 3)":"LINESTRING M(0 0 1, 1 1 2)"}',
             ],
             'ewkt with srid' => [
                 [
-                    WktSpatialData::fromWkt('SRID=4326;POINT(-122.4194 37.7749)'),
-                    WktSpatialData::fromWkt('SRID=4326;POLYGON((0 0, 0 1, 1 1, 1 0, 0 0))'),
+                    WktSpatialData::fromString('SRID=4326;POINT(-122.4194 37.7749)'),
+                    WktSpatialData::fromString('SRID=4326;POLYGON((0 0, 0 1, 1 1, 1 0, 0 0))'),
                 ],
-                '{SRID=4326;POINT(-122.4194 37.7749),SRID=4326;POLYGON((0 0, 0 1, 1 1, 1 0, 0 0))}',
+                '{"SRID=4326;POINT(-122.4194 37.7749)":"SRID=4326;POLYGON((0 0, 0 1, 1 1, 1 0, 0 0))"}',
             ],
             'complex zm geometries' => [
                 [
-                    WktSpatialData::fromWkt('POINT ZM(1 2 3 4)'),
-                    WktSpatialData::fromWkt('MULTIPOLYGON ZM(((0 0 0 1, 0 1 0 1, 1 1 0 1, 1 0 0 1, 0 0 0 1)))'),
+                    WktSpatialData::fromString('POINT ZM(1 2 3 4)'),
+                    WktSpatialData::fromString('MULTIPOLYGON ZM(((0 0 0 1, 0 1 0 1, 1 1 0 1, 1 0 0 1, 0 0 0 1)))'),
                 ],
-                '{POINT ZM(1 2 3 4),MULTIPOLYGON ZM(((0 0 0 1, 0 1 0 1, 1 1 0 1, 1 0 0 1, 0 0 0 1)))}',
+                '{"POINT ZM(1 2 3 4)":"MULTIPOLYGON ZM(((0 0 0 1, 0 1 0 1, 1 1 0 1, 1 0 0 1, 0 0 0 1)))"}',
             ],
             'mixed geometry types' => [
                 [
-                    WktSpatialData::fromWkt('POINT(0 0)'),
-                    WktSpatialData::fromWkt('LINESTRING(0 0, 1 1)'),
-                    WktSpatialData::fromWkt('POLYGON((0 0, 0 1, 1 1, 1 0, 0 0))'),
+                    WktSpatialData::fromString('POINT(0 0)'),
+                    WktSpatialData::fromString('LINESTRING(0 0, 1 1)'),
+                    WktSpatialData::fromString('POLYGON((0 0, 0 1, 1 1, 1 0, 0 0))'),
                 ],
-                '{POINT(0 0),LINESTRING(0 0, 1 1),POLYGON((0 0, 0 1, 1 1, 1 0, 0 0))}',
+                '{"POINT(0 0)":"LINESTRING(0 0, 1 1)":"POLYGON((0 0, 0 1, 1 1, 1 0, 0 0))"}',
             ],
             'mixed srid usage' => [
                 [
-                    WktSpatialData::fromWkt('POINT(0 0)'),
-                    WktSpatialData::fromWkt('SRID=4326;POINT(-122 37)'),
-                    WktSpatialData::fromWkt('SRID=3857;POINT(1000 2000)'),
+                    WktSpatialData::fromString('POINT(0 0)'),
+                    WktSpatialData::fromString('SRID=4326;POINT(-122 37)'),
+                    WktSpatialData::fromString('SRID=3857;POINT(1000 2000)'),
                 ],
-                '{POINT(0 0),SRID=4326;POINT(-122 37),SRID=3857;POINT(1000 2000)}',
+                '{"POINT(0 0)":"SRID=4326;POINT(-122 37)":"SRID=3857;POINT(1000 2000)"}',
             ],
             'complex mixed array' => [
                 [
-                    WktSpatialData::fromWkt('POINT(0 0)'),
-                    WktSpatialData::fromWkt('SRID=4326;POINT Z(1 2 3)'),
-                    WktSpatialData::fromWkt('LINESTRING M(0 0 1, 1 1 2)'),
-                    WktSpatialData::fromWkt('MULTIPOINT((1 2), (3 4))'),
-                    WktSpatialData::fromWkt('GEOMETRYCOLLECTION(POINT(1 2), LINESTRING(0 0, 1 1))'),
+                    WktSpatialData::fromString('POINT(0 0)'),
+                    WktSpatialData::fromString('SRID=4326;POINT Z(1 2 3)'),
+                    WktSpatialData::fromString('LINESTRING M(0 0 1, 1 1 2)'),
+                    WktSpatialData::fromString('MULTIPOINT((1 2), (3 4))'),
+                    WktSpatialData::fromString('GEOMETRYCOLLECTION(POINT(1 2), LINESTRING(0 0, 1 1))'),
                 ],
-                '{POINT(0 0),SRID=4326;POINT Z(1 2 3),LINESTRING M(0 0 1, 1 1 2),MULTIPOINT((1 2), (3 4)),GEOMETRYCOLLECTION(POINT(1 2), LINESTRING(0 0, 1 1))}',
+                '{"POINT(0 0)":"SRID=4326;POINT Z(1 2 3)":"LINESTRING M(0 0 1, 1 1 2)":"MULTIPOINT((1 2), (3 4))":"GEOMETRYCOLLECTION(POINT(1 2), LINESTRING(0 0, 1 1))"}',
             ],
         ];
     }
@@ -137,6 +244,18 @@ final class GeometryArrayTest extends TestCase
         $result = $this->type->convertToPHPValue('{}', $this->platform);
 
         $this->assertSame([], $result);
+    }
+
+    #[Test]
+    public function converts_null_element_from_database_to_php_value(): void
+    {
+        $result = $this->type->convertToPHPValue('{"POINT(1 2)",NULL}', $this->platform);
+
+        $this->assertIsArray($result);
+        $this->assertCount(2, $result);
+        $this->assertInstanceOf(WktSpatialData::class, $result[0]);
+        $this->assertSame('POINT(1 2)', (string) $result[0]);
+        $this->assertNull($result[1]);
     }
 
     #[DataProvider('provideValidPostgresArraysForPHP')]
@@ -160,6 +279,10 @@ final class GeometryArrayTest extends TestCase
     public static function provideValidPostgresArraysForPHP(): array
     {
         return [
+            'index starting below one' => [
+                '[0:0]={"POINT(1 2)"}',
+                ['POINT(1 2)'],
+            ],
             'single point' => [
                 '{POINT(1 2)}',
                 ['POINT(1 2)'],
@@ -243,10 +366,6 @@ final class GeometryArrayTest extends TestCase
                 '{}',
                 [],
             ],
-            'single empty quoted item' => [
-                '{"POINT(1 2)",""}',
-                ['POINT(1 2)'],
-            ],
             // Complex nested structures that test bracket depth tracking
             'complex nested with multiple parentheses' => [
                 '{MULTIPOLYGON(((0 0, 0 1, 1 1, 1 0, 0 0)), ((2 2, 2 3, 3 3, 3 2, 2 2))),GEOMETRYCOLLECTION(POINT(1 2), MULTILINESTRING((0 0, 1 1), (2 2, 3 3)))}',
@@ -290,21 +409,21 @@ final class GeometryArrayTest extends TestCase
         return [
             'dimensional modifiers preservation' => [
                 [
-                    WktSpatialData::fromWkt('POINT Z(1 2 3)'),
-                    WktSpatialData::fromWkt('LINESTRING M(0 0 1, 1 1 2)'),
-                    WktSpatialData::fromWkt('POLYGON ZM((0 0 0 1, 0 1 0 1, 1 1 0 1, 1 0 0 1, 0 0 0 1))'),
+                    WktSpatialData::fromString('POINT Z(1 2 3)'),
+                    WktSpatialData::fromString('LINESTRING M(0 0 1, 1 1 2)'),
+                    WktSpatialData::fromString('POLYGON ZM((0 0 0 1, 0 1 0 1, 1 1 0 1, 1 0 0 1, 0 0 0 1))'),
                 ],
             ],
             'srid preservation' => [
                 [
-                    WktSpatialData::fromWkt('SRID=4326;POINT Z(-122.4194 37.7749 100)'),
-                    WktSpatialData::fromWkt('SRID=3857;LINESTRING M(0 0 1, 1000 1000 2)'),
+                    WktSpatialData::fromString('SRID=4326;POINT Z(-122.4194 37.7749 100)'),
+                    WktSpatialData::fromString('SRID=3857;LINESTRING M(0 0 1, 1000 1000 2)'),
                 ],
             ],
             'mixed complex geometries' => [
                 [
-                    WktSpatialData::fromWkt('GEOMETRYCOLLECTION Z(POINT Z(1 2 3), LINESTRING Z(0 0 1, 1 1 2))'),
-                    WktSpatialData::fromWkt('MULTIPOLYGON(((0 0, 0 1, 1 1, 1 0, 0 0)), ((2 2, 2 3, 3 3, 3 2, 2 2)))'),
+                    WktSpatialData::fromString('GEOMETRYCOLLECTION Z(POINT Z(1 2 3), LINESTRING Z(0 0 1, 1 1 2))'),
+                    WktSpatialData::fromString('MULTIPOLYGON(((0 0, 0 1, 1 1, 1 0, 0 0)), ((2 2, 2 3, 3 3, 3 2, 2 2)))'),
                 ],
             ],
         ];
@@ -323,7 +442,8 @@ final class GeometryArrayTest extends TestCase
     public static function provideValidArrayItemsForDatabase(): array
     {
         return [
-            'valid WktSpatialData' => [WktSpatialData::fromWkt('POINT(1 2)')],
+            'null is valid' => [null],
+            'valid WktSpatialData' => [WktSpatialData::fromString('POINT(1 2)')],
         ];
     }
 
@@ -341,7 +461,6 @@ final class GeometryArrayTest extends TestCase
     {
         return [
             'string is invalid' => ['not a spatial data object'],
-            'null is invalid' => [null],
             'integer is invalid' => [123],
             'array is invalid' => [[]],
         ];
@@ -372,13 +491,42 @@ final class GeometryArrayTest extends TestCase
         $this->type->convertToDatabaseValue('not-an-array', $this->platform); // @phpstan-ignore-line
     }
 
+    #[DataProvider('provideInvalidArrayItemsForDatabase')]
     #[Test]
-    public function throws_exception_for_invalid_type_from_database(): void
+    public function throws_exception_for_invalid_database_value_inputs(mixed $item): void
+    {
+        $this->expectException(InvalidGeometryForDatabaseException::class);
+
+        $this->type->convertToDatabaseValue([$item], $this->platform);
+    }
+
+    #[Test]
+    public function throws_exception_for_non_string_item_from_database(): void
     {
         $this->expectException(InvalidGeometryForPHPException::class);
-        $this->expectExceptionMessage('must be a Geometry value object');
+        $this->expectExceptionMessage('Database value must be a string');
 
         $this->type->transformArrayItemForPHP(123);
+    }
+
+    #[DataProvider('provideLiteralsWithAnEmptyQuotedItem')]
+    #[Test]
+    public function throws_exception_for_empty_quoted_item(string $postgresValue): void
+    {
+        $this->expectException(InvalidGeometryForPHPException::class);
+
+        $this->type->convertToPHPValue($postgresValue, $this->platform);
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function provideLiteralsWithAnEmptyQuotedItem(): array
+    {
+        return [
+            'only an empty quoted item' => ['{""}'],
+            'empty quoted item beside a valid one' => ['{"POINT(1 2)",""}'],
+        ];
     }
 
     #[Test]
@@ -425,10 +573,21 @@ final class GeometryArrayTest extends TestCase
         $this->type->transformArrayItemForPHP('SRID=4326POINT(1 2)');
     }
 
+    #[DataProvider('provideMalformedInputs')]
     #[Test]
-    public function returns_empty_array_for_malformed_input(): void
+    public function returns_empty_array_for_malformed_input(string $postgresValue): void
     {
-        $this->assertSame([], $this->type->convertToPHPValue('{""}', $this->platform));
-        $this->assertSame([], $this->type->convertToPHPValue('  ', $this->platform));
+        $this->assertSame([], $this->type->convertToPHPValue($postgresValue, $this->platform));
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function provideMalformedInputs(): array
+    {
+        return [
+            'whitespace only' => ['  '],
+            'lone opening brace' => ['{'],
+        ];
     }
 }

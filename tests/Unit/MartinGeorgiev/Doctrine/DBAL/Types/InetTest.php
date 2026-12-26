@@ -10,21 +10,21 @@ use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidInetForPHPException;
 use MartinGeorgiev\Doctrine\DBAL\Types\Inet;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 final class InetTest extends TestCase
 {
     /**
-     * @var AbstractPlatform&MockObject
+     * @var AbstractPlatform&Stub
      */
-    private MockObject $platform;
+    private Stub $platform;
 
     private Inet $fixture;
 
     protected function setUp(): void
     {
-        $this->platform = $this->createMock(AbstractPlatform::class);
+        $this->platform = $this->createStub(AbstractPlatform::class);
         $this->fixture = new Inet();
     }
 
@@ -98,6 +98,14 @@ final class InetTest extends TestCase
                 'phpValue' => '::ffff:192.168.1.1',
                 'postgresValue' => '::ffff:192.168.1.1',
             ],
+            'IPv4-mapped IPv6 with CIDR' => [
+                'phpValue' => '::ffff:192.168.1.1/128',
+                'postgresValue' => '::ffff:192.168.1.1/128',
+            ],
+            'IPv6 loopback with full-width CIDR' => [
+                'phpValue' => '::1/128',
+                'postgresValue' => '::1/128',
+            ],
         ];
     }
 
@@ -105,7 +113,7 @@ final class InetTest extends TestCase
     #[Test]
     public function throws_exception_for_invalid_database_value_inputs(mixed $phpValue): void
     {
-        $this->expectException(InvalidInetForPHPException::class);
+        $this->expectException(InvalidInetForDatabaseException::class);
         $this->fixture->convertToDatabaseValue($phpValue, $this->platform);
     }
 
@@ -133,14 +141,46 @@ final class InetTest extends TestCase
             'array input' => [['not', 'ip']],
             'boolean input' => [true],
             'object input' => [new \stdClass()],
+            'triple segment IPv4 CIDR' => ['1.2.3.4/24/24'],
+            'triple segment IPv6 CIDR' => ['::ffff:1.2.3.4/24/24'],
+            'decimal netmask' => ['1.2.3.4/24.5'],
+            'signed netmask' => ['1.2.3.4/+24'],
+            'scientific notation netmask' => ['1.2.3.4/1e1'],
+            'netmask with leading space' => ['1.2.3.4/ 24'],
+            'netmask with trailing space' => ['1.2.3.4/24 '],
         ];
+    }
+
+    /**
+     * The leading-zero pattern tries every split of such a run until PCRE's backtrack limit stops it, which costs
+     * milliseconds per value and leaves that error behind. A value that is not digits and dots never needs the pattern.
+     */
+    #[Test]
+    public function throws_exception_for_a_long_run_of_zeros_without_exhausting_pcre(): void
+    {
+        /*
+         * preg_last_error() reports the last PCRE call anywhere in the process, so start from a clean one
+         *
+         * @phpstan-ignore-next-line
+         */
+        \preg_match('/^/', '');
+        $thrown = null;
+
+        try {
+            $this->fixture->convertToDatabaseValue(\str_repeat('0', 10_000).'x', $this->platform);
+        } catch (InvalidInetForDatabaseException $invalidInetForDatabaseException) {
+            $thrown = $invalidInetForDatabaseException;
+        }
+
+        $this->assertInstanceOf(InvalidInetForDatabaseException::class, $thrown);
+        $this->assertSame(\PREG_NO_ERROR, \preg_last_error());
     }
 
     #[DataProvider('provideInvalidPHPValueInputs')]
     #[Test]
     public function throws_exception_for_invalid_php_value_inputs(mixed $postgresValue): void
     {
-        $this->expectException(InvalidInetForDatabaseException::class);
+        $this->expectException(InvalidInetForPHPException::class);
         $this->fixture->convertToPHPValue($postgresValue, $this->platform);
     }
 
@@ -167,6 +207,13 @@ final class InetTest extends TestCase
             'array input' => [['not', 'ip']],
             'boolean input' => [false],
             'object input' => [new \stdClass()],
+            'triple segment IPv4 CIDR' => ['1.2.3.4/24/24'],
+            'triple segment IPv6 CIDR' => ['::ffff:1.2.3.4/24/24'],
+            'decimal netmask' => ['1.2.3.4/24.5'],
+            'signed netmask' => ['1.2.3.4/+24'],
+            'scientific notation netmask' => ['1.2.3.4/1e1'],
+            'netmask with leading space' => ['1.2.3.4/ 24'],
+            'netmask with trailing space' => ['1.2.3.4/24 '],
         ];
     }
 }

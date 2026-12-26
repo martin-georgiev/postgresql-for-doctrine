@@ -7,11 +7,18 @@ namespace MartinGeorgiev\Doctrine\DBAL\Types\Traits;
 /**
  * Common validation logic for XML values.
  *
+ * @internal
+ *
  * @since 4.4
  */
 trait XmlValidationTrait
 {
     protected function isValidXml(string $value): bool
+    {
+        return $this->isWellFormedXmlDocument($value) || $this->isWellFormedXmlDocument('<root>'.$value.'</root>');
+    }
+
+    private function isWellFormedXmlDocument(string $value): bool
     {
         if ($value === '') {
             return false;

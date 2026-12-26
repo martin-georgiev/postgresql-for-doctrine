@@ -7,7 +7,7 @@ namespace MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\BaseFunction;
 
 /**
- * Implementation of PostGIS ST_SimplifyVW() function.
+ * Implementation of PostGIS ST_SimplifyVW().
  *
  * Simplifies geometry using Visvalingam-Whyatt algorithm.
  * Alternative to Douglas-Peucker algorithm, often produces better results.
@@ -25,6 +25,6 @@ class ST_SimplifyVW extends BaseFunction
     {
         $this->setFunctionPrototype('ST_SimplifyVW(%s, %s)');
         $this->addNodeMapping('StringPrimary');
-        $this->addNodeMapping('ArithmeticPrimary');
+        $this->addNodeMapping('SimpleArithmeticExpression');
     }
 }

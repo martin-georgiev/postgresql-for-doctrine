@@ -5,25 +5,26 @@ declare(strict_types=1);
 namespace Tests\Unit\MartinGeorgiev\Doctrine\DBAL\Types;
 
 use Doctrine\DBAL\Platforms\AbstractPlatform;
+use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidInetArrayItemForDatabaseException;
 use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidInetArrayItemForPHPException;
 use MartinGeorgiev\Doctrine\DBAL\Types\InetArray;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 final class InetArrayTest extends TestCase
 {
     /**
-     * @var AbstractPlatform&MockObject
+     * @var AbstractPlatform&Stub
      */
-    private MockObject $platform;
+    private Stub $platform;
 
     private InetArray $fixture;
 
     protected function setUp(): void
     {
-        $this->platform = $this->createMock(AbstractPlatform::class);
+        $this->platform = $this->createStub(AbstractPlatform::class);
         $this->fixture = new InetArray();
     }
 
@@ -64,6 +65,10 @@ final class InetArrayTest extends TestCase
                 'phpValue' => [],
                 'postgresValue' => '{}',
             ],
+            'array with a null item' => [
+                'phpValue' => ['192.168.1.1', null],
+                'postgresValue' => '{"192.168.1.1",NULL}',
+            ],
             'IPv4 addresses' => [
                 'phpValue' => ['192.168.0.1', '10.0.0.1'],
                 'postgresValue' => '{"192.168.0.1","10.0.0.1"}',
@@ -103,7 +108,7 @@ final class InetArrayTest extends TestCase
     #[Test]
     public function throws_exception_for_invalid_database_value_inputs(mixed $phpValue): void
     {
-        $this->expectException(InvalidInetArrayItemForPHPException::class);
+        $this->expectException(InvalidInetArrayItemForDatabaseException::class);
         $this->fixture->convertToDatabaseValue($phpValue, $this->platform); // @phpstan-ignore-line
     }
 
@@ -113,6 +118,7 @@ final class InetArrayTest extends TestCase
     public static function provideInvalidDatabaseValueInputs(): array
     {
         return [
+            'integer item' => [[123]],
             'invalid IPv4' => [['256.256.256.256']],
             'invalid IPv6' => [['2001:xyz::1']],
             'invalid CIDR format' => [['192.168.1.0/xyz']],
@@ -127,6 +133,7 @@ final class InetArrayTest extends TestCase
             'malformed CIDR with spaces' => [['192.168.1.0 / 24']],
             'IPv6 with invalid segment count' => [['2001:db8:1:2:3:4:5:6:7']],
             'IPv6 with invalid segment length' => [['2001:db8:xyz:1:1:1:1:1']],
+            'triple segment CIDR' => [['192.168.1.0/24/24']],
         ];
     }
 

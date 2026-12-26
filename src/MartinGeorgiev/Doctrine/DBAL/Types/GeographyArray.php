@@ -5,12 +5,16 @@ declare(strict_types=1);
 namespace MartinGeorgiev\Doctrine\DBAL\Types;
 
 use MartinGeorgiev\Doctrine\DBAL\Type;
+use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidGeographyForDatabaseException;
 use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidGeographyForPHPException;
 
 /**
  * Implementation of PostgreSQL array for PostGIS GEOGRAPHY data type.
  *
+ * @see https://postgis.net/docs/using_postgis_dbmanagement.html
  * @since 3.5
+ *
+ * @author Martin Georgiev <martin.georgiev@gmail.com>
  */
 final class GeographyArray extends SpatialDataArray
 {
@@ -19,13 +23,18 @@ final class GeographyArray extends SpatialDataArray
      */
     protected const TYPE_NAME = Type::GEOGRAPHY_ARRAY;
 
-    protected function createInvalidTypeExceptionForPHP(mixed $item): InvalidGeographyForPHPException
+    protected function throwInvalidItemException(mixed $item): never
     {
-        return InvalidGeographyForPHPException::forInvalidType($item);
+        throw InvalidGeographyForDatabaseException::forInvalidType($item);
     }
 
-    protected function createInvalidFormatExceptionForPHP(mixed $item): InvalidGeographyForPHPException
+    protected function throwInvalidTypeExceptionForPHP(mixed $item): never
     {
-        return InvalidGeographyForPHPException::forInvalidFormat($item);
+        throw InvalidGeographyForPHPException::forInvalidType($item);
+    }
+
+    protected function throwInvalidFormatExceptionForPHP(mixed $item): never
+    {
+        throw InvalidGeographyForPHPException::forInvalidFormat($item);
     }
 }

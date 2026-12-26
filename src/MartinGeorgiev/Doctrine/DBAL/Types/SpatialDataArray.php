@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace MartinGeorgiev\Doctrine\DBAL\Types;
 
-use Doctrine\DBAL\Types\ConversionException;
-use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\DimensionalModifier;
-use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Exceptions\InvalidWktSpatialDataException;
-use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\GeometryType;
+use Doctrine\DBAL\Platforms\AbstractPlatform;
+use MartinGeorgiev\Doctrine\DBAL\Types\Traits\SpatialColumnOptionsSQLDeclarationTrait;
+use MartinGeorgiev\Doctrine\DBAL\Types\Traits\SpatialDataReadTrait;
 use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\WktSpatialData;
+use MartinGeorgiev\Utils\Exception\InvalidArrayFormatException;
+use MartinGeorgiev\Utils\PostgresArrayToPHPArrayTransformer;
 
 /**
  * Base class for PostgreSQL array types containing WKT/EWKT spatial data.
@@ -21,60 +22,51 @@ use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\WktSpatialData;
  */
 abstract class SpatialDataArray extends BaseArray
 {
-    /**
-     * Get a regex pattern that matches all supported geometry types.
-     *
-     * This method dynamically builds the pattern from the GeometryType enum
-     * to ensure consistency and eliminate duplication.
-     */
-    private function getGeometryTypesPattern(): string
-    {
-        $geometryTypes = \array_map(
-            static fn (GeometryType $geometryType): string => $geometryType->value,
-            GeometryType::cases()
-        );
-
-        return '('.\implode('|', $geometryTypes).')';
-    }
+    use SpatialColumnOptionsSQLDeclarationTrait;
+    use SpatialDataReadTrait;
 
     /**
-     * Build dimensional modifier regex patterns for geometry type normalization.
+     * Rebuilds the array from each element's EWKT, the form the scalar spatial types read.
      *
-     * Uses the DimensionalModifier enum to ensure consistency and eliminate duplication.
+     * An ARRAY() subquery over a NULL column yields '{}', so a NULL column is kept NULL explicitly.
+     * A subquery guarantees no row order of its own, so WITH ORDINALITY pins the elements to their stored order.
      *
-     * @return array<string, string> Array of regex pattern => replacement pairs
+     * @param non-empty-string $sqlExpr
+     * @param AbstractPlatform $platform
      */
-    private function getDimensionalModifierPatterns(): array
+    public function convertToPHPValueSQL($sqlExpr, $platform): string
     {
-        $geometryTypesPattern = $this->getGeometryTypesPattern();
-        $modifierValues = \array_map(
-            static fn (DimensionalModifier $dimensionalModifier): string => $dimensionalModifier->value,
-            DimensionalModifier::cases()
+        return \sprintf(
+            'CASE WHEN %1$s IS NULL THEN NULL ELSE ARRAY(SELECT %2$s FROM unnest(%1$s) WITH ORDINALITY AS items(item, position) ORDER BY position) END',
+            $sqlExpr,
+            $this->selectAsEwkt('item')
         );
-        $modifiersPattern = '('.\implode('|', $modifierValues).')';
-
-        return [
-            // No-space variants: POINTZM/POINTZ/POINTM -> POINT ZM|Z|M (built from enum)
-            \sprintf('/^%s%s\b/', $geometryTypesPattern, $modifiersPattern) => '$1 $2',
-            // ST_AsText extra space format: POINT Z ( -> POINT Z(
-            \sprintf('/^%s\s+%s\s+\(/', $geometryTypesPattern, $modifiersPattern) => '$1 $2(',
-            // Multiple spaces: POINT  Z -> POINT Z
-            \sprintf('/^%s\s+%s\b/', $geometryTypesPattern, $modifiersPattern) => '$1 $2',
-        ];
     }
 
     protected function transformArrayItemForPostgres(mixed $item): string
     {
-        return (string) $this->getValidatedArrayItem($item);
+        if ($item === null) {
+            return 'NULL';
+        }
+
+        return $this->quoteAndEscapeArrayItem((string) $this->getValidatedArrayItem($item));
+    }
+
+    /**
+     * PostGIS records ':' as typdelim for geometry and geography.
+     */
+    protected function getArrayElementDelimiter(): string
+    {
+        return ':';
     }
 
     protected function getValidatedArrayItem(mixed $item): WktSpatialData
     {
         if ($this->isValidArrayItemForDatabase($item)) {
-            return $item; // @phpstan-ignore-line
+            return $item; // @phpstan-ignore return.type
         }
 
-        throw $this->createInvalidTypeExceptionForPHP($item);
+        $this->throwInvalidItemException($item);
     }
 
     /**
@@ -87,83 +79,50 @@ abstract class SpatialDataArray extends BaseArray
      */
     protected function transformPostgresArrayToPHPArray(string $postgresArray): array
     {
-        $trimmedArray = \trim($postgresArray);
+        try {
+            $trimmedArray = PostgresArrayToPHPArrayTransformer::withoutIndexBounds(\trim($postgresArray));
+        } catch (InvalidArrayFormatException) {
+            $this->throwInvalidFormatExceptionForPHP($postgresArray);
+        }
+
         if ($trimmedArray === '{}' || $trimmedArray === '') {
             return [];
         }
 
-        // Handle quoted array format: {"item1","item2","item3"}
-        $isQuotedArray = \str_starts_with($trimmedArray, '{"') && \str_ends_with($trimmedArray, '"}');
-        if ($isQuotedArray) {
-            $arrayContentWithoutBraces = \substr($trimmedArray, 2, -2);
-            if ($arrayContentWithoutBraces === '') {
-                return [];
-            }
-
-            return $this->parseQuotedWktArray($arrayContentWithoutBraces);
-        }
-
-        // Handle unquoted array format: {item1,item2,item3} (fallback for backward compatibility)
         $arrayContentWithoutBraces = \substr($trimmedArray, 1, -1);
         if ($arrayContentWithoutBraces === '') {
             return [];
         }
 
-        return $this->parseUnquotedWktArray($arrayContentWithoutBraces);
-    }
+        // A WKT body never contains ':', the SRID prefix using ';', so its presence marks a literal
+        // written with this type's own element delimiter rather than the ',' a text[] arrives with.
+        $delimiter = \str_contains($arrayContentWithoutBraces, ':') ? $this->getArrayElementDelimiter() : ',';
 
-    private function parseQuotedWktArray(string $content): array
-    {
-        $wktItems = [];
-        $currentWktItem = '';
-        $nestedBracketDepth = 0;
-        $contentLength = \strlen($content);
-        $charIndex = 0;
-
-        while ($charIndex < $contentLength) {
-            $currentChar = $content[$charIndex];
-
-            // Track nested parentheses within the quoted WKT
-            if ($currentChar === '(') {
-                $nestedBracketDepth++;
-                $currentWktItem .= $currentChar;
-            } elseif ($currentChar === ')') {
-                $nestedBracketDepth--;
-                $currentWktItem .= $currentChar;
-            } elseif ($currentChar === '"' && $nestedBracketDepth === 0) {
-                // Found end quote at top level - this ends the current item
-                if ($currentWktItem !== '') {
-                    $wktItems[] = $currentWktItem;
-                    $currentWktItem = '';
-                }
-
-                // Skip the quote and comma separator: ","
-                $charIndex++; // Skip the quote
-                if ($charIndex < $contentLength && $content[$charIndex] === ',') {
-                    $charIndex++; // Skip the comma
-                }
-
-                if ($charIndex < $contentLength && $content[$charIndex] === '"') {
-                    $charIndex++; // Skip the opening quote of next item
-                }
-
-                continue;
-            } else {
-                $currentWktItem .= $currentChar;
+        // Every WKT string contains a space, so PostgreSQL always quotes it.
+        // Content carrying no quote and no WKT body is a list of bare NULL tokens.
+        $isPostgresEmittedShape = \str_contains($arrayContentWithoutBraces, '"')
+            || !\str_contains($arrayContentWithoutBraces, '(');
+        if ($isPostgresEmittedShape) {
+            try {
+                return PostgresArrayToPHPArrayTransformer::transformPostgresArrayToPHPArray(
+                    $postgresArray,
+                    preserveStringTypes: true,
+                    delimiter: $delimiter
+                );
+            } catch (InvalidArrayFormatException) {
+                $this->throwInvalidFormatExceptionForPHP($postgresArray);
             }
-
-            $charIndex++;
         }
 
-        // Add the last item if there's content
-        if ($currentWktItem !== '') {
-            $wktItems[] = $currentWktItem;
-        }
-
-        return $wktItems;
+        // Literals this library wrote itself are unquoted.
+        // A WKT body's own commas need parenthesis-aware splitting that the shared transformer does not do.
+        return $this->parseUnquotedWktArray($arrayContentWithoutBraces, $delimiter);
     }
 
-    private function parseUnquotedWktArray(string $content): array
+    /**
+     * @return array<int, string|null>
+     */
+    private function parseUnquotedWktArray(string $content, string $delimiter): array
     {
         $wktItems = [];
         $nestedBracketDepth = 0;
@@ -189,8 +148,8 @@ abstract class SpatialDataArray extends BaseArray
                 continue;
             }
 
-            // Only split on commas at the top level (not inside WKT coordinate groups)
-            if ($currentChar === ',' && $nestedBracketDepth === 0) {
+            // Only split at the top level, never inside WKT coordinate groups
+            if ($currentChar === $delimiter && $nestedBracketDepth === 0) {
                 $wktItems[] = $currentWktItem;
                 $currentWktItem = '';
 
@@ -200,81 +159,27 @@ abstract class SpatialDataArray extends BaseArray
             $currentWktItem .= $currentChar;
         }
 
-        // Add the last WKT item if there's content
+        // Content left after the final delimiter is the last element; nothing left means the
+        // literal ended on a delimiter, which PostgreSQL rejects as a malformed array.
         if ($currentWktItem !== '') {
             $wktItems[] = $currentWktItem;
+        } elseif ($wktItems !== []) {
+            $this->throwInvalidFormatExceptionForPHP($content);
         }
 
-        return \array_map(trim(...), $wktItems);
+        return \array_map(
+            static fn (string $item): ?string => \trim($item) === 'NULL' ? null : \trim($item),
+            $wktItems
+        );
     }
 
     public function isValidArrayItemForDatabase(mixed $item): bool
     {
-        return $item instanceof WktSpatialData;
+        return $item === null || $item instanceof WktSpatialData;
     }
 
     public function transformArrayItemForPHP(mixed $item): ?WktSpatialData
     {
-        if ($item === null) {
-            return null;
-        }
-
-        if (!\is_string($item)) {
-            throw $this->createInvalidTypeExceptionForPHP($item);
-        }
-
-        try {
-            $normalizedWkt = $this->normalizePostgreSQLDimensionalModifiers($item);
-
-            return WktSpatialData::fromWkt($normalizedWkt);
-        } catch (InvalidWktSpatialDataException) {
-            throw $this->createInvalidFormatExceptionForPHP($item);
-        }
+        return $this->readWktSpatialData($item);
     }
-
-    /**
-     * Normalize PostgreSQL dimensional modifier format to standard WKT format.
-     *
-     * PostgreSQL can return dimensional modifiers in different formats:
-     * - ST_AsEWKT(): POINTZ, POINTM, POINTZM (no spaces)
-     * - ST_AsText(): POINT Z, POINT M, POINT ZM (with spaces)
-     * - Hybrid approach: SRID=4326;POINT Z (1 2 3) (SRID + extra space)
-     *
-     * This method normalizes all formats to the standard WKT format using
-     * patterns dynamically built from the GeometryType and DimensionalModifier enums.
-     */
-    private function normalizePostgreSQLDimensionalModifiers(string $wkt): string
-    {
-        // Handle SRID prefix if present
-        $sridPrefix = '';
-        $hasSrid = \str_starts_with($wkt, 'SRID=');
-        if ($hasSrid) {
-            $sridSeparatorPosition = \strpos($wkt, ';');
-            if ($sridSeparatorPosition === false) {
-                throw InvalidWktSpatialDataException::forMissingSemicolonInEwkt();
-            }
-
-            $sridPrefix = \substr($wkt, 0, $sridSeparatorPosition + 1);
-            $wkt = \substr($wkt, $sridSeparatorPosition + 1);
-        }
-
-        // Normalize dimensional modifiers using patterns built from WktGeometryType enum
-        foreach ($this->getDimensionalModifierPatterns() as $pattern => $replacement) {
-            $wkt = \preg_replace($pattern, $replacement, (string) $wkt);
-        }
-
-        return $sridPrefix.$wkt;
-    }
-
-    /**
-     * Creates an exception for invalid type during PHP conversion.
-     * Subclasses should override this to provide specific exception types.
-     */
-    abstract protected function createInvalidTypeExceptionForPHP(mixed $item): ConversionException;
-
-    /**
-     * Creates an exception for invalid format during PHP conversion.
-     * Subclasses should override this to provide specific exception types.
-     */
-    abstract protected function createInvalidFormatExceptionForPHP(mixed $item): ConversionException;
 }

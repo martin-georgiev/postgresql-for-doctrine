@@ -6,24 +6,25 @@ namespace Tests\Unit\MartinGeorgiev\Doctrine\DBAL\Types;
 
 use Doctrine\DBAL\Platforms\AbstractPlatform;
 use MartinGeorgiev\Doctrine\DBAL\Types\CidrArray;
+use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidCidrArrayItemForDatabaseException;
 use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidCidrArrayItemForPHPException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 final class CidrArrayTest extends TestCase
 {
     /**
-     * @var AbstractPlatform&MockObject
+     * @var AbstractPlatform&Stub
      */
-    private MockObject $platform;
+    private Stub $platform;
 
     private CidrArray $fixture;
 
     protected function setUp(): void
     {
-        $this->platform = $this->createMock(AbstractPlatform::class);
+        $this->platform = $this->createStub(AbstractPlatform::class);
         $this->fixture = new CidrArray();
     }
 
@@ -64,6 +65,10 @@ final class CidrArrayTest extends TestCase
                 'phpValue' => [],
                 'postgresValue' => '{}',
             ],
+            'array with a null item' => [
+                'phpValue' => ['192.168.0.0/24', null],
+                'postgresValue' => '{"192.168.0.0/24",NULL}',
+            ],
             'IPv4 CIDR array' => [
                 'phpValue' => ['192.168.0.0/24', '10.0.0.0/8'],
                 'postgresValue' => '{"192.168.0.0/24","10.0.0.0/8"}',
@@ -83,7 +88,7 @@ final class CidrArrayTest extends TestCase
     #[Test]
     public function throws_exception_for_invalid_database_value_inputs(mixed $phpValue): void
     {
-        $this->expectException(InvalidCidrArrayItemForPHPException::class);
+        $this->expectException(InvalidCidrArrayItemForDatabaseException::class);
         $this->fixture->convertToDatabaseValue($phpValue, $this->platform); // @phpstan-ignore-line
     }
 
@@ -93,8 +98,11 @@ final class CidrArrayTest extends TestCase
     public static function provideInvalidDatabaseValueInputs(): array
     {
         return [
+            'integer item' => [[123]],
             'invalid IPv4' => [['256.256.256.0/24']],
             'invalid IPv6' => [['2001:xyz::/32']],
+            'IPv4 host bits set right of the netmask' => [['192.168.1.1/24']],
+            'IPv6 host bits set right of the netmask' => [['2001:db8::1/32']],
             'missing netmask' => [['192.168.1.0']],
             'invalid netmask IPv4' => [['192.168.1.0/33']],
             'invalid netmask IPv6' => [['2001:db8::/129']],
@@ -105,6 +113,7 @@ final class CidrArrayTest extends TestCase
             'valid value mixed with integer array item' => [['192.168.1.0/24', 123]],
             'valid value mixed with boolean array item' => [['192.168.1.0/24', true]],
             'valid value mixed with object array item' => [['192.168.1.0/24', new \stdClass()]],
+            'triple segment CIDR' => [['192.168.1.0/24/24']],
         ];
     }
 

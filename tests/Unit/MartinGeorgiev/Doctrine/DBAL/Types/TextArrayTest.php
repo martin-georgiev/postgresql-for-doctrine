@@ -8,21 +8,21 @@ use Doctrine\DBAL\Platforms\AbstractPlatform;
 use MartinGeorgiev\Doctrine\DBAL\Types\TextArray;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 final class TextArrayTest extends TestCase
 {
     /**
-     * @var AbstractPlatform&MockObject
+     * @var AbstractPlatform&Stub
      */
-    private MockObject $platform;
+    private Stub $platform;
 
     private TextArray $fixture;
 
     protected function setUp(): void
     {
-        $this->platform = $this->createMock(AbstractPlatform::class);
+        $this->platform = $this->createStub(AbstractPlatform::class);
 
         $this->fixture = new TextArray();
     }
@@ -48,7 +48,7 @@ final class TextArrayTest extends TestCase
     }
 
     /**
-     * @return list<array{
+     * @return array<string, array{
      *     phpValue: array|null,
      *     postgresValue: string|null
      * }>
@@ -56,31 +56,31 @@ final class TextArrayTest extends TestCase
     public static function provideValidTransformations(): array
     {
         return [
-            [
+            'null' => [
                 'phpValue' => null,
                 'postgresValue' => null,
             ],
-            [
+            'empty array' => [
                 'phpValue' => [],
                 'postgresValue' => '{}',
             ],
-            [
+            'single back-slash at the start and end' => [
                 'phpValue' => ['\single-back-slash-at-the-start-and-end\\'],
                 'postgresValue' => '{"\\\single-back-slash-at-the-start-and-end\\\"}',
             ],
-            [
+            'double back-slash at the end' => [
                 'phpValue' => ['double-back-slash-at-the-end\\\\'],
                 'postgresValue' => '{"double-back-slash-at-the-end\\\\\\\"}',
             ],
-            [
+            'triple back-slash in the middle' => [
                 'phpValue' => ['triple-\\\\\-back-slash-in-the-middle'],
                 'postgresValue' => '{"triple-\\\\\\\\\\\-back-slash-in-the-middle"}',
             ],
-            [
+            'quadruple back-slash' => [
                 'phpValue' => ['quadruple-back-slash\\\\\\\\'],
                 'postgresValue' => '{"quadruple-back-slash\\\\\\\\\\\\\\\"}',
             ],
-            [
+            'mixed scalars and quoted text' => [
                 'phpValue' => [
                     1,
                     '2',
@@ -98,7 +98,7 @@ final class TextArrayTest extends TestCase
                     {1,"2",3.4,"5.6","text","some text here","and some here","''\"quotes\"'' ain't no \"\"\"worry\"\"\", '''right''' Alexander O'Vechkin?","and \"double-quotes\""}
                     END,
             ],
-            [
+            'upper-case strings' => [
                 'phpValue' => ['STRING_A', 'STRING_B', 'STRING_C', 'STRING_D'],
                 'postgresValue' => '{"STRING_A","STRING_B","STRING_C","STRING_D"}',
             ],
@@ -123,6 +123,9 @@ final class TextArrayTest extends TestCase
         $this->assertSame($expectedValue, $this->fixture->convertToPHPValue($postgresValue, $this->platform));
     }
 
+    /**
+     * @param array<int, string> $expectedResult
+     */
     #[DataProvider('provideGithubIssue424TestCases')]
     #[Test]
     public function preserves_string_types_retrieved_from_database_for_github_issue_424(string $postgresValue, array $expectedResult): void
@@ -165,11 +168,16 @@ final class TextArrayTest extends TestCase
                 'postgresValue' => '{1,"2",true,"false",3.14,"test"}',
                 'expectedResult' => ['1', '2', 'true', 'false', '3.14', 'test'],
             ],
-            'null values should be converted to strings' => [
-                'postgresValue' => '{"",null,"null","NULL"}',
-                'expectedResult' => ['', 'null', 'null', 'NULL'],
-            ],
         ];
+    }
+
+    #[Test]
+    public function converts_unquoted_null_element_to_null(): void
+    {
+        $postgresValue = '{"",null,"null","NULL"}';
+        $expectedResult = ['', null, 'null', 'NULL'];
+
+        $this->assertSame($expectedResult, $this->fixture->convertToPHPValue($postgresValue, $this->platform));
     }
 
     #[Test]

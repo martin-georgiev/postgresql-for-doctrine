@@ -7,7 +7,7 @@ namespace MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\BaseVariadicFunctionWithOptionalBooleanLastArgument;
 
 /**
- * Implementation of PostGIS ST_RemoveIrrelevantPointsForView() function.
+ * Implementation of PostGIS ST_RemoveIrrelevantPointsForView().
  *
  * Removes points that are irrelevant for rendering at a given view.
  * Useful for simplifying geometries for display at specific zoom levels.
@@ -17,17 +17,14 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\BaseVariadicFunctionWithOpti
  *
  * @author Martin Georgiev <martin.georgiev@gmail.com>
  *
- * @example Using it in DQL: "SELECT ST_REMOVEIRRELEVANTPOINTSFORVIEW(g.geometry, box) FROM Entity g"
- * @example Using it in DQL: "SELECT ST_REMOVEIRRELEVANTPOINTSFORVIEW(g.geometry, box, 'true') FROM Entity g"
+ * @example Using it in DQL: "SELECT ST_REMOVEIRRELEVANTPOINTSFORVIEW(g.geometry, 'BOX(-10 -10, 10 10)') FROM Entity g"
+ * @example Using it in DQL: "SELECT ST_REMOVEIRRELEVANTPOINTSFORVIEW(g.geometry, 'BOX(-10 -10, 10 10)', 'true') FROM Entity g"
  */
 class ST_RemoveIrrelevantPointsForView extends BaseVariadicFunctionWithOptionalBooleanLastArgument
 {
     protected function getNodeMappingPattern(): array
     {
-        return [
-            'StringPrimary,StringPrimary,StringPrimary',
-            'StringPrimary,StringPrimary',
-        ];
+        return ['StringPrimary'];
     }
 
     protected function getFunctionName(): string

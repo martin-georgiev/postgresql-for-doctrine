@@ -5,35 +5,33 @@ declare(strict_types=1);
 namespace MartinGeorgiev\Doctrine\DBAL\Types\ValueObject;
 
 use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Exceptions\InvalidPointException;
+use MartinGeorgiev\Utils\PostgresFloat;
 
 /**
+ * Represents a PostgreSQL point geometric type.
+ *
+ * @see https://www.postgresql.org/docs/18/datatype-geometric.html#DATATYPE-GEOMETRIC-POINTS
  * @since 3.1
  *
  * @author Sébastien Jean <sebastien.jean76@gmail.com>
  */
-final readonly class Point extends BaseGeometricValue
+final readonly class Point implements \Stringable
 {
     /**
-     * @var string
+     * Captures x and y.
      */
-    private const POINT_REGEX = '/^\(\s*('.self::COORDINATE_PATTERN.')\s*,\s*('.self::COORDINATE_PATTERN.')\s*\)$/';
+    public const string PATTERN = '\(\s*('.PostgresFloat::PATTERN.')\s*,\s*('.PostgresFloat::PATTERN.')\s*\)';
+
+    private const string POINT_REGEX = '/^'.self::PATTERN.'$/';
 
     public function __construct(
         private float $x,
         private float $y,
-    ) {
-        if (!\is_finite($x)) {
-            throw InvalidPointException::forNonFiniteCoordinate($x);
-        }
-
-        if (!\is_finite($y)) {
-            throw InvalidPointException::forNonFiniteCoordinate($y);
-        }
-    }
+    ) {}
 
     public function __toString(): string
     {
-        return \sprintf('(%s,%s)', $this->x, $this->y);
+        return \sprintf('(%s,%s)', PostgresFloat::format($this->x), PostgresFloat::format($this->y));
     }
 
     public function getX(): float
@@ -49,9 +47,9 @@ final readonly class Point extends BaseGeometricValue
     public static function fromString(string $pointString): self
     {
         if (!\preg_match(self::POINT_REGEX, $pointString, $matches)) {
-            throw InvalidPointException::forInvalidPointFormat($pointString, self::POINT_REGEX);
+            throw InvalidPointException::forInvalidFormat($pointString, self::POINT_REGEX);
         }
 
-        return new self((float) $matches[1], (float) $matches[2]);
+        return new self(PostgresFloat::parse($matches[1]), PostgresFloat::parse($matches[2]));
     }
 }

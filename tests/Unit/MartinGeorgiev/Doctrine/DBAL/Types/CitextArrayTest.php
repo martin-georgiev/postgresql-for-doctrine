@@ -10,21 +10,21 @@ use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidCitextArrayItemForDatab
 use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidCitextArrayItemForPHPException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 final class CitextArrayTest extends TestCase
 {
     /**
-     * @var AbstractPlatform&MockObject
+     * @var AbstractPlatform&Stub
      */
-    private MockObject $platform;
+    private Stub $platform;
 
     private CitextArray $fixture;
 
     protected function setUp(): void
     {
-        $this->platform = $this->createMock(AbstractPlatform::class);
+        $this->platform = $this->createStub(AbstractPlatform::class);
         $this->fixture = new CitextArray();
     }
 
@@ -82,6 +82,15 @@ final class CitextArrayTest extends TestCase
                 'postgresValue' => '{NULL,"hello"}',
             ],
         ];
+    }
+
+    #[Test]
+    public function converts_unquoted_postgres_items_to_strings(): void
+    {
+        $postgresValue = '{123,2.5,t,false,hello}';
+        $expectedResult = ['123', '2.5', 't', 'false', 'hello'];
+
+        $this->assertSame($expectedResult, $this->fixture->convertToPHPValue($postgresValue, $this->platform));
     }
 
     #[DataProvider('provideInvalidDatabaseValueInputs')]

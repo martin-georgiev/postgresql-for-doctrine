@@ -44,18 +44,17 @@ final class Xml extends BaseType
         return $value;
     }
 
-    public function convertToPHPValue($value, AbstractPlatform $platform): ?string
+    /**
+     * Format is not re-validated here, as PostgreSQL only ever returns a valid xml value.
+     */
+    public function convertToPHPValue(mixed $value, AbstractPlatform $platform): ?string
     {
-        if ($value === null || $value === '') {
+        if ($value === null) {
             return null;
         }
 
         if (!\is_string($value)) {
             throw InvalidXmlForPHPException::forInvalidType($value);
-        }
-
-        if (!$this->isValidXml($value)) {
-            throw InvalidXmlForPHPException::forInvalidFormat($value);
         }
 
         return $value;

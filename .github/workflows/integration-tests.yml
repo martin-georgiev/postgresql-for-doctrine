@@ -35,9 +35,10 @@ jobs:
 
       - name: Checkout for file change detection
         if: steps.release-please-check.outputs.skip != 'true'
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Check for src changes
         if: steps.release-please-check.outputs.skip != 'true'
@@ -76,26 +77,32 @@ jobs:
       - name: Determine if tests should run
         id: check
         run: |
-          if [ "${{ steps.release-please-check.outputs.skip }}" = "true" ]; then
+          if [ "${STEPS_RELEASE_PLEASE_CHECK_OUTPUTS_SKIP}" = "true" ]; then
             echo "run=false" >> $GITHUB_OUTPUT
-          elif [ "${{ steps.src-changes.outputs.src_changed }}" = "false" ]; then
+          elif [ "${STEPS_SRC_CHANGES_OUTPUTS_SRC_CHANGED}" = "false" ]; then
             echo "run=false" >> $GITHUB_OUTPUT
           else
             echo "run=true" >> $GITHUB_OUTPUT
           fi
+        env:
+          STEPS_RELEASE_PLEASE_CHECK_OUTPUTS_SKIP: ${{ steps.release-please-check.outputs.skip }}
+          STEPS_SRC_CHANGES_OUTPUTS_SRC_CHANGED: ${{ steps.src-changes.outputs.src_changed }}
 
   integration-tests:
     needs: should-run
     if: needs.should-run.outputs.run == 'true'
     runs-on: ubuntu-latest
-    name: "PostgreSQL ${{ matrix.postgres }} + PostGIS ${{ matrix.postgis }} + PHP ${{ matrix.php }}"
+    # A release candidate may still change, so its failures are reported without failing the run
+    continue-on-error: ${{ matrix.prerelease == true }}
+    name: "PostgreSQL ${{ matrix.postgres }} + PostGIS ${{ matrix.postgis }} + PHP ${{ matrix.php }} + Doctrine ORM ${{ matrix.doctrine-orm }}"
 
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        php: ['8.2', '8.3', '8.4', '8.5']
-        postgis: ['3.4', '3.5', '3.6']
-        postgres: ['16', '17', '18']
+        php: ['8.3', '8.4', '8.5', '8.6']
+        postgis: ['3.4', '3.5', '3.6', '3.7']
+        postgres: ['16', '17', '18', '19']
+        doctrine-orm: ['latest']
         exclude:
           # PostgreSQL 16: Docker images support only for PostGIS 3.4, 3.5
           - postgres: '16'
@@ -105,12 +112,24 @@ jobs:
             postgis: '3.4'
           - postgres: '18'
             postgis: '3.5'
+          # PostgreSQL 19: Docker images support only for PostGIS 3.7
+          - postgres: '19'
+            postgis: '3.4'
+          - postgres: '19'
+            postgis: '3.5'
+          - postgres: '19'
+            postgis: '3.6'
         include:
           # Code coverage on the latest stable combination
-          - php: '8.5'
+          - php: '8.6'
             postgres: '18'
             postgis: '3.6'
             calculate-code-coverage: true
+          # ORM 2.x applies convertToPHPValueSQL() only to types that opt in, ORM 3.x to every type
+          - php: '8.6'
+            postgres: '18'
+            postgis: '3.6'
+            doctrine-orm: '2.20'
 
     services:
       postgres:
@@ -129,10 +148,12 @@ jobs:
           -e POSTGRES_INITDB_ARGS="--data-checksums"
 
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Set up PHP
-        uses: shivammathur/setup-php@7c071dfe9dc99bdf297fa79cb49ea005b9fcadbc # v2
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
         with:
           php-version: ${{ matrix.php }}
           coverage: ${{ matrix.calculate-code-coverage == true && 'xdebug' || 'none' }}
@@ -147,23 +168,67 @@ jobs:
         run: echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
 
       - name: Cache Composer packages
-        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: |
             ${{ steps.composer-cache-dir.outputs.dir }}
             vendor
-          key: ${{ runner.os }}-php-${{ matrix.php }}-composer-${{ hashFiles('**/composer.lock') }}
+          key: ${{ runner.os }}-php-${{ matrix.php }}-orm-${{ matrix.doctrine-orm }}-composer-${{ hashFiles('**/composer.lock') }}
           restore-keys: |
-            ${{ runner.os }}-php-${{ matrix.php }}-composer-
+            ${{ runner.os }}-php-${{ matrix.php }}-orm-${{ matrix.doctrine-orm }}-composer-
             ${{ runner.os }}-composer-
 
       - name: Install dependencies
-        run: composer install --prefer-dist --no-interaction --no-progress
+        run: |
+          if [ "${{ matrix.doctrine-orm }}" = "2.20" ]; then
+            composer require doctrine/orm "~2.20.0" --no-update --no-interaction
+            composer update --prefer-dist --no-interaction --no-progress --with-all-dependencies
+          else
+            composer install --prefer-dist --no-interaction --no-progress
+          fi
 
       - name: Install PostgreSQL client tools
         run: |
           sudo apt-get update
           sudo apt-get install -y postgresql-client
+
+      - name: Install pgvector extension in PostgreSQL service
+        run: |
+          docker cp ci/docker/install-pgvector.sh ${JOB_SERVICES_POSTGRES_ID}:/opt/install-pgvector.sh
+          docker exec ${JOB_SERVICES_POSTGRES_ID} sh /opt/install-pgvector.sh
+        env:
+          JOB_SERVICES_POSTGRES_ID: ${{ job.services.postgres.id }}
+
+      # pgx_ulid publishes only glibc packages that cannot load on Alpine (musl), so the extension is compiled from
+      # source once per PostgreSQL major version and reused from the cache afterward.
+      - name: Restore pgx_ulid build cache
+        if: matrix.with-prebuilt-pgx-ulid != true
+        id: pgx-ulid-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ~/pgx-ulid-artifacts
+          # The commit suffix is the PGX_ULID_COMMIT pin from ci/docker/build-pgx-ulid.sh
+          # Kept in sync so changing the pin invalidates previously cached artifacts.
+          key: pgx-ulid-0.2.3-c22451db-pg${{ matrix.postgres }}-alpine-musl
+
+      - name: Build pgx_ulid extension from source
+        if: matrix.with-prebuilt-pgx-ulid != true && steps.pgx-ulid-cache.outputs.cache-hit != 'true'
+        run: |
+          docker cp ci/docker/build-pgx-ulid.sh ${JOB_SERVICES_POSTGRES_ID}:/opt/build-pgx-ulid.sh
+          docker exec ${JOB_SERVICES_POSTGRES_ID} sh /opt/build-pgx-ulid.sh
+          mkdir -p ~/pgx-ulid-artifacts
+          docker cp ${JOB_SERVICES_POSTGRES_ID}:/opt/pgx-ulid-artifacts/. ~/pgx-ulid-artifacts/
+        env:
+          JOB_SERVICES_POSTGRES_ID: ${{ job.services.postgres.id }}
+
+      - name: Install pgx_ulid extension in PostgreSQL service
+        if: matrix.with-prebuilt-pgx-ulid != true
+        run: |
+          docker cp ~/pgx-ulid-artifacts/. ${JOB_SERVICES_POSTGRES_ID}:/opt/pgx-ulid-artifacts/
+          docker exec ${JOB_SERVICES_POSTGRES_ID} sh -c 'cp /opt/pgx-ulid-artifacts/pgx_ulid.so "$(pg_config --pkglibdir)/" && cp /opt/pgx-ulid-artifacts/ulid.control /opt/pgx-ulid-artifacts/ulid--*.sql "$(pg_config --sharedir)/extension/"'
+          PGPASSWORD=postgres psql -h localhost -U postgres -d postgres_doctrine_test -c "CREATE EXTENSION ulid; DROP EXTENSION ulid;"
+        env:
+          JOB_SERVICES_POSTGRES_ID: ${{ job.services.postgres.id }}
 
       - name: Verify PostgreSQL connection and setup
         run: |
@@ -185,7 +250,7 @@ jobs:
 
       - name: Upload coverage results to Coveralls
         if: matrix.calculate-code-coverage == true
-        uses: coverallsapp/github-action@5cbfd81b66ca5d10c19b062c04de0199c215fb6e # v2
+        uses: coverallsapp/github-action@8d6379e14d29928660c4ba802d8e85393440b329 # v2
         env:
           COVERALLS_SERVICE_NAME: github
           COVERALLS_SERVICE_NUMBER: ${{ github.sha }}

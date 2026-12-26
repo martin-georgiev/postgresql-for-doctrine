@@ -7,7 +7,7 @@ namespace MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\BaseVariadicFunction;
 
 /**
- * Implementation of PostGIS ST_AsGeoJSON() function.
+ * Implementation of PostGIS ST_AsGeoJSON().
  *
  * Returns the geometry as a GeoJSON element.
  * Optional parameters control decimal precision and output options.
@@ -26,8 +26,8 @@ class ST_AsGeoJSON extends BaseVariadicFunction
     protected function getNodeMappingPattern(): array
     {
         return [
-            'StringPrimary,ArithmeticPrimary,ArithmeticPrimary',
-            'StringPrimary,ArithmeticPrimary',
+            'StringPrimary,SimpleArithmeticExpression,SimpleArithmeticExpression',
+            'StringPrimary,SimpleArithmeticExpression',
             'StringPrimary',
         ];
     }

@@ -39,20 +39,9 @@ class XmlArray extends BaseStringArray
         return $this->isValidXml($item);
     }
 
-    public function transformArrayItemForPHP(mixed $item): ?string
+    protected function throwInvalidTypeExceptionForPHP(mixed $item): never
     {
-        $result = parent::transformArrayItemForPHP($item);
-
-        if ($result !== null && !$this->isValidXml($result)) {
-            throw InvalidXmlArrayItemForPHPException::forInvalidFormat($item);
-        }
-
-        return $result;
-    }
-
-    protected function createInvalidTypeExceptionForPHP(mixed $item): InvalidXmlArrayItemForPHPException
-    {
-        return InvalidXmlArrayItemForPHPException::forInvalidType($item);
+        throw InvalidXmlArrayItemForPHPException::forInvalidType($item);
     }
 
     protected function throwInvalidTypeException(mixed $value): never

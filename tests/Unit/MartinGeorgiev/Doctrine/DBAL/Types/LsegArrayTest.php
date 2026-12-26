@@ -11,21 +11,21 @@ use MartinGeorgiev\Doctrine\DBAL\Types\LsegArray;
 use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Lseg as LsegValueObject;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 final class LsegArrayTest extends TestCase
 {
     /**
-     * @var AbstractPlatform&MockObject
+     * @var AbstractPlatform&Stub
      */
-    private MockObject $platform;
+    private Stub $platform;
 
     private LsegArray $fixture;
 
     protected function setUp(): void
     {
-        $this->platform = $this->createMock(AbstractPlatform::class);
+        $this->platform = $this->createStub(AbstractPlatform::class);
         $this->fixture = new LsegArray();
     }
 
@@ -51,7 +51,7 @@ final class LsegArrayTest extends TestCase
 
     /**
      * @return array<string, array{
-     *     phpValue: array<LsegValueObject>|null,
+     *     phpValue: array<LsegValueObject|null>|null,
      *     postgresValue: string|null
      * }>
      */
@@ -78,6 +78,10 @@ final class LsegArrayTest extends TestCase
                 ],
                 'postgresValue' => '{"[(0,0),(1,1)]","[(1.5,2.5),(3.5,4.5)]","[(-1,-2),(-3,-4)]"}',
             ],
+            'array with null element' => [
+                'phpValue' => [LsegValueObject::fromString('[(0,0),(1,1)]'), null],
+                'postgresValue' => '{"[(0,0),(1,1)]",NULL}',
+            ],
         ];
     }
 
@@ -103,6 +107,8 @@ final class LsegArrayTest extends TestCase
                     'invalid',
                 ],
             ],
+            'array containing a boolean' => [[true]],
+            'array containing a plain object' => [[new \stdClass()]],
         ];
     }
 
@@ -121,6 +127,9 @@ final class LsegArrayTest extends TestCase
     {
         return [
             'string instead of array' => ['string value'],
+            'integer instead of array' => [123],
+            'object instead of array' => [new \stdClass()],
+            'boolean instead of array' => [true],
         ];
     }
 
@@ -151,34 +160,30 @@ final class LsegArrayTest extends TestCase
     }
 
     #[Test]
-    public function returns_empty_array_for_malformed_input(): void
-    {
-        $result1 = $this->fixture->convertToPHPValue('{}', $this->platform);
-        $result2 = $this->fixture->convertToPHPValue('{invalid}', $this->platform);
-        $result3 = $this->fixture->convertToPHPValue('{""}', $this->platform);
-
-        $this->assertSame([], $result1);
-        $this->assertSame([], $result2);
-        $this->assertSame([], $result3);
-    }
-
-    #[DataProvider('provideInvalidPHPValueTypes')]
-    #[Test]
-    public function throws_exception_for_non_string_inputs_to_database_conversion(mixed $value): void
+    public function throws_exception_for_non_string_item_from_database(): void
     {
         $this->expectException(InvalidLsegArrayItemForPHPException::class);
-        $this->fixture->convertToDatabaseValue($value, $this->platform); // @phpstan-ignore-line
+        $this->fixture->transformArrayItemForPHP(123);
+    }
+
+    #[DataProvider('provideMalformedInputs')]
+    #[Test]
+    public function throws_exception_for_malformed_array_literal(string $postgresValue): void
+    {
+        $this->expectException(InvalidLsegArrayItemForPHPException::class);
+
+        $this->fixture->convertToPHPValue($postgresValue, $this->platform);
     }
 
     /**
-     * @return array<string, array{mixed}>
+     * @return array<string, array{string}>
      */
-    public static function provideInvalidPHPValueTypes(): array
+    public static function provideMalformedInputs(): array
     {
         return [
-            'integer' => [123],
-            'object' => [new \stdClass()],
-            'boolean' => [true],
+            'unparsable item' => ['{invalid}'],
+            'quoted empty item' => ['{""}'],
+            'not an array literal' => ['not-an-array'],
         ];
     }
 
@@ -187,36 +192,6 @@ final class LsegArrayTest extends TestCase
     {
         $this->expectException(InvalidLsegArrayItemForPHPException::class);
         $this->fixture->transformArrayItemForPHP('(invalid,lseg)');
-    }
-
-    #[Test]
-    public function throws_exception_for_malformed_lseg_strings_in_database(): void
-    {
-        $this->expectException(InvalidLsegArrayItemForPHPException::class);
-        $this->fixture->convertToPHPValue('{"(invalid,lseg)"}', $this->platform);
-    }
-
-    #[DataProvider('provideInvalidLsegArrayItems')]
-    #[Test]
-    public function throws_exception_for_invalid_lseg_array_items(array $invalidArray): void
-    {
-        $this->expectException(InvalidLsegArrayItemForDatabaseException::class);
-
-        $this->fixture->convertToDatabaseValue($invalidArray, $this->platform);
-    }
-
-    /**
-     * @return array<string, array{array}>
-     */
-    public static function provideInvalidLsegArrayItems(): array
-    {
-        return [
-            'integer item' => [[123]],
-            'string item' => [['not-a-lseg']],
-            'boolean item' => [[true]],
-            'object item' => [[new \stdClass()]],
-            'mixed invalid items' => [[123, 'not-a-lseg', true]],
-        ];
     }
 
     #[DataProvider('provideValidArrayItemsForDatabase')]
@@ -235,6 +210,7 @@ final class LsegArrayTest extends TestCase
             'standard lseg' => [LsegValueObject::fromString('[(0,0),(1,1)]')],
             'decimal values' => [LsegValueObject::fromString('[(1.5,2.5),(3.5,4.5)]')],
             'negative coordinates' => [LsegValueObject::fromString('[(-1,-2),(-3,-4)]')],
+            'null' => [null],
         ];
     }
 
@@ -254,7 +230,6 @@ final class LsegArrayTest extends TestCase
             'string lseg format' => ['[(0,0),(1,1)]'],
             'invalid string' => ['invalid'],
             'integer' => [123],
-            'null' => [null],
             'empty string' => [''],
             'boolean' => [true],
         ];

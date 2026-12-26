@@ -10,21 +10,21 @@ use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidHstoreForPHPException;
 use MartinGeorgiev\Doctrine\DBAL\Types\Hstore;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 final class HstoreTest extends TestCase
 {
     /**
-     * @var AbstractPlatform&MockObject
+     * @var AbstractPlatform&Stub
      */
-    private MockObject $platform;
+    private Stub $platform;
 
     private Hstore $fixture;
 
     protected function setUp(): void
     {
-        $this->platform = $this->createMock(AbstractPlatform::class);
+        $this->platform = $this->createStub(AbstractPlatform::class);
         $this->fixture = new Hstore();
     }
 
@@ -46,10 +46,36 @@ final class HstoreTest extends TestCase
         $this->assertNull($this->fixture->convertToPHPValue(null, $this->platform));
     }
 
+    #[DataProvider('provideMalformedHstoreInputs')]
     #[Test]
-    public function converts_empty_string_from_database_to_null(): void
+    public function throws_exception_for_malformed_hstore_input(string $postgresValue): void
     {
-        $this->assertNull($this->fixture->convertToPHPValue('', $this->platform));
+        $this->expectException(InvalidHstoreForPHPException::class);
+        $this->expectExceptionMessage('Invalid hstore format');
+
+        $this->fixture->convertToPHPValue($postgresValue, $this->platform);
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function provideMalformedHstoreInputs(): array
+    {
+        return [
+            'text that holds no pair' => ['total garbage'],
+            'a pair with trailing junk' => ['"a"=>"1" and then some'],
+            'a pair with leading junk' => ['leading "a"=>"1"'],
+            'a key without a value' => ['"a"=>'],
+            'pairs with no comma between them' => ['"a"=>"1" "b"=>"2"'],
+            'a comma and nothing else' => [','],
+            'two commas between pairs' => ['"a"=>"1",,"b"=>"2"'],
+        ];
+    }
+
+    #[Test]
+    public function converts_empty_string_from_database_to_empty_array(): void
+    {
+        $this->assertSame([], $this->fixture->convertToPHPValue('', $this->platform));
     }
 
     /**
@@ -87,6 +113,9 @@ final class HstoreTest extends TestCase
         ];
     }
 
+    /**
+     * @param array<string, string|null> $expected
+     */
     #[DataProvider('provideHstoreToArrayConversions')]
     #[Test]
     public function parses_hstore_string_to_array(string $input, array $expected): void
@@ -131,6 +160,30 @@ final class HstoreTest extends TestCase
             'whitespace around arrow' => [
                 '"key" => "value"',
                 ['key' => 'value'],
+            ],
+            'whitespace around the pairs' => [
+                '  "a"=>"1"  ',
+                ['a' => '1'],
+            ],
+            'form feed and vertical tab between pairs' => [
+                "\"a\"=>\"1\",\f\v\"b\"=>\"2\"",
+                ['a' => '1', 'b' => '2'],
+            ],
+            'a comma after the last pair' => [
+                '"a"=>"1",',
+                ['a' => '1'],
+            ],
+            'a key longer than 8 KB' => [
+                '"'.\str_repeat('k', 100_000).'"=>"v"',
+                [\str_repeat('k', 100_000) => 'v'],
+            ],
+            'a value longer than 8 KB' => [
+                '"k"=>"'.\str_repeat('v', 100_000).'"',
+                ['k' => \str_repeat('v', 100_000)],
+            ],
+            'a value of escaped quotes longer than 8 KB' => [
+                '"k"=>"'.\str_repeat('\\"', 50_000).'"',
+                ['k' => \str_repeat('"', 50_000)],
             ],
         ];
     }

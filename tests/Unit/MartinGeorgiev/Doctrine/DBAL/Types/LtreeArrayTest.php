@@ -11,21 +11,23 @@ use MartinGeorgiev\Doctrine\DBAL\Types\LtreeArray;
 use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Ltree as LtreeValueObject;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 final class LtreeArrayTest extends TestCase
 {
+    use MalformedBraceLiteralProviderTrait;
+
     /**
-     * @var AbstractPlatform&MockObject
+     * @var AbstractPlatform&Stub
      */
-    private MockObject $platform;
+    private Stub $platform;
 
     private LtreeArray $fixture;
 
     protected function setUp(): void
     {
-        $this->platform = $this->createMock(AbstractPlatform::class);
+        $this->platform = $this->createStub(AbstractPlatform::class);
         $this->fixture = new LtreeArray();
     }
 
@@ -89,6 +91,14 @@ final class LtreeArrayTest extends TestCase
                 'phpValue' => [new LtreeValueObject(['1', '2', '3'])],
                 'postgresValue' => '{1.2.3}',
             ],
+            'empty ltree' => [
+                'phpValue' => [new LtreeValueObject([])],
+                'postgresValue' => '{""}',
+            ],
+            'empty ltree after a path' => [
+                'phpValue' => [new LtreeValueObject(['Top', 'Sports']), new LtreeValueObject([])],
+                'postgresValue' => '{Top.Sports,""}',
+            ],
         ];
     }
 
@@ -146,10 +156,13 @@ final class LtreeArrayTest extends TestCase
      */
     public static function provideInvalidPHPValueInputs(): array
     {
-        return [
+        return \array_merge(self::provideLiteralsWithMalformedBraces(), [
+            'empty element between valid ones' => ['{Top.Sports,,Bottom.Water}'],
+            'valid elements nested one level deep' => ['{{Top.Sports},{Bottom.Water}}'],
             'empty label in array' => ['{foo..bar}'],
             'leading dot in array' => ['{.foo}'],
-        ];
+            'label with space in array' => ['{foo bar}'],
+        ]);
     }
 
     #[DataProvider('provideValidArrayItemsForDatabase')]

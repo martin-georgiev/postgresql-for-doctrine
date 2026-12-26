@@ -11,21 +11,23 @@ use MartinGeorgiev\Doctrine\DBAL\Types\IntervalArray;
 use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Interval as IntervalValueObject;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 final class IntervalArrayTest extends TestCase
 {
+    use MalformedBraceLiteralProviderTrait;
+
     /**
-     * @var AbstractPlatform&MockObject
+     * @var AbstractPlatform&Stub
      */
-    private MockObject $platform;
+    private Stub $platform;
 
     private IntervalArray $fixture;
 
     protected function setUp(): void
     {
-        $this->platform = $this->createMock(AbstractPlatform::class);
+        $this->platform = $this->createStub(AbstractPlatform::class);
         $this->fixture = new IntervalArray();
     }
 
@@ -226,22 +228,27 @@ final class IntervalArrayTest extends TestCase
         ];
     }
 
+    #[DataProvider('provideInvalidDatabaseValueInputs')]
     #[Test]
-    public function throws_exception_for_invalid_string_item_in_database_array(): void
+    public function throws_exception_for_invalid_database_value_inputs(mixed $item): void
     {
         $this->expectException(InvalidIntervalArrayItemForDatabaseException::class);
-        $this->fixture->convertToDatabaseValue(['not-an-interval'], $this->platform);
+        $this->fixture->convertToDatabaseValue([$item], $this->platform);
+    }
+
+    /**
+     * @return array<string, array{mixed}>
+     */
+    public static function provideInvalidDatabaseValueInputs(): array
+    {
+        return [
+            'string that is not an interval' => ['not-an-interval'],
+            'integer' => [42],
+        ];
     }
 
     #[Test]
-    public function throws_exception_for_invalid_type_item_in_database_array(): void
-    {
-        $this->expectException(InvalidIntervalArrayItemForDatabaseException::class);
-        $this->fixture->convertToDatabaseValue([42], $this->platform);
-    }
-
-    #[Test]
-    public function converts_null_item_for_php(): void
+    public function converts_null_item_to_php_value(): void
     {
         $this->assertNull($this->fixture->transformArrayItemForPHP(null));
     }
@@ -276,5 +283,25 @@ final class IntervalArrayTest extends TestCase
     {
         $this->expectException(InvalidIntervalArrayItemForPHPException::class);
         $this->fixture->transformArrayItemForPHP('not-an-interval');
+    }
+
+    #[DataProvider('provideInvalidPHPValueInputs')]
+    #[Test]
+    public function throws_exception_for_invalid_php_value_inputs(string $postgresValue): void
+    {
+        $this->expectException(InvalidIntervalArrayItemForPHPException::class);
+
+        $this->fixture->convertToPHPValue($postgresValue, $this->platform);
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function provideInvalidPHPValueInputs(): array
+    {
+        return \array_merge(self::provideLiteralsWithMalformedBraces(), [
+            'empty element between valid ones' => ['{"1 year",,"2 days"}'],
+            'valid elements nested one level deep' => ['{{"1 year"},{"2 days"}}'],
+        ]);
     }
 }

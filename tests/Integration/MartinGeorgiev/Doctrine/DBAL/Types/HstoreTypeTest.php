@@ -22,6 +22,9 @@ final class HstoreTypeTest extends ScalarTypeTestCase
         return 'hstore';
     }
 
+    /**
+     * @param array<string, string|null> $value
+     */
     #[DataProvider('provideValidRoundTrips')]
     #[Test]
     public function roundtrips_value(array $value): void
@@ -38,9 +41,12 @@ final class HstoreTypeTest extends ScalarTypeTestCase
     public static function provideValidRoundTrips(): array
     {
         return [
+            'empty map' => [[]],
             'simple key value' => [['key' => 'value', 'count' => '42']],
             'null values in hstore' => [['a' => 'b', 'c' => null]],
             'special characters' => [['key' => 'value with "quotes" and backslash\\']],
+            'value longer than 8 KB' => [['key' => \str_repeat('v', 100_000)]],
+            'value of quotes longer than 8 KB' => [['key' => \str_repeat('"', 50_000)]],
         ];
     }
 

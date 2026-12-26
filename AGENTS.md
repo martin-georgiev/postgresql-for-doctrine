@@ -1,6 +1,6 @@
 # PostgreSQL for Doctrine
 
-PHP library enhancing Doctrine ORM with PostgreSQL-specific DBAL types, DQL functions, and PostGIS support. PHP 8.2+, PostgreSQL 9.4+.
+PHP library enhancing Doctrine ORM with PostgreSQL-specific DBAL types, DQL functions, and PostGIS support. PHP 8.3+, PostgreSQL 9.4+, PostGIS 3.4+.
 
 ## Project Layout
 
@@ -10,13 +10,14 @@ src/MartinGeorgiev/Doctrine/
   DBAL/Types/Exceptions/   # Domain-specific exceptions per type
   DBAL/Types/ValueObject/  # Immutable value objects for composite types
   DBAL/Types/Traits/       # Shared validation/conversion traits
-  ORM/Query/AST/Functions/ # DQL function implementations (~340 functions)
+  ORM/Query/AST/Functions/ # DQL function implementations
     Network/               # Network address functions (inet, cidr, macaddr)
     PostGIS/               # Spatial functions (ST_*)
     Ltree/                 # Hierarchical label tree functions
     Vector/                # pgvector similarity search functions
     Fuzzystrmatch/         # Fuzzy string matching functions
     Trgm/                  # Trigram similarity functions
+    Hstore/                # hstore key-value functions
 tests/
   Unit/                    # PHPUnit unit tests (mirrors src/ structure)
   Integration/             # Docker-based integration tests (real PostgreSQL + PostGIS)
@@ -38,4 +39,4 @@ ci/
 
 ## Rules
 
-Detailed coding standards and rules with examples live in `.ai-tools/rules/`, auto-loaded by Claude Code, Cursor, Windsurf, AugmentCode, and GitHub Copilot via symlinks.
+Detailed coding standards and rules with examples live in `.ai-tools/rules/`, auto-loaded by Claude Code, Cursor, Windsurf, and GitHub Copilot via symlinks.

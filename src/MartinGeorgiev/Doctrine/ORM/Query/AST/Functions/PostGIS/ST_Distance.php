@@ -7,7 +7,7 @@ namespace MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\BaseVariadicFunctionWithOptionalBooleanLastArgument;
 
 /**
- * Implementation of PostGIS ST_Distance() function.
+ * Implementation of PostGIS ST_Distance().
  *
  * Returns the 2D distance between two geometries.
  * For geometry type, the units are in the units of the spatial reference system.
@@ -18,7 +18,7 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\BaseVariadicFunctionWithOpti
  * @author Martin Georgiev <martin.georgiev@gmail.com>
  *
  * @example Using it in DQL: "SELECT ST_DISTANCE(g1.geometry, g2.geometry) FROM Entity g1, Entity g2"
- * @example Using it in DQL (geography): "SELECT ST_DISTANCE(g1.geography, g2.geography, TRUE) FROM Entity g1, Entity g2"
+ * @example Using it in DQL (geography): "SELECT ST_DISTANCE(g1.geography, g2.geography, 'true') FROM Entity g1, Entity g2"
  */
 class ST_Distance extends BaseVariadicFunctionWithOptionalBooleanLastArgument
 {

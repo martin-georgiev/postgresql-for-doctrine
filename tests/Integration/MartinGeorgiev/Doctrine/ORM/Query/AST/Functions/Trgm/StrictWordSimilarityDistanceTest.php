@@ -17,7 +17,7 @@ final class StrictWordSimilarityDistanceTest extends TestCase
     }
 
     #[Test]
-    public function calculates_distance_from_strings(): void
+    public function returns_the_distance_from_text_literals(): void
     {
         $dql = "SELECT STRICT_WORD_SIMILARITY_DISTANCE('word', 'xyz') as result
                 FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t
@@ -27,12 +27,12 @@ final class StrictWordSimilarityDistanceTest extends TestCase
     }
 
     #[Test]
-    public function calculates_distance_from_text_fields(): void
+    public function returns_the_distance_from_entity_fields(): void
     {
         $dql = 'SELECT STRICT_WORD_SIMILARITY_DISTANCE(t.text1, t.text2) as result
                 FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsTexts t
                 WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql);
-        $this->assertEqualsWithDelta(0.4, $result[0]['result'], 0.0001);
+        $this->assertEquals(0.39999998, $result[0]['result']);
     }
 }

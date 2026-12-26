@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace MartinGeorgiev\Doctrine\DBAL\Types\ValueObject;
 
+use MartinGeorgiev\Doctrine\DBAL\Types\Traits\PointListParserTrait;
 use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Exceptions\InvalidPathException;
+use MartinGeorgiev\Utils\PostgresFloat;
 
 /**
  * Represents a PostgreSQL path geometric type.
@@ -18,17 +20,9 @@ use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Exceptions\InvalidPathExcepti
  *
  * @author Martin Georgiev <martin.georgiev@gmail.com>
  */
-final readonly class Path extends BaseGeometricValue
+final readonly class Path implements \Stringable
 {
-    /**
-     * @var string
-     */
-    private const OPEN_PATH_REGEX = '/^\[\s*'.self::POINT_PATTERN.'(?:\s*,\s*'.self::POINT_PATTERN.')*\s*\]$/';
-
-    /**
-     * @var string
-     */
-    private const CLOSED_PATH_REGEX = '/^\(\s*'.self::POINT_PATTERN.'(?:\s*,\s*'.self::POINT_PATTERN.')*\s*\)$/';
+    use PointListParserTrait;
 
     /** @var list<Point> */
     private array $points;
@@ -43,7 +37,11 @@ final readonly class Path extends BaseGeometricValue
     public function __toString(): string
     {
         $pointStrings = \array_map(
-            static fn (Point $point): string => \sprintf('(%s,%s)', $point->getX(), $point->getY()),
+            static fn (Point $point): string => \sprintf(
+                '(%s,%s)',
+                PostgresFloat::format($point->getX()),
+                PostgresFloat::format($point->getY())
+            ),
             $this->points
         );
         $inner = \implode(',', $pointStrings);
@@ -68,11 +66,11 @@ final readonly class Path extends BaseGeometricValue
     {
         $isOpen = \str_starts_with($value, '[');
 
-        $regex = $isOpen ? self::OPEN_PATH_REGEX : self::CLOSED_PATH_REGEX;
-        if (!\preg_match($regex, $value)) {
-            throw InvalidPathException::forInvalidFormat($value, $regex);
+        $points = $isOpen ? self::parsePointList($value, '[', ']') : self::parsePointList($value, '(', ')');
+        if ($points === null) {
+            throw InvalidPathException::forInvalidFormat($value, $isOpen ? '[(x1,y1),(x2,y2),...]' : '((x1,y1),(x2,y2),...)');
         }
 
-        return new self($isOpen, ...self::extractPoints($value));
+        return new self($isOpen, ...$points);
     }
 }

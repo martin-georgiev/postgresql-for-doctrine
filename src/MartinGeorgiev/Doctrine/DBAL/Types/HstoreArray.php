@@ -8,7 +8,6 @@ use MartinGeorgiev\Doctrine\DBAL\Type;
 use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidHstoreArrayItemForDatabaseException;
 use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidHstoreArrayItemForPHPException;
 use MartinGeorgiev\Doctrine\DBAL\Types\Traits\HstoreParserTrait;
-use MartinGeorgiev\Utils\PostgresArrayToPHPArrayTransformer;
 
 /**
  * Implementation of PostgreSQL hstore[] data type.
@@ -34,9 +33,19 @@ class HstoreArray extends BaseArray
         return $item === null || \is_array($item);
     }
 
-    protected function createInvalidHstoreValueTypeException(mixed $value): InvalidHstoreArrayItemForDatabaseException
+    protected function throwInvalidArrayFormatException(string $postgresArray): never
     {
-        return InvalidHstoreArrayItemForDatabaseException::forInvalidType($value);
+        throw InvalidHstoreArrayItemForPHPException::forInvalidFormat($postgresArray);
+    }
+
+    protected function throwInvalidHstoreFormatException(string $value): never
+    {
+        throw InvalidHstoreArrayItemForPHPException::forInvalidFormat($value);
+    }
+
+    protected function throwInvalidHstoreValueTypeException(mixed $value): never
+    {
+        throw InvalidHstoreArrayItemForDatabaseException::forInvalidType($value);
     }
 
     protected function transformArrayItemForPostgres(mixed $item): string
@@ -52,11 +61,6 @@ class HstoreArray extends BaseArray
         }
 
         return $this->quoteAndEscapeArrayItem($this->buildHstoreString($item));
-    }
-
-    protected function transformPostgresArrayToPHPArray(string $postgresArray): array
-    {
-        return PostgresArrayToPHPArrayTransformer::transformPostgresArrayToPHPArray($postgresArray);
     }
 
     /**

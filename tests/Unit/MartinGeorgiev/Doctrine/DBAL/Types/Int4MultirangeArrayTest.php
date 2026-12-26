@@ -12,21 +12,23 @@ use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Int4Multirange as Int4Multira
 use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Int4Range;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 final class Int4MultirangeArrayTest extends TestCase
 {
+    use MalformedBraceLiteralProviderTrait;
+
     /**
-     * @var AbstractPlatform&MockObject
+     * @var AbstractPlatform&Stub
      */
-    private MockObject $platform;
+    private Stub $platform;
 
     private Int4MultirangeArray $fixture;
 
     protected function setUp(): void
     {
-        $this->platform = $this->createMock(AbstractPlatform::class);
+        $this->platform = $this->createStub(AbstractPlatform::class);
         $this->fixture = new Int4MultirangeArray();
     }
 
@@ -157,9 +159,11 @@ final class Int4MultirangeArrayTest extends TestCase
      */
     public static function provideInvalidPHPValueInputs(): array
     {
-        return [
+        return \array_merge(self::provideLiteralsWithMalformedBraces(), [
+            'empty element between valid ones' => ['{"{[1,10)}",,"{[20,30)}"}'],
+            'valid elements nested one level deep' => ['{{"{[1,10)}"},{"{[20,30)}"}}'],
             'invalid format in array' => ['{"not-a-multirange"}'],
-        ];
+        ]);
     }
 
     #[DataProvider('provideValidArrayItemsForDatabase')]

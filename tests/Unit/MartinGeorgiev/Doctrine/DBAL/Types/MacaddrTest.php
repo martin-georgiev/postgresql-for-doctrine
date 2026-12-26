@@ -10,21 +10,21 @@ use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidMacaddrForPHPException;
 use MartinGeorgiev\Doctrine\DBAL\Types\Macaddr;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 final class MacaddrTest extends TestCase
 {
     /**
-     * @var AbstractPlatform&MockObject
+     * @var AbstractPlatform&Stub
      */
-    private MockObject $platform;
+    private Stub $platform;
 
     private Macaddr $fixture;
 
     protected function setUp(): void
     {
-        $this->platform = $this->createMock(AbstractPlatform::class);
+        $this->platform = $this->createStub(AbstractPlatform::class);
         $this->fixture = new Macaddr();
     }
 
@@ -116,7 +116,7 @@ final class MacaddrTest extends TestCase
     #[Test]
     public function throws_exception_for_invalid_database_value_inputs(mixed $phpValue): void
     {
-        $this->expectException(InvalidMacaddrForPHPException::class);
+        $this->expectException(InvalidMacaddrForDatabaseException::class);
 
         $this->fixture->convertToDatabaseValue($phpValue, $this->platform);
     }
@@ -137,6 +137,7 @@ final class MacaddrTest extends TestCase
             'wrong format' => ['not-a-mac-address'],
             'mixed separators' => ['00:11-22:33-44:55'],
             'non-hex digits' => ['zz:zz:zz:zz:zz:zz'],
+            'trailing newline' => ["08:00:2b:01:02:03\n"],
             // Invalid types
             'integer input' => [123],
             'array input' => [['not', 'string']],
@@ -150,7 +151,7 @@ final class MacaddrTest extends TestCase
     #[Test]
     public function throws_exception_for_invalid_php_value_inputs(mixed $invalidValue): void
     {
-        $this->expectException(InvalidMacaddrForDatabaseException::class);
+        $this->expectException(InvalidMacaddrForPHPException::class);
         $this->expectExceptionMessage('Database value must be a string');
 
         $this->fixture->convertToPHPValue($invalidValue, $this->platform);
@@ -174,7 +175,7 @@ final class MacaddrTest extends TestCase
     #[Test]
     public function throws_exception_for_invalid_php_value_formats(string $invalidFormat): void
     {
-        $this->expectException(InvalidMacaddrForDatabaseException::class);
+        $this->expectException(InvalidMacaddrForPHPException::class);
         $this->expectExceptionMessage('Invalid MAC address format in database');
 
         $this->fixture->convertToPHPValue($invalidFormat, $this->platform);

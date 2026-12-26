@@ -1,5 +1,243 @@
 # Changelog
 
+## [4.12.0](https://github.com/martin-georgiev/postgresql-for-doctrine/compare/v4.11.0...v4.12.0) (2026-12-22)
+
+
+### Features
+
+* Add support for `NUM_NULLS()` ([#914](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/914)) ([c9d768f](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/c9d768f2204b247ac54a6064b537acdd94215824))
+* Add support for `RANGE_MERGE()` and the range adjacency operator ([#917](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/917)) ([2777fd7](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/2777fd70605e93e68cbe149a7dfabbb57a5f6b21))
+* Add support for `REPLACE()` ([#919](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/919)) ([cd12a9f](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/cd12a9f5085b420399f204c4cd7c1d83289ac5bf))
+* Add support for `XMLELEMENT()` and `XMLFOREST()` ([#911](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/911)) ([99e251d](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/99e251d0e60245ea5eca9c552c6916fc4211376d))
+* Add support for deleting `jsonb` keys through `DELETE_KEY()` ([#913](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/913)) ([9351dc9](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/9351dc9b4602b2269209c37b095ceb0099fa8534))
+* Add support for more PostGIS functions (`ST_AsBinary`, `ST_DistanceSphere`, `ST_Extent`, `ST_GeoHash`, `ST_IsSimple`, `ST_SnapToGrid`, `ST_XMin` to `ST_ZMax`) ([#920](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/920)) ([9080d85](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/9080d85d594f8cedc8603f708b17e6d19d63ab74))
+* Add support for the `inet` operators `<<=` and `>>=` ([#912](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/912)) ([0b4a0c7](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/0b4a0c7110f06258db56c66a016884906c55b554))
+* Add support for the range tests (`ISEMPTY()`, `LOWER_INC()`, `UPPER_INC()`, `LOWER_INF()`, `UPPER_INF()`) ([#918](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/918)) ([846bd5b](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/846bd5bfeb23e00043ceafab6d4540c684fe2ff5))
+* Add support for the remaining pgvector distances (`NEGATIVE_INNER_PRODUCT()`, `L1_DISTANCE()`, `HAMMING_DISTANCE()`, `JACCARD_DISTANCE()`) ([#910](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/910)) ([ea6dd30](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/ea6dd306ef482d7f8e570a5ce58c12dab6146876))
+* Support `NULLS FIRST` and `NULLS LAST` in the `ORDER BY` of aggregates and window functions ([#909](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/909)) ([84587fa](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/84587fa3fffcea4159ff3aed701eda6f93aaea4a))
+
+
+### Performance Improvements
+
+* Let `ORDER BY` on `COSINE_DISTANCE()` and `L2_DISTANCE()` use a vector index ([#908](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/908)) ([7c8653c](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/7c8653c3ae9acba4ba5cde14681f2fdafe41482a))
+
+
+### Code Refactoring
+
+* Keep in one trait the matching of keywords that DQL does not know ([#907](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/907)) ([87d56d1](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/87d56d1d90cf5af8f4f65eaf2b51d412a8d7bb0f))
+
+## [4.11.0](https://github.com/martin-georgiev/postgresql-for-doctrine/compare/v4.10.1...v4.11.0) (2026-11-20)
+
+
+### Features
+
+* Add support for PHP 8.6 ([#892](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/892)) ([5688ee8](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/5688ee8294b5a0fe0ce505b567824f807f031b23))
+
+
+### Bug Fixes
+
+* Declare integer elements as accepted by the `Sparsevec` value object ([#897](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/897)) ([c7c47c8](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/c7c47c827393b446136388287fa249beab2c1177))
+
+## [4.10.1](https://github.com/martin-georgiev/postgresql-for-doctrine/compare/v4.10.0...v4.10.1) (2026-10-24)
+
+
+### Bug Fixes
+
+* Keep `Infinity` and `NaN` in composite float fields ([#875](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/875)) ([ed4409f](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/ed4409f0389a6487d8c9263b3929466152940950))
+* Keep every digit of a `NUMRANGE` bound ([#873](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/873)) ([a529e77](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/a529e7771e6400136f85eba22ea4a974be302f95))
+* Keep every microsecond when reading an `INTERVAL` ([#872](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/872)) ([440f9ec](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/440f9ec5c1193a99c3153f7d3cd87c723bc41969))
+* Order `TSRANGE` bounds by the wall clock they are written with ([#879](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/879)) ([83e733d](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/83e733d4ad179988ff6a703739438c78abe315ed))
+* Read a `PATH` or `POLYGON` with thousands of points ([#881](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/881)) ([cd1d950](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/cd1d9505c4e810aff4170a82643724f89f847772))
+* Read an `HSTORE` value longer than 8 KB ([#880](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/880)) ([c74370f](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/c74370f3e2f85b967528ef0256522daec7098a79))
+* Read an empty `BYTEA`, `BIT VARYING`, `XML` or enum value as itself, not as null ([#874](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/874)) ([bf0d8ae](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/bf0d8ae0ccfa13bf1f95bd22cdf18bd3fc69c5d0))
+* Read any `XML` value and accept fragments on write ([#884](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/884)) ([c24039d](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/c24039d7a9769154d95542c820ad6df6ede2b96d))
+
+
+### Performance Improvements
+
+* Read array literals a run of characters at a time ([#883](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/883)) ([b946280](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/b9462801ba22d71bb21e7ca7c73771e597ef75bd))
+* Read escape-heavy array items without stepping through each backslash ([#885](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/885)) ([88897e9](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/88897e9c75ee186bb2f0dd973451828cbf6fff9d))
+* Reject a long invalid `REAL[]` or `DOUBLE PRECISION[]` item in linear time ([#877](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/877)) ([9e33813](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/9e3381323eb86757e35bd50a619172a83bcb309a))
+* Turn away a non-IPv4 value before stripping leading zeros ([#882](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/882)) ([095d8b9](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/095d8b92329de62a79f6b5e8a89ea1d3ebb5e485))
+
+
+### Code Refactoring
+
+* Mark the classes users never reach directly as `[@internal](https://github.com/internal)` ([#878](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/878)) ([a23badb](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/a23badb38741acaf18cd3c92220fb41323995049))
+
+## [4.10.0](https://github.com/martin-georgiev/postgresql-for-doctrine/compare/v4.9.0...v4.10.0) (2026-10-23)
+
+
+### Features
+
+* Accept a minimum and a maximum in `RANDOM()` ([#857](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/857)) ([95a8339](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/95a8339fc581626ec7e22406adab724c2711328f))
+* Accept the descending and nulls-first flags in `ARRAY_SORT()` ([#863](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/863)) ([64bb7d0](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/64bb7d0f57f400fc80eda5f9a891a551498ff401))
+* Add support for `BIT_COUNT()` ([#869](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/869)) ([9c4d49d](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/9c4d49dd7430c0c31542d800efa658efb89d3a50))
+* Add support for `ERROR_ON_NULL()` ([#859](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/859)) ([3018bc2](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/3018bc2e383f6f290205e5877239f50cc14aa8dc))
+* Add support for `JSON()` ([#870](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/870)) ([23a2c1e](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/23a2c1ee62c29a64ea28667f5628fd87a0b2164b))
+* Add support for `MAKE_INTERVAL()` ([#867](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/867)) ([59dff8d](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/59dff8d26c631be3f9737c4d66d076be2db5a1f2))
+* Add support for `PG_INPUT_IS_VALID()` ([#864](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/864)) ([886204e](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/886204ef847bcfc6b633b1aa2e284609b25c4962))
+* Add support for `RANGE_MINUS_MULTI()` and `MULTIRANGE_MINUS_MULTI()` ([#858](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/858)) ([6a3650b](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/6a3650b4ee467de4ab1a9dc26f6446b1e1cca31a))
+* Add support for `REGEXP_SPLIT_TO_ARRAY()` ([#866](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/866)) ([c11e588](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/c11e588ed220cb83ee77199ed49adcf133a8f54a))
+* Add support for `TO_HEX()`, `TO_BIN()` and `TO_OCT()` ([#865](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/865)) ([85891ea](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/85891ea2a6541d29d332ec18e22a8de7f9c99132))
+* Add support for `TRIM_ARRAY()` ([#868](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/868)) ([798cf4e](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/798cf4eb958f810d8072e2d3b52defdd443494be))
+* Add support for `XMLSERIALIZE()` ([#871](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/871)) ([04cd522](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/04cd52259c58ca9ae7f9aabe7ae1c595ca60b8c1))
+* Support `IGNORE NULLS` and `RESPECT NULLS` after the window value functions ([#856](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/856)) ([5daa2d8](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/5daa2d85971312fc693de75daeee5ebd517c31e1))
+
+## [4.9.0](https://github.com/martin-georgiev/postgresql-for-doctrine/compare/v4.8.1...v4.9.0) (2026-09-28)
+
+
+### Features
+
+* Add PostGIS geometry validation and repair functions through `ST_MakeValid` and `ST_IsValidReason` ([#772](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/772)) ([ee07212](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/ee07212e86c4667b2a0dd5eb6da8c15681ab1226))
+* Add PostGIS OGC element accessors ([#775](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/775)) ([13585e8](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/13585e86b237964bcb7c27853962c0599bd065df))
+* Add PostGIS WKT and EWKT text conversion functions ([#773](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/773)) ([63d3f61](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/63d3f6130901afca9ce789ac44cd622b675e3c5b))
+* Add support for `geometry_type` and `srid` options to `geometry[]` and `geography[]` ([#824](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/824)) ([ad8bda5](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/ad8bda5742aedad64d214fc24c162487e3342439))
+* Add support for the aggregate `FILTER` clause ([#792](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/792)) ([f98c93d](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/f98c93d47f8a249572f9ca7906b0b29d3b1c57b0))
+* Add support for the ordered-set aggregates (`MODE()`, `PERCENTILE_DISC()`, `PERCENTILE_CONT()`) ([#793](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/793)) ([8c0c8fd](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/8c0c8fd605b4e164ec6c742cf67a69378172597c))
+* Add support for the ranking window functions (`ROW_NUMBER`, `RANK`, `DENSE_RANK`, `PERCENT_RANK`, `CUME_DIST`, `NTILE`) ([#799](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/799)) ([e6188f5](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/e6188f57b2a45a6b78192cafeaa35f831cfcefbd))
+* Add support for the value window functions (`LAG`, `LEAD`, `FIRST_VALUE`, `LAST_VALUE`, `NTH_VALUE`) ([#800](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/800)) ([e0f978c](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/e0f978c7f2d23ffb640a940e07678255d761a548))
+* Add support for window functions through `OVER` ([#798](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/798)) ([4209935](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/4209935aa40e2ba5e65830ea94712ac129b9681f))
+* Let `WktSpatialData` parse under the same-named `fromString` method like every other value object ([#767](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/767)) ([5a95db7](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/5a95db703eb6d7fed9e0527aed67a11285a397db))
+* Value objects throw their own exception ([#752](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/752)) ([a50c9db](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/a50c9db03caae262c3d62e9c97bd9788f048737b))
+
+
+### Bug Fixes
+
+* Accept `LCA` with an array of paths ([#850](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/850)) ([d02ccf8](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/d02ccf85d28d65e710ad6c632b4faa4ebe5923e0))
+* Accept `ST_COLLECTIONEXTRACT` with only a geometry ([#846](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/846)) ([131da97](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/131da977d6802ba3775d8f9364412ac6a3c88bf9))
+* Accept `ST_SCALE` with a geometry factor ([#847](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/847)) ([d973e71](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/d973e717ea2f698ca3a6973cb00630a3d0086a5b))
+* Accept `ST_SUBDIVIDE` with only a geometry ([#845](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/845)) ([4981c85](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/4981c859ba3ce2314fdc9f956f3c79ace3bb0092))
+* Accept `TO_TIMESTAMP` with a Unix epoch ([#848](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/848)) ([77da8cd](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/77da8cd0d996905e22bb8d7d89d6af142c241830))
+* Accept `WIDTH_BUCKET` with an array of thresholds ([#849](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/849)) ([8a5542d](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/8a5542df89f4de62692ba6386f539b47a602d4a3))
+* Accept a signed number wherever a DQL function takes a numeric argument ([#833](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/833)) ([8f0b9b9](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/8f0b9b934b0679b5d9c573cc5e59912cb424eb1b))
+* Accept every real and double precision array item PostgreSQL accepts ([#838](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/838)) ([9ff6c1d](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/9ff6c1d0a046b7076a624e34aa79dc4fa7e017dc))
+* Accept only digits and letter numbers in `lquery` and `ltxtquery` labels ([#840](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/840)) ([bd40ec6](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/bd40ec6d4c7b9e849e10fef662908402bc52f033))
+* Keep a fetch-joined collection's order out of an aggregate's `ORDER BY` ([#830](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/830)) ([a9753fa](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/a9753fa7b567b91dfa01b144be72f82a1d2b25ca))
+* Keep an empty ltree inside an ltree array ([#829](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/829)) ([df4ad76](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/df4ad76986ec67ab1a2ee4ada504e004fc4d3ae8))
+* Keep every decimal when reading geometry and geography columns ([#825](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/825)) ([3370ecd](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/3370ecdb861a1632f4943a62c47b5d425200237c))
+* Keep every microsecond of long interval times ([#834](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/834)) ([710b8cf](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/710b8cf9c7980587cf0eb7d0f9dae5525ec76a28))
+* Keep every significant digit of floats in composite fields and numeric ranges ([#831](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/831)) ([0fc765f](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/0fc765f5c5472f87d3f853059b5f60cc875ab9f6))
+* Keep every significant digit of the floats a WKT point is built from ([#853](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/853)) ([b3198c1](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/b3198c1d947798a95b21134fff2b9a969f4257f0))
+* Keep the sign of a range bound of positive infinity below or negative infinity above ([#832](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/832)) ([e309d3d](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/e309d3d4a53bcf6aecc8e4ddb701533654def505))
+* Read and write range bounds with a five-digit year or a BC date ([#836](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/836)) ([2181392](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/218139278addc09adfe1080e467251247ad2d2cb))
+* Read geometry and geography arrays through the ORM ([#821](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/821)) ([4771a42](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/4771a42545762e4569fc6b1db48b2f46b869ba21))
+* Read geometry and geography columns through the ORM on ORM 2 ([#823](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/823)) ([631e73c](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/631e73c1c1574c789ce791637c52133552b94a30))
+* Read PostgreSQL arrays whose index does not start at one ([#839](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/839)) ([e0124fa](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/e0124fa1f1416a71625ad9c1fcda2b27552fc7bb))
+* Read the glued dimensional modifier spelling in the scalar spatial types ([#827](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/827)) ([6bffe41](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/6bffe417974643876eb03ef73e4b8f2d2756bc02))
+* Reject a `DATE_EXTRACT` field that is not a string literal ([#844](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/844)) ([774c638](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/774c638223e7b38209cb5b18729f14956c78cef4))
+* Reject a cidr with bits set right of its netmask ([#837](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/837)) ([3d91660](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/3d91660014d8ff850fc31395e5c08418c270eb8e))
+* Remove `ND_BOUNDING_BOX_DISTANCE`, whose `<<#>>` operator was never released in a stable PostGIS version ([#813](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/813)) ([1be13d3](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/1be13d33b0c5ba1112dc7763c1b776553ee8fdd9))
+* Swap the inverted exception family on some DBAL types ([#781](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/781)) ([7f02b8d](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/7f02b8d446c8a28f82befec80685cd24ed6d878e))
+* Treat a discrete range with no value between its bounds as empty ([#835](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/835)) ([03cd58a](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/03cd58af4fb1c4839169521aa16464df03c42d2b))
+* Write text array and vector floats through PostgresFloat ([#841](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/841)) ([568909a](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/568909a9997c107bda71b7ed84fdc020a7dd7cab))
+
+
+### Code Refactoring
+
+* Keep PostgreSQL float conversion in one internal Utils class ([#852](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/852)) ([366637e](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/366637e07bb0c43fb490028ae60d093eab328732))
+* The exception factories follow their own message rule ([#757](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/757)) ([b89c15d](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/b89c15dd5a680de7fac9fcbba51786867e329975))
+* The value objects throw their own exception family ([#754](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/754)) ([c7b316b](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/c7b316bb55f857131c91aa26e2689015148c4326))
+
+## [4.8.1](https://github.com/martin-georgiev/postgresql-for-doctrine/compare/v4.8.0...v4.8.1) (2026-09-21)
+
+
+### Bug Fixes
+
+* Keep the NULL elements PostgreSQL puts in an integer or float array ([#735](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/735)) ([4e5a3ea](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/4e5a3ead8630eb512052611a3bcbbbfb6fe846d9))
+* Read a backslash arriving from PHP the way PostgreSQL's array parser reads it ([#740](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/740)) ([5dfce58](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/5dfce580df0b173fa1251719a1a1c6a01c267f54))
+* Reject an hstore literal that is not pairs ([#739](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/739)) ([9d51b92](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/9d51b923cc603ffcf2e6d3b01ef9e9e8fb194548))
+* Stop a Utils exception escaping from an array type conversion ([#738](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/738)) ([065071c](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/065071caf442924fec8bf44754905a3c5480a768))
+
+
+### Code Refactoring
+
+* Consolidate the ULID validation grammar ([#749](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/749)) ([9084447](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/90844472baab6dd9f82c0501150f8f07cf021dac))
+* Consolidate the validation of the optional-last-argument variadic functions ([#748](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/748)) ([f09255f](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/f09255f3849f8e7a5f5474da95b830f703eb6897))
+* Keep the backslash escaping rule for array items in one place ([#743](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/743)) ([da1a946](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/da1a946cd84d16d6d25f4688b12ddb3c26839ea3))
+* Keep the range and multirange array conversion rules in one base per family ([#747](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/747)) ([9a6a4c7](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/9a6a4c7da3befafd5974d41174906c00f4f04994))
+* Let every exception hook throw ([#751](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/751)) ([597f39f](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/597f39fe7ea3642263f7d5ca2ce325ebe2e7fc22))
+* Read composite and cube arrays with the shared parser ([#742](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/742)) ([0806d08](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/0806d08079f4216b25e86d1a626a9f244597702d))
+* Retire the array parsers that duplicate the shared one ([#737](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/737)) ([4175c2c](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/4175c2cb36c68ab91f2157bc3489f3d0dd315b14))
+* Write hstore tokens through the escaper ([#746](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/746)) ([692e003](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/692e0030e638a35fcc0b518042e584e5f9841fb6))
+
+## [4.8.0](https://github.com/martin-georgiev/postgresql-for-doctrine/compare/v4.7.0...v4.8.0) (2026-09-15)
+
+
+### Features
+
+* **#46:** Add support for arrays of user-defined enum types ([#697](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/697)) ([bfd25bd](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/bfd25bd574ca3d2d11cbf732735977fb5b482dab))
+* **#538:** Add support for user-defined composite types ([#690](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/690)) ([04715a4](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/04715a429e3da00b97cacfb41dbf8ca5e3e0d35c))
+* **#724:** Add native support for multi-item `geometry[]` and `geography[]` arrays ([#725](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/725)) ([1535593](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/1535593d73701723d473c655e477d16dd4e61f6a))
+* Add support for `GEN_RANDOM_UUID()` ([#679](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/679)) ([1602c2d](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/1602c2df1e16ae1c7ed22ea4c25f261cccb7456b))
+* Add support for `geometry_type` and `srid` column options to PostGIS spatial types ([#683](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/683)) ([ffa7581](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/ffa75815f6d3d04e4f275e1795f16609306dad75))
+* Add support for `numeric[]`, `varchar[]`, `time[]` and `json[]` data types ([#678](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/678)) ([168515b](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/168515bd9d604a4713cdbcaa0c1fae8ccead4716))
+* Add support for the `cube` data type ([#680](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/680)) ([c9a981f](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/c9a981fdcc6959e227b1e6792896d2c39bca61a0))
+* Add support for the `lquery` and `ltxtquery` data types and the `ltree` match operators ([#681](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/681)) ([2b41e8a](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/2b41e8a4b56c91d60bdb604d8571da4ca7d92e4d))
+* Add support for the `ulid` data type via the `pgx_ulid` extension ([#677](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/677)) ([c0d1456](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/c0d14569b55d074d92b05a947db36108ec10bda2))
+* Add support for the optional shift interval argument of `UUIDV7` ([#675](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/675)) ([31da3ba](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/31da3baf7a70551611c8069877306f8c9db5a625))
+* Add support non-finite coordinates in geometric value objects ([#687](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/687)) ([f16c1e0](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/f16c1e052c4d0320ac3a130df10199112e396333))
+* Expand the support of date related array data types with handling of infinity and B.C. era formats that PostgreSQL itself produces ([#722](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/722)) ([5ac0362](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/5ac03624dff2f73b1e4640aa168188a80bccece0))
+* Improve roundtrip support for NaN values ([#734](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/734)) ([3b57f8f](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/3b57f8febf7c2ab19d9211c5005ee158334da69f))
+* Parse every interval format PostgreSQL emits ([#716](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/716)) ([62b3677](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/62b367751d15331316f963a3235886923ec68b39))
+* Read and write the non-finite values PostgreSQL stores ([#727](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/727)) ([43dd8d3](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/43dd8d3ec8364d3536487a3ef1bf3e4f3426d5be))
+* Throw a domain exception for invalid json array input ([#689](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/689)) ([32ab6ae](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/32ab6aec0048280c8f8915e8e9dbb93b91022f2d))
+
+
+### Bug Fixes
+
+* **#58:** Read back every JSON value that a `jsonb[]` column can hold ([#706](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/706)) ([e9b9538](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/e9b953833e85279e505081e087378f2696020185))
+* Collect the ORM layer deptrac was configured to guard ([#723](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/723)) ([fc34753](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/fc34753f0e1cf7682ab328bd9206b3da130fe251))
+* Escape DQL string literals reaching emitted SQL ([#721](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/721)) ([11d2a83](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/11d2a8359bd5f9144a73f535451c850eb0e89d12))
+* Follow the element type for range infinity spellings ([#733](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/733)) ([00bd4df](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/00bd4df609632033bab181303626219e7dcd272e))
+* Keep Utils exceptions within their own namespace and enforce it with deptrac ([#695](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/695)) ([2ec6cdc](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/2ec6cdc0b8976f7106f4a41a54e3da814fd35bbe))
+* Let a variadic function fall back to its next node mapping pattern ([#713](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/713)) ([b23c436](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/b23c436dce52a9e9dd0daa892c13af5334f74f9d))
+* Pass NULL through variadic functions instead of crashing with a TypeError ([#717](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/717)) ([fc7fc7a](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/fc7fc7a12a0a3c1f1d68e830ad510498b5300a28))
+* Preserve item types when reading PostgreSQL string arrays ([#708](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/708)) ([2fdfc76](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/2fdfc763354f3db098c61fbde93926b1ee1f757f))
+* Preserve PostgreSQL's full float precision ([#686](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/686)) ([fb32dc4](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/fb32dc4798c033a5619bf2c54bb85c28e72d4fc8))
+* Read an empty `hstore` back as an empty map, not null ([#704](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/704)) ([87cde8c](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/87cde8cb1b6279d9d2e7bbf2ff1eb89849e6da22))
+* Read SQL NULL element in a `bool[]` column as `null` instead of `true` in PHP ([#714](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/714)) ([1bc3e92](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/1bc3e92231819712cafafec96d94e9947121cb40))
+* Require `\z` anchors in validation regexes for data types, for which PostgreSQL doesn't support a trailing newline ([#682](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/682)) ([2c2156c](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/2c2156c385ef88072b74364df353acede41cdcb4))
+* Restore writing a null `jsonb[]` item as a SQL NULL element ([#712](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/712)) ([9b7e36e](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/9b7e36e7722b6c8d5e9715987a6ef8576a91fbf9))
+* Stop rejecting array values that carry a nested-array marker ([#705](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/705)) ([8b71562](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/8b7156266fc4827f193786fca3a89978f58a2c8e))
+* Stop rejecting float array values PostgreSQL itself produces ([#701](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/701)) ([337b990](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/337b9900fcf555f8ecf7834ed08928ef344d1f1f))
+* Stop the variadic function parser hanging on a malformed argument list ([#703](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/703)) ([bf579d4](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/bf579d4e0203f389e966af5dd66fb94568867a46))
+* Support `EMPTY` geometries in `WktSpatialData` ([#719](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/719)) ([00d0b36](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/00d0b362c815f25b76012e0a7507dcc57e3cc8eb))
+* Throw a database-direction exception when an array item is rejected on write ([#702](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/702)) ([4bef195](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/4bef1952315c6f98b3d582fdba9e094e60903253))
+* Throw the correct exception family from Geometry and Geography conversions ([#720](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/720)) ([cc20f54](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/cc20f54b3d2101dff5000ddaccf3b634b4863372))
+* Throw the correct exception family from network type conversions ([#730](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/730)) ([c92feaa](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/c92feaa49fd44f5af99d2543275fcdb54eccdf8d))
+* Tighten `inet`, `cidr` and `ltree` validators (and their array counter-parts) to match PostgreSQL ([#715](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/715)) ([0c783ee](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/0c783ee17a60ff2beeb76700336a077cfb053e17))
+
+
+### Code Refactoring
+
+* Align array item exception messages with the documented shape ([#691](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/691)) ([39b5322](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/39b53222ce417ad7af4816730eff508a54fd3b1c))
+
+## [4.7.0](https://github.com/martin-georgiev/postgresql-for-doctrine/compare/v4.6.0...v4.7.0) (2026-06-29)
+
+
+### Features
+
+* Widen support of PostGIS functions ([#659](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/659)) ([80a52a0](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/80a52a00590afb0b53b55f8fc638e94886e8952f))
+
+## [4.6.0](https://github.com/martin-georgiev/postgresql-for-doctrine/compare/v4.5.1...v4.6.0) (2026-05-29)
+
+
+### Features
+
+* **#46:** Add support for user-defined `enum` DBAL type ([#633](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/633)) ([5869318](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/58693188257e515339ed7be45b93dcd299abfeee))
+* Add DQL support for hstore functions ([#647](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/647)) ([1eb895b](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/1eb895b593e1674b4ec04ca37f2579b3cc5182f8))
+* Add DQL support for XML functions ([#645](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/645)) ([769329d](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/769329d8bd488052d19f018320a439f1209fbcde))
+* Add support for `bytea` DBAL type and its array variation ([#630](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/630)) ([bc4324e](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/bc4324e93454a5a6d943996c99844aa003099f56))
+* Add support for `citext` DBAL type and its array variation ([#640](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/640)) ([bba3af3](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/bba3af37ed5b550ebeb2faf96b17d827eae51299))
+* Add support for `hstore` DBAL type and its array variation ([#632](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/632)) ([b6f7c12](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/b6f7c12e4f7004b49f7639b5826f52b1fc6d9d5f))
+* Add support for `timetz` DBAL type and its array variation ([#635](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/635)) ([d80419a](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/d80419a4982ca5b433388a21880e782e6f26647b))
+* Add support for multirange array DBAL types ([#634](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/634)) ([131a64b](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/131a64b22e77224d46cfbb56ee4a8bcb6c7fabda))
+* Add support for range array DBAL types ([#638](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/638)) ([64027d6](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/64027d602ba603c6bf7b201582e54c53d09cfb1b))
+* Expand DQL support for date/time utility functions ([#648](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/648)) ([faf1d87](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/faf1d8775cf49abbcc3c6ac24b49bc11b57a1c72))
+* Expand DQL support for mathematical functions with more logical and statistical aggregates ([#652](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/652)) ([2524f96](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/2524f968417f55b3d81ce86e0b20a0f612ac9acd))
+* Expand DQL support for string manipulation and utility functions ([#651](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/651)) ([5e6b7c5](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/5e6b7c5bad374032725384ccc1a03f3fbf88cf0e))
+
 ## [4.5.1](https://github.com/martin-georgiev/postgresql-for-doctrine/compare/v4.5.0...v4.5.1) (2026-04-19)
 
 

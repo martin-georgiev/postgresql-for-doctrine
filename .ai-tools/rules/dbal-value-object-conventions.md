@@ -8,67 +8,23 @@ type: always_apply
 
 # DBAL Value Object Conventions
 
-Value Objects under `src/MartinGeorgiev/Doctrine/DBAL/Types/ValueObject/` — the PHP representation of composite PostgreSQL types (geometric, ranges, intervals, ltree, …). DBAL type classes consume them via `transformArrayItemForPHP()` / `convertToPHPValue()`.
+The PHP representation of composite PostgreSQL types — geometric, ranges, intervals, ltree. DBAL types consume them through `transformArrayItemForPHP()` and `convertToPHPValue()`.
 
 See `exceptions.md` for VO-specific exceptions (`Types/ValueObject/Exceptions/` namespace).
 
 ## Immutability
 
-**Required**: VOs are immutable. Use one of:
+`composer run-static-analysis` holds a **concrete** VO final — or `@phpstan-consistent-constructor` when deliberately open for extension — with private readonly properties. An abstract base owes the readonly, never the final. Setters need no separate ban: writing to a readonly property outside the constructor is already an error.
 
-- `final readonly class Foo` — preferred for value-only VOs with no inheritance (`Box`, `Circle`, `Point`).
-- `final class Foo` with `private readonly` properties — for VOs that extend an abstract base (`DateRange extends Range`, `Box extends BaseGeometricValue`).
+Which of the three shapes fits is yours to pick:
+
+- `final readonly class Foo` — a VO with no parent (`Cube`, `Sparsevec`, `WktSpatialData`).
+- `final class Foo` with `private readonly` properties — for VOs extending an abstract base that is not itself readonly (`DateRange extends Range`).
 - `class Foo implements \Stringable` with `private readonly` properties — only when the VO is **designed to be extended** via `static` returns; mark with `@phpstan-consistent-constructor` (see `Ltree`).
-
-```php
-// ✓ Correct — final readonly, promoted constructor properties
-final readonly class Box extends BaseGeometricValue
-{
-    public function __construct(
-        private Point $upperRight,
-        private Point $lowerLeft,
-    ) {}
-}
-
-// ✓ Correct — extendable base with @phpstan-consistent-constructor
-/**
- * @phpstan-consistent-constructor
- */
-class Ltree implements \Stringable, \JsonSerializable
-{
-    public function __construct(
-        private readonly array $pathFromRoot,
-    ) {
-        self::assertListOfValidLtreeNodes($pathFromRoot);
-    }
-}
-
-// ❌ Wrong — mutable VO with public setters
-final class Box
-{
-    public Point $upperRight;
-    public function setUpperRight(Point $p): void { $this->upperRight = $p; }
-}
-```
 
 ## Class-Level PHPDoc
 
-**Required**: description, `@see` to PostgreSQL docs, `@since`, `@author`. Same shape as `dbal-types.md` § Class-Level PHPDoc.
-
-```php
-// ✓ Correct
-/**
- * Represents a PostgreSQL box geometric type.
- *
- * Format: (x1,y1),(x2,y2) — upper-right and lower-left corners.
- *
- * @see https://www.postgresql.org/docs/18/datatype-geometric.html#DATATYPE-GEOMETRIC-BOXES
- * @since 4.5
- *
- * @author Martin Georgiev <martin.georgiev@gmail.com>
- */
-final readonly class Box extends BaseGeometricValue
-```
+Name the PostgreSQL type and, where the string form is not obvious, show it — `Format: (x1,y1),(x2,y2)` for `Box`. Point `@see` at that type's anchor, not the page it sits on: `datatype-geometric.html#DATATYPE-GEOMETRIC-BOXES`.
 
 When the class is generic (extends a `@template` base), add `@extends` on the class block:
 
@@ -87,6 +43,8 @@ final class DateRange extends Range
 
 ## Required Methods
 
+`__toString()` and a public static `fromString()` are kept present on every concrete VO by `composer run-static-analysis` — inheriting them from an abstract base counts, as the range VOs do. What they must **mean** is yours to get right:
+
 | Method | Required | Purpose |
 |--------|----------|---------|
 | `__construct` | always | Takes the VO's components. Validate them here; throw a VO-specific exception on bad input. |
@@ -98,7 +56,7 @@ final class DateRange extends Range
 
 ```php
 // ✓ Correct — Box VO shape
-final readonly class Box extends BaseGeometricValue
+final readonly class Box implements \Stringable
 {
     public function __toString(): string
     {
@@ -110,25 +68,26 @@ final readonly class Box extends BaseGeometricValue
 
     public static function fromString(string $value): self
     {
-        if (!\preg_match(self::BOX_REGEX, $value)) {
+        if (!\preg_match(self::BOX_REGEX, $value, $matches)) {
             throw InvalidBoxException::forInvalidFormat($value, self::BOX_REGEX);
         }
-        $points = self::extractPoints($value);
-        return new self($points[0], $points[1]);
+        return new self(new Point(...), new Point(...));
     }
 }
 ```
 
 ## Validation and Exceptions
 
-**Required**: VO-specific exceptions live in `src/MartinGeorgiev/Doctrine/DBAL/Types/ValueObject/Exceptions/`. Naming: `Invalid{VOName}Exception`. Pattern: extend `\Doctrine\DBAL\Types\ConversionException` and follow the factory shape in `exceptions.md`.
+VO exceptions live in `ValueObject/Exceptions/` as a `final class` with `for*`-named static factories. The name and the parent are both settled by tooling. Message building follows `exceptions.md` § Message Formatting.
+
+Keep the class PHPDoc to one line; do not explain the parent — `ci/rector/config.php` says why it matters.
 
 ```php
 // ✓ Correct — throw VO-specific exception with for*-named factory
 throw InvalidBoxException::forInvalidFormat($value, self::BOX_REGEX);
 throw InvalidLtreeException::forInvalidNodeFormat($value, 'non-empty string');
 
-// ❌ Wrong — generic exception, no class-level PHPDoc, no for* factory
+// ❌ Wrong — generic exception, no for* factory
 throw new \InvalidArgumentException('Bad box');
 ```
 

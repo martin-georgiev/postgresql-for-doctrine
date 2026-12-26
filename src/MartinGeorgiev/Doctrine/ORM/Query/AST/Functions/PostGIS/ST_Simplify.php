@@ -7,7 +7,7 @@ namespace MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\BaseFunction;
 
 /**
- * Implementation of PostGIS ST_Simplify() function.
+ * Implementation of PostGIS ST_Simplify().
  *
  * Returns a simplified version of the input geometry using the Douglas-Peucker algorithm.
  * The tolerance parameter controls the degree of simplification.
@@ -25,6 +25,6 @@ class ST_Simplify extends BaseFunction
     {
         $this->setFunctionPrototype('ST_Simplify(%s, %s)');
         $this->addNodeMapping('StringPrimary');
-        $this->addNodeMapping('ArithmeticPrimary');
+        $this->addNodeMapping('SimpleArithmeticExpression');
     }
 }

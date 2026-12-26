@@ -29,23 +29,6 @@ final class BitVarying extends BaseType
      */
     protected const TYPE_NAME = Type::BIT_VARYING;
 
-    public function convertToPHPValue($value, AbstractPlatform $platform): ?string
-    {
-        if ($value === null || $value === '') {
-            return null;
-        }
-
-        if (!\is_string($value)) {
-            throw InvalidBitVaryingForPHPException::forInvalidType($value);
-        }
-
-        if (!$this->isValidBitString($value)) {
-            throw InvalidBitVaryingForPHPException::forInvalidFormat($value);
-        }
-
-        return $value;
-    }
-
     public function convertToDatabaseValue($value, AbstractPlatform $platform): ?string
     {
         if ($value === null) {
@@ -56,10 +39,35 @@ final class BitVarying extends BaseType
             throw InvalidBitVaryingForDatabaseException::forInvalidType($value);
         }
 
-        if (!$this->isValidBitString($value)) {
+        if (!$this->isValidBitVaryingString($value)) {
             throw InvalidBitVaryingForDatabaseException::forInvalidFormat($value);
         }
 
         return $value;
+    }
+
+    public function convertToPHPValue($value, AbstractPlatform $platform): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        if (!\is_string($value)) {
+            throw InvalidBitVaryingForPHPException::forInvalidType($value);
+        }
+
+        if (!$this->isValidBitVaryingString($value)) {
+            throw InvalidBitVaryingForPHPException::forInvalidFormat($value);
+        }
+
+        return $value;
+    }
+
+    /**
+     * Unlike bit(n), whose length is at least 1, bit varying holds the empty bit string.
+     */
+    private function isValidBitVaryingString(string $value): bool
+    {
+        return $value === '' || $this->isValidBitString($value);
     }
 }

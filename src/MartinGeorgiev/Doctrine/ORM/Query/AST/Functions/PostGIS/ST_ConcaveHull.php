@@ -7,7 +7,7 @@ namespace MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\BaseVariadicFunctionWithOptionalBooleanLastArgument;
 
 /**
- * Implementation of PostGIS ST_ConcaveHull() function.
+ * Implementation of PostGIS ST_ConcaveHull().
  *
  * Computes a possibly concave geometry that contains all input geometry vertices.
  * The result approaches the convex hull as the target percent increases.
@@ -25,8 +25,8 @@ class ST_ConcaveHull extends BaseVariadicFunctionWithOptionalBooleanLastArgument
     protected function getNodeMappingPattern(): array
     {
         return [
-            'StringPrimary,ArithmeticPrimary,StringPrimary',
-            'StringPrimary,ArithmeticPrimary',
+            'StringPrimary,SimpleArithmeticExpression,StringPrimary',
+            'StringPrimary,SimpleArithmeticExpression',
         ];
     }
 

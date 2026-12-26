@@ -56,19 +56,6 @@ final class GeometryTypeTest extends TestCase
         $this->assertWktEquals($expected, $actual);
     }
 
-    protected function getSelectExpression(string $columnName): string
-    {
-        return \sprintf(
-            'CASE WHEN ST_SRID("%s") = 0 THEN ST_AsText("%s") ELSE '
-            ."'SRID=' || ST_SRID(\"%s\") || ';' || ST_AsText(\"%s\") END AS \"%s\"",
-            $columnName,
-            $columnName,
-            $columnName,
-            $columnName,
-            $columnName
-        );
-    }
-
     #[Test]
     public function roundtrips_null_value(): void
     {
@@ -89,21 +76,21 @@ final class GeometryTypeTest extends TestCase
     }
 
     #[Test]
-    public function retrieves_null_geometry_using_entity_manager_find(): void
+    public function roundtrips_null_value_using_entity_manager_find(): void
     {
         $this->runOrmFindRoundTrip($this->getTypeName(), $this->getPostgresTypeName(), null);
     }
 
     #[DataProvider('provideValidTransformations')]
     #[Test]
-    public function retrieves_geometry_values_using_entity_manager_find(WktSpatialData $wktSpatialData): void
+    public function roundtrips_value_using_entity_manager_find(WktSpatialData $wktSpatialData): void
     {
         $this->runOrmFindRoundTrip($this->getTypeName(), $this->getPostgresTypeName(), $wktSpatialData);
     }
 
     #[DataProvider('provideValidTransformations')]
     #[Test]
-    public function retrieves_geometry_values_using_dql_select(WktSpatialData $wktSpatialData): void
+    public function roundtrips_value_using_dql_select(WktSpatialData $wktSpatialData): void
     {
         $this->runOrmDqlSelectRoundTrip($this->getTypeName(), $this->getPostgresTypeName(), $wktSpatialData);
     }
@@ -114,15 +101,21 @@ final class GeometryTypeTest extends TestCase
     public static function provideValidTransformations(): array
     {
         return [
-            'point' => [WktSpatialData::fromWkt('POINT(1 2)')],
-            'linestring' => [WktSpatialData::fromWkt('LINESTRING(0 0,1 1,2 2)')],
-            'polygon' => [WktSpatialData::fromWkt('POLYGON((0 0,0 1,1 1,1 0,0 0))')],
-            'geometrycollection' => [WktSpatialData::fromWkt('GEOMETRYCOLLECTION(POINT(1 2),LINESTRING(0 0,1 1))')],
-            'point with srid' => [WktSpatialData::fromWkt('SRID=4326;POINT(-122.4194 37.7749)')],
-            'point z' => [WktSpatialData::fromWkt('POINT Z(1 2 3)')],
-            'linestring m' => [WktSpatialData::fromWkt('LINESTRING M(0 0 1,1 1 2)')],
-            'polygon zm' => [WktSpatialData::fromWkt('POLYGON ZM((0 0 0 1,0 1 0 1,1 1 0 1,1 0 0 1,0 0 0 1))')],
-            'point z with srid' => [WktSpatialData::fromWkt('SRID=4326;POINT Z(-122.4194 37.7749 100)')],
+            'point' => [WktSpatialData::fromString('POINT(1 2)')],
+            'linestring' => [WktSpatialData::fromString('LINESTRING(0 0,1 1,2 2)')],
+            'polygon' => [WktSpatialData::fromString('POLYGON((0 0,0 1,1 1,1 0,0 0))')],
+            'geometrycollection' => [WktSpatialData::fromString('GEOMETRYCOLLECTION(POINT(1 2),LINESTRING(0 0,1 1))')],
+            'point with srid' => [WktSpatialData::fromString('SRID=4326;POINT(-122.4194 37.7749)')],
+            'point with full double precision' => [WktSpatialData::fromString('POINT(0.12345678901234566 0.00012345678901234567)')],
+            'point z' => [WktSpatialData::fromString('POINT Z(1 2 3)')],
+            'linestring m' => [WktSpatialData::fromString('LINESTRING M(0 0 1,1 1 2)')],
+            'polygon zm' => [WktSpatialData::fromString('POLYGON ZM((0 0 0 1,0 1 0 1,1 1 0 1,1 0 0 1,0 0 0 1))')],
+            'point z with srid' => [WktSpatialData::fromString('SRID=4326;POINT Z(-122.4194 37.7749 100)')],
+            'point empty' => [WktSpatialData::fromString('POINT EMPTY')],
+            'polygon empty' => [WktSpatialData::fromString('POLYGON EMPTY')],
+            'geometrycollection empty' => [WktSpatialData::fromString('GEOMETRYCOLLECTION EMPTY')],
+            'point empty with srid' => [WktSpatialData::fromString('SRID=4326;POINT EMPTY')],
+            'point z empty' => [WktSpatialData::fromString('POINT Z EMPTY')],
         ];
     }
 }

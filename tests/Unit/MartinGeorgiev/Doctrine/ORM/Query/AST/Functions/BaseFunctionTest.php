@@ -16,7 +16,6 @@ final class BaseFunctionTest extends TestCase
     public function get_sql_returns_formatted_function_call(): void
     {
         $function = new class('test_function') extends BaseFunction {
-            // @phpstan-ignore-next-line The type for $name is not string in older Doctrine versions
             public function __construct(string $name)
             {
                 parent::__construct($name);
@@ -51,7 +50,7 @@ final class BaseFunctionTest extends TestCase
         $nodes = [$node1, $node2];
         $function->setNodes($nodes);
 
-        $sqlWalker = $this->createMock(SqlWalker::class);
+        $sqlWalker = $this->createStub(SqlWalker::class);
 
         $result = $function->getSql($sqlWalker);
         $this->assertSame('TEST(arg1, arg2)', $result);
@@ -61,7 +60,6 @@ final class BaseFunctionTest extends TestCase
     public function get_sql_handles_null_nodes(): void
     {
         $function = new class('test_function') extends BaseFunction {
-            // @phpstan-ignore-next-line The type for $name is not string in older Doctrine versions
             public function __construct(string $name)
             {
                 parent::__construct($name);
@@ -86,7 +84,7 @@ final class BaseFunctionTest extends TestCase
         $nodes = [null];
         $function->setNodes($nodes);
 
-        $sqlWalker = $this->createMock(SqlWalker::class);
+        $sqlWalker = $this->createStub(SqlWalker::class);
 
         $result = $function->getSql($sqlWalker);
         $this->assertSame('TEST(null)', $result);

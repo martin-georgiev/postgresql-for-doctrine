@@ -17,18 +17,18 @@ final class TanhTest extends NumericTestCase
     }
 
     #[Test]
-    public function calculates_tanh_of_literal(): void
+    public function returns_the_hyperbolic_tangent_from_a_literal(): void
     {
         $dql = 'SELECT TANH(0.0) as result FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsNumerics n WHERE n.id = 1';
         $result = $this->executeDqlQuery($dql);
-        $this->assertEqualsWithDelta(0.0, $result[0]['result'], 0.000001);
+        $this->assertEquals(0.0, $result[0]['result']);
     }
 
     #[Test]
-    public function calculates_tanh_with_entity_property(): void
+    public function returns_the_hyperbolic_tangent_from_an_entity_field(): void
     {
         $dql = 'SELECT TANH(n.decimal1) as result FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsNumerics n WHERE n.id = 1';
         $result = $this->executeDqlQuery($dql);
-        $this->assertEqualsWithDelta(0.99999999848349, $result[0]['result'], 0.000001);
+        $this->assertEquals(0.9999999984834879, $result[0]['result']);
     }
 }

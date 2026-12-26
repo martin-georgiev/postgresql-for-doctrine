@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Unit\MartinGeorgiev\Doctrine\DBAL\Types\ValueObject;
 
-use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidRangeForPHPException;
+use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Exceptions\InvalidRangeException;
 use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Range;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
 /**
@@ -13,6 +14,8 @@ use PHPUnit\Framework\Attributes\Test;
  * Provides common timestamp-specific test patterns.
  *
  * @template R of \DateTimeInterface
+ *
+ * @extends BaseRangeTestCase<R>
  */
 abstract class BaseTimestampRangeTestCase extends BaseRangeTestCase
 {
@@ -70,6 +73,31 @@ abstract class BaseTimestampRangeTestCase extends BaseRangeTestCase
                 ),
                 'expectedEmpty' => false,
             ],
+            'equal infinite bounds exclusive should be empty' => [
+                'range' => $this->parseFromString('[infinity,infinity)'),
+                'expectedEmpty' => true,
+            ],
+        ];
+    }
+
+    #[DataProvider('provideInfiniteBoundsOfEitherSign')]
+    #[Test]
+    public function preserves_the_sign_of_an_infinite_bound(string $range): void
+    {
+        $this->assertSame($range, (string) $this->parseFromString($range));
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function provideInfiniteBoundsOfEitherSign(): array
+    {
+        return [
+            'negative infinity lower bound' => ['[-infinity,infinity)'],
+            'positive infinity lower bound' => ['[infinity,)'],
+            'negative infinity upper bound' => ['(,-infinity]'],
+            'both bounds positive infinity' => ['[infinity,infinity]'],
+            'both bounds negative infinity' => ['[-infinity,-infinity]'],
         ];
     }
 
@@ -85,10 +113,32 @@ abstract class BaseTimestampRangeTestCase extends BaseRangeTestCase
     #[Test]
     public function throws_exception_for_invalid_parse_input(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid timestamp value');
+        $this->expectException(InvalidRangeException::class);
+        $this->expectExceptionMessage('Cannot parse range bound');
 
         $this->parseFromString('[invalid_timestamp,2023-01-01 18:00:00)');
+    }
+
+    #[DataProvider('provideRejectedInfinityAbbreviations')]
+    #[Test]
+    public function throws_exception_for_a_rejected_infinity_abbreviation(string $bound): void
+    {
+        $this->expectException(InvalidRangeException::class);
+        $this->expectExceptionMessage('Cannot parse range bound');
+
+        $this->parseFromString(\sprintf('[%s,2023-01-01 18:00:00)', $bound));
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function provideRejectedInfinityAbbreviations(): array
+    {
+        return [
+            'abbreviated' => ['inf'],
+            'abbreviated negative' => ['-inf'],
+            'abbreviated uppercase' => ['INF'],
+        ];
     }
 
     #[Test]
@@ -96,8 +146,8 @@ abstract class BaseTimestampRangeTestCase extends BaseRangeTestCase
     {
         $range = $this->createBoundaryTestRange();
 
-        $this->expectException(InvalidRangeForPHPException::class);
-        $this->expectExceptionMessage('Range bound must be a DateTimeInterface instance');
+        $this->expectException(InvalidRangeException::class);
+        $this->expectExceptionMessage('Range bound must be DateTimeInterface');
 
         $range->contains('invalid');
     }

@@ -61,121 +61,17 @@ Scalar and array variants must be registered as adjacent pairs (see § Documenta
 | File | When to update |
 |------|---------------|
 | `README.md` | Only when introducing a brand-new feature **group** (e.g. first range type, first PostGIS type). Routine additions within an existing group: do **not** touch README. |
-| `docs/{GROUP}-TYPE.md` / `docs/{GROUP}-TYPES.md` | If the type belongs to a group with its own dedicated doc (`RANGE-TYPES.md`, `SPATIAL-TYPES.md`, `GEOMETRY-ARRAYS.md`, `LTREE-TYPE.md`, `ENUM-TYPE.md`, etc.) |
-
-### 5. Verify completeness before declaring done
-
-```bash
-# All must show a match for the new type name:
-grep -l "{new-type-name}" docs/AVAILABLE-TYPES.md docs/INTEGRATING-WITH-DOCTRINE.md docs/INTEGRATING-WITH-SYMFONY.md docs/INTEGRATING-WITH-LARAVEL.md
-
-# And both registrations:
-grep "{new-type-name}" src/MartinGeorgiev/Doctrine/DBAL/Type.php tests/Integration/MartinGeorgiev/TestCase.php
-```
+| `docs/{GROUP}-TYPE.md` / `docs/{GROUP}-TYPES.md` | If the type belongs to a group with its own dedicated doc (`RANGE-TYPES.md`, `POSTGIS-GEOMETRY-AND-GEOGRAPHY.md`, `GEOMETRY-ARRAYS.md`, `LTREE-TYPE.md`, `ENUM-TYPE.md`, etc.) |
 
 ## Class Conventions
 
-### Method Order
-
-**Required**: `convertToDatabaseValue` comes **before** `convertToPHPValue`. Constants and properties stay at the top of the class.
-
-```php
-// ✓ Correct order
-final class Citext extends BaseType
-{
-    protected const TYPE_NAME = Type::CITEXT;
-
-    public function convertToDatabaseValue(mixed $value, AbstractPlatform $platform): ?string { ... }
-
-    public function convertToPHPValue(mixed $value, AbstractPlatform $platform): ?string { ... }
-}
-
-// ❌ Wrong — convertToPHPValue first
-final class Citext extends BaseType
-{
-    public function convertToPHPValue(...) { ... }
-    public function convertToDatabaseValue(...) { ... }
-}
-```
-
-Reference: `Interval`, `Ltree`, `Money`, `Xml`, `Citext`.
-
 ### Class-Level PHPDoc
 
-**Required**: Every DBAL type class has a class-level docblock with description, `@see` to PostgreSQL docs, `@since`, and `@author`.
-
-```php
-// ✓ Correct
-/**
- * Implementation of PostgreSQL citext extension type.
- *
- * Case-insensitive text type — comparisons are case-insensitive in PostgreSQL
- * while preserving the original casing. Requires the citext extension.
- *
- * @see https://www.postgresql.org/docs/18/citext.html
- * @since 4.6
- *
- * @author Martin Georgiev <martin.georgiev@gmail.com>
- */
-final class Citext extends BaseType
-```
-
-Description should call out non-obvious PostgreSQL semantics (case-insensitivity, dimensional modifiers, infinity handling). See `since-annotations.md` for `@since`; § @author Tag Format below for `@author`.
+The description should call out non-obvious PostgreSQL semantics (case-insensitivity, dimensional modifiers, infinity handling). Point `@see` at the PostgreSQL documentation page for the type itself — `https://www.postgresql.org/docs/18/citext.html` for `citext`, `.../rangetypes.html` for the range family, the PostGIS manual for the spatial types. See `since-annotations.md` for choosing the `@since` value.
 
 ### Method PHPDoc: Minimal Only
 
-**Required**: PHPDoc on `convertToDatabaseValue` / `convertToPHPValue` carries `@param` (type-only, no description) and `@throws`. Nothing else.
-**Forbidden**: Restating what the method already says in its signature.
-
-```php
-// ❌ Wrong — restates the signature
-/**
- * Converts a value from its PHP representation to its PostgreSQL representation of the type.
- *
- * @param array|null $phpArray the value to convert
- *
- * @throws ConversionException When passed argument is not PHP array OR When invalid array items are detected
- */
-public function convertToDatabaseValue($phpArray, AbstractPlatform $platform): ?string
-
-// ✓ Correct — minimal
-/**
- * @param array|null $phpArray
- *
- * @throws ConversionException
- */
-public function convertToDatabaseValue($phpArray, AbstractPlatform $platform): ?string
-```
-
-### `TYPE_NAME` Constant: Declare `@var string`
-
-**Required**: Every `protected const TYPE_NAME` declaration carries a `@var string` PHPDoc block. This is needed for PHPStan at level `max`.
-
-```php
-// ✓ Correct
-/**
- * @var string
- */
-protected const TYPE_NAME = Type::CITEXT;
-
-// ❌ Wrong — missing @var, PHPStan complains
-protected const TYPE_NAME = Type::CITEXT;
-```
-
-### `@author` Tag Format
-
-**Required**: Real names. Email optional. **No** GitHub handle URLs, **no** lowercase handle-as-name.
-
-```php
-// ✓ Correct
-* @author Martin Georgiev <martin.georgiev@gmail.com>
-* @author Keith Brink <keith.brink@gmail.com>
-* @author Mathieu Piot
-
-// ❌ Wrong — GitHub handle URL or handle-as-name
-* @author Mathieu Piot <https://github.com/mpiot>
-* @author keithbrink <keith.brink@gmail.com>
-```
+Running prose above the tags is for the non-obvious PostgreSQL reason only — `Lquery::convertToPHPValue()` explains why it does not re-validate. A restatement of the signature is not that.
 
 ### Data Provider Shape: The Named Key IS the Label
 
@@ -213,13 +109,12 @@ See `test-naming-patterns.md` § Data Provider Conventions for the full provider
 
 ### Required Methods
 
-All six methods are required on every `BaseArray` subclass. Never remove any:
+Every `BaseArray` subclass needs all five methods, declared or inherited. Never remove any:
 
 ```php
 public function isValidArrayItemForDatabase(mixed $item): bool
 protected function transformArrayItemForPostgres(mixed $item): string
 public function transformArrayItemForPHP(mixed $item): ?ValueObject
-protected function transformPostgresArrayToPHPArray(string $postgresArray): array
 protected function throwInvalidTypeException(mixed $value): never
 protected function throwInvalidItemException(mixed $item): never
 ```
@@ -229,26 +124,6 @@ The `if (!$item instanceof X) throw` guard inside `transformArrayItemForPostgres
 ### Required Unit Test Methods
 
 See `test-naming-patterns.md` → **Required Unit Test Methods: Array DBAL Types** for the canonical method/provider/exception tables, `provideValidTransformations` content rules, and PHPStan ignore-line policy. The guard inside `transformArrayItemForPostgres` (described above) is the single intentionally uncovered line.
-
-### Integration Test Generics
-
-When the base class declares `@template`, every concrete subclass needs `@extends`:
-
-```php
-// ✓ Correct
-/** @extends RangeArrayTypeTestCase<DateRange> */
-final class DateRangeArrayTypeTest extends RangeArrayTypeTestCase
-```
-
-When the base class calls an abstract static method from an instance method, use `static::` not `self::`:
-
-```php
-// ✓ Correct — late static binding
-static::getRangeValueObjectClass()
-
-// ❌ Wrong — tries to call abstract method directly
-self::getRangeValueObjectClass()
-```
 
 ---
 

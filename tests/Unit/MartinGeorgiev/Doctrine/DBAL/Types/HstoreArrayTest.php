@@ -10,21 +10,23 @@ use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidHstoreArrayItemForPHPEx
 use MartinGeorgiev\Doctrine\DBAL\Types\HstoreArray;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 final class HstoreArrayTest extends TestCase
 {
+    use MalformedBraceLiteralProviderTrait;
+
     /**
-     * @var AbstractPlatform&MockObject
+     * @var AbstractPlatform&Stub
      */
-    private MockObject $platform;
+    private Stub $platform;
 
     private HstoreArray $fixture;
 
     protected function setUp(): void
     {
-        $this->platform = $this->createMock(AbstractPlatform::class);
+        $this->platform = $this->createStub(AbstractPlatform::class);
         $this->fixture = new HstoreArray();
     }
 
@@ -95,6 +97,10 @@ final class HstoreArrayTest extends TestCase
                 'phpValue' => [['a' => 'b'], ['c' => 'd']],
                 'postgresValue' => '{"\"a\"=>\"b\"","\"c\"=>\"d\""}',
             ],
+            'hstore with a value longer than 8 KB' => [
+                'phpValue' => [['k' => \str_repeat('v', 100_000)]],
+                'postgresValue' => '{"\"k\"=>\"'.\str_repeat('v', 100_000).'\""}',
+            ],
         ];
     }
 
@@ -117,6 +123,7 @@ final class HstoreArrayTest extends TestCase
             'object item' => [[new \stdClass()]],
             'hstore item with integer value' => [['key' => 123]],
             'hstore item with boolean value' => [['key' => true]],
+            'nested hstore item with an integer value' => [[['key' => 42]]],
         ];
     }
 
@@ -193,10 +200,13 @@ final class HstoreArrayTest extends TestCase
      */
     public static function provideInvalidPHPValueInputs(): array
     {
-        return [
+        return \array_merge(self::provideLiteralsWithMalformedBraces(), [
+            'empty element between valid ones' => ['{"a"=>"1",,"b"=>"2"}'],
+            'valid elements nested one level deep' => ['{{"a"=>"1"},{"b"=>"2"}}'],
             'integer element' => ['{42}'],
             'boolean element' => ['{true}'],
-        ];
+            'text that is not a pair' => ['{"not an hstore"}'],
+        ]);
     }
 
     #[Test]

@@ -6,6 +6,7 @@ namespace MartinGeorgiev\Doctrine\DBAL\Types;
 
 use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidFloatArrayItemForDatabaseException;
 use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidFloatArrayItemForPHPException;
+use MartinGeorgiev\Utils\PostgresFloat;
 
 /**
  * @since 3.0
@@ -15,17 +16,14 @@ use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidFloatArrayItemForPHPExc
 abstract class BaseFloatArray extends BaseArray
 {
     /**
-     * @var string
+     * The quantifiers are possessive, so a long item that is not a number fails in linear time instead of backtracking
+     * through every split of its digits.
      */
-    private const FLOAT_REGEX = '/^-?\d*\.?\d+(?:[eE][-+]?\d+)?$/';
+    private const string FLOAT_REGEX = '/^-?(?:\d++(?:\.\d++)?|\.\d++)(?:[eE][-+]?\d++)?\z/';
 
     abstract protected function getMinValue(): string;
 
     abstract protected function getMaxValue(): string;
-
-    abstract protected function getMaxPrecision(): int;
-
-    abstract protected function getMinAbsoluteValue(): string;
 
     public function isValidArrayItemForDatabase(mixed $item): bool
     {
@@ -40,48 +38,82 @@ abstract class BaseFloatArray extends BaseArray
 
     private function throwIfInvalidArrayItemForDatabase(mixed $item): void
     {
+        if ($item === null) {
+            return;
+        }
+
         $isNotANumber = !\is_float($item) && !\is_int($item) && !\is_string($item);
         if ($isNotANumber) {
             throw InvalidFloatArrayItemForDatabaseException::isNotANumber($item);
         }
 
-        $stringValue = (string) $item;
+        // Infinity and NaN are values PostgreSQL stores and emits.
+        // The range and rounds-to-zero checks below describe finite numbers.
+        if (\is_float($item) && !\is_finite($item)) {
+            return;
+        }
+
+        $stringValue = \is_float($item) ? PostgresFloat::format($item) : (string) $item;
+        if (PostgresFloat::isNonFinite($stringValue)) {
+            return;
+        }
+
         if (!\preg_match(self::FLOAT_REGEX, $stringValue)) {
             throw InvalidFloatArrayItemForDatabaseException::doesNotMatchRegex($item);
         }
 
-        $floatValue = (float) $stringValue;
-
-        // For scientific notation, convert to standard decimal form before checking precision
-        if (\str_contains($stringValue, 'e') || \str_contains($stringValue, 'E')) {
-            $standardForm = \sprintf('%.'.($this->getMaxPrecision() + 1).'f', $floatValue);
-            $parts = \explode('.', $standardForm);
-            if (isset($parts[1]) && \strlen($parts[1]) > $this->getMaxPrecision()) {
-                throw InvalidFloatArrayItemForDatabaseException::isAScientificNotationWithExcessPrecision($item);
-            }
-        } elseif (\str_contains($stringValue, '.')) {
-            $parts = \explode('.', $stringValue);
-            if (\strlen($parts[1]) > $this->getMaxPrecision()) {
-                throw InvalidFloatArrayItemForDatabaseException::isANormalNumberWithExcessPrecision($item);
-            }
-        }
-
-        $isBelowMinValue = $floatValue < (float) $this->getMinValue();
-        if ($isBelowMinValue) {
+        if ($this->isBelowMinValue($stringValue)) {
             throw InvalidFloatArrayItemForDatabaseException::isBelowMinValue($item);
         }
 
-        $isAboveMaxValue = $floatValue > (float) $this->getMaxValue();
-        if ($isAboveMaxValue) {
+        if ($this->isAboveMaxValue($stringValue)) {
             throw InvalidFloatArrayItemForDatabaseException::isAboveMaxValue($item);
         }
 
-        // Check if value is too close to zero
-        $absoluteValue = \abs($floatValue);
-        $isTooCloseToZero = $absoluteValue > 0 && $absoluteValue < (float) $this->getMinAbsoluteValue();
-        if ($isTooCloseToZero) {
+        if ($this->roundsToZero($stringValue)) {
             throw InvalidFloatArrayItemForDatabaseException::absoluteValueIsTooCloseToZero($item);
         }
+    }
+
+    protected function isBelowMinValue(string $value): bool
+    {
+        return (float) $value < (float) $this->getMinValue();
+    }
+
+    protected function isAboveMaxValue(string $value): bool
+    {
+        return (float) $value > (float) $this->getMaxValue();
+    }
+
+    /**
+     * PostgreSQL rounds a value to the nearest one its type holds, subnormals included, and rejects only a non-zero value
+     * that rounds to zero. A PHP float is a double, so a value that rounds to zero in double precision parses as zero.
+     */
+    protected function roundsToZero(string $value): bool
+    {
+        return (float) $value === 0.0 && PostgresFloat::compareMagnitudes($value, '0') !== 0;
+    }
+
+    protected function throwInvalidItemException(mixed $item): never
+    {
+        $this->throwIfInvalidArrayItemForDatabase($item);
+
+        throw InvalidFloatArrayItemForDatabaseException::isNotANumber($item);
+    }
+
+    protected function transformArrayItemForPostgres(mixed $item): string
+    {
+        if ($item === null) {
+            return 'NULL';
+        }
+
+        if (\is_float($item)) {
+            return PostgresFloat::format($item);
+        }
+
+        \assert(\is_scalar($item));
+
+        return (string) $item;
     }
 
     public function transformArrayItemForPHP(mixed $item): ?float
@@ -96,34 +128,18 @@ abstract class BaseFloatArray extends BaseArray
         }
 
         $stringValue = (string) $item;
+        if (PostgresFloat::isNonFinite($stringValue)) {
+            return PostgresFloat::parse($stringValue);
+        }
+
         if (!\preg_match(self::FLOAT_REGEX, $stringValue)) {
             throw InvalidFloatArrayItemForPHPException::forValueThatIsNotAValidPHPFloat($item, static::TYPE_NAME);
         }
 
         $floatValue = (float) $stringValue;
 
-        // Check if value is too close to zero
-        $absValue = \abs($floatValue);
-        if ($absValue > 0 && $absValue < (float) $this->getMinAbsoluteValue()) {
-            throw InvalidFloatArrayItemForPHPException::forValueThatIsTooCloseToZero($item, static::TYPE_NAME);
-        }
-
         if ($floatValue < (float) $this->getMinValue() || $floatValue > (float) $this->getMaxValue()) {
             throw InvalidFloatArrayItemForPHPException::forValueThatIsNotAValidPHPFloat($item, static::TYPE_NAME);
-        }
-
-        // Scientific notation is valid for input as long as the resulting number
-        // when converted to decimal doesn't exceed precision limits
-        if (\str_contains($stringValue, 'e') || \str_contains($stringValue, 'E')) {
-            return $floatValue;
-        }
-
-        // For regular decimal notation, check precision
-        if (\str_contains($stringValue, '.')) {
-            $parts = \explode('.', $stringValue);
-            if (\strlen($parts[1]) > $this->getMaxPrecision()) {
-                throw InvalidFloatArrayItemForPHPException::forValueThatExceedsMaximumPrecision($item, static::TYPE_NAME);
-            }
         }
 
         return $floatValue;

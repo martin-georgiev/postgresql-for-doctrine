@@ -9,16 +9,15 @@ use MartinGeorgiev\Utils\Exception\InvalidArrayFormatException;
 /**
  * Handles transformation from PHP values to PostgreSQL values.
  *
+ * @internal
+ *
  * @since 3.0
  *
  * @author Martin Georgiev <martin.georgiev@gmail.com>
  */
 class PHPArrayToPostgresValueTransformer
 {
-    /**
-     * @var string
-     */
-    private const POSTGRESQL_EMPTY_ARRAY = '{}';
+    private const string POSTGRESQL_EMPTY_ARRAY = '{}';
 
     /**
      * Transforms a PHP array to a PostgreSQL text array.
@@ -55,8 +54,12 @@ class PHPArrayToPostgresValueTransformer
             return 'NULL';
         }
 
-        if (\is_int($value) || \is_float($value)) {
+        if (\is_int($value)) {
             return (string) $value;
+        }
+
+        if (\is_float($value)) {
+            return PostgresFloat::format($value);
         }
 
         if (\is_bool($value)) {
@@ -72,17 +75,13 @@ class PHPArrayToPostgresValueTransformer
             }
         } elseif (\is_resource($value)) {
             $stringValue = '(resource)';
+        } elseif (\is_string($value)) {
+            $stringValue = $value;
+        } elseif (\is_array($value)) {
+            $stringValue = 'array';
         } else {
-            $valueType = \get_debug_type($value);
-
-            if ($valueType === 'string') {
-                $stringValue = $value;
-            } elseif (\in_array($valueType, ['int', 'float', 'bool'], true)) {
-                /** @var bool|float|int $value */
-                $stringValue = (string) $value;
-            } else {
-                $stringValue = $valueType;
-            }
+            // is_resource() reports false once a handle is closed, so a closed resource only reaches here
+            $stringValue = 'resource (closed)';
         }
 
         \assert(\is_string($stringValue));
@@ -91,14 +90,6 @@ class PHPArrayToPostgresValueTransformer
             return '""';
         }
 
-        // Make sure strings are quoted, PostgreSQL will handle this gracefully
-        // Double the backslashes and escape quotes
-        $escaped = \str_replace(
-            ['\\', '"'],
-            ['\\\\', '\"'],
-            $stringValue
-        );
-
-        return '"'.$escaped.'"';
+        return '"'.PostgresBackslashEscaper::escape($stringValue).'"';
     }
 }

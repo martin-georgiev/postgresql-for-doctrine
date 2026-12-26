@@ -11,21 +11,23 @@ use MartinGeorgiev\Doctrine\DBAL\Types\Int8RangeArray;
 use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Int8Range as Int8RangeValueObject;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 final class Int8RangeArrayTest extends TestCase
 {
+    use MalformedBraceLiteralProviderTrait;
+
     /**
-     * @var AbstractPlatform&MockObject
+     * @var AbstractPlatform&Stub
      */
-    private MockObject $platform;
+    private Stub $platform;
 
     private Int8RangeArray $fixture;
 
     protected function setUp(): void
     {
-        $this->platform = $this->createMock(AbstractPlatform::class);
+        $this->platform = $this->createStub(AbstractPlatform::class);
         $this->fixture = new Int8RangeArray();
     }
 
@@ -196,6 +198,27 @@ final class Int8RangeArrayTest extends TestCase
             'plain string' => ['not-a-valid-range'],
             'missing brackets' => ['1,1000'],
             'incomplete range' => ['[1'],
+            'bounded infinity' => ['[-infinity,100)'],
         ];
+    }
+
+    #[DataProvider('provideInvalidPHPValueInputs')]
+    #[Test]
+    public function throws_exception_for_invalid_php_value_inputs(string $postgresValue): void
+    {
+        $this->expectException(InvalidInt8RangeArrayItemForPHPException::class);
+
+        $this->fixture->convertToPHPValue($postgresValue, $this->platform);
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function provideInvalidPHPValueInputs(): array
+    {
+        return \array_merge(self::provideLiteralsWithMalformedBraces(), [
+            'empty element between valid ones' => ['{"[1,1000)",,"[2000,3000)"}'],
+            'valid elements nested one level deep' => ['{{"[1,1000)"},{"[2000,3000)"}}'],
+        ]);
     }
 }

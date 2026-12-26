@@ -29,6 +29,8 @@ use MartinGeorgiev\Doctrine\DBAL\Types\Circle;
 use MartinGeorgiev\Doctrine\DBAL\Types\CircleArray;
 use MartinGeorgiev\Doctrine\DBAL\Types\Citext;
 use MartinGeorgiev\Doctrine\DBAL\Types\CitextArray;
+use MartinGeorgiev\Doctrine\DBAL\Types\Cube;
+use MartinGeorgiev\Doctrine\DBAL\Types\CubeArray;
 use MartinGeorgiev\Doctrine\DBAL\Types\DateArray;
 use MartinGeorgiev\Doctrine\DBAL\Types\DateMultirange;
 use MartinGeorgiev\Doctrine\DBAL\Types\DateMultirangeArray;
@@ -39,6 +41,7 @@ use MartinGeorgiev\Doctrine\DBAL\Types\Geography;
 use MartinGeorgiev\Doctrine\DBAL\Types\GeographyArray;
 use MartinGeorgiev\Doctrine\DBAL\Types\Geometry;
 use MartinGeorgiev\Doctrine\DBAL\Types\GeometryArray;
+use MartinGeorgiev\Doctrine\DBAL\Types\Halfvec;
 use MartinGeorgiev\Doctrine\DBAL\Types\Hstore;
 use MartinGeorgiev\Doctrine\DBAL\Types\HstoreArray;
 use MartinGeorgiev\Doctrine\DBAL\Types\Inet;
@@ -54,20 +57,26 @@ use MartinGeorgiev\Doctrine\DBAL\Types\Int8RangeArray;
 use MartinGeorgiev\Doctrine\DBAL\Types\IntegerArray;
 use MartinGeorgiev\Doctrine\DBAL\Types\Interval;
 use MartinGeorgiev\Doctrine\DBAL\Types\IntervalArray;
+use MartinGeorgiev\Doctrine\DBAL\Types\JsonArray;
 use MartinGeorgiev\Doctrine\DBAL\Types\Jsonb;
 use MartinGeorgiev\Doctrine\DBAL\Types\JsonbArray;
 use MartinGeorgiev\Doctrine\DBAL\Types\Line;
 use MartinGeorgiev\Doctrine\DBAL\Types\LineArray;
+use MartinGeorgiev\Doctrine\DBAL\Types\Lquery;
+use MartinGeorgiev\Doctrine\DBAL\Types\LqueryArray;
 use MartinGeorgiev\Doctrine\DBAL\Types\Lseg;
 use MartinGeorgiev\Doctrine\DBAL\Types\LsegArray;
 use MartinGeorgiev\Doctrine\DBAL\Types\Ltree;
 use MartinGeorgiev\Doctrine\DBAL\Types\LtreeArray;
+use MartinGeorgiev\Doctrine\DBAL\Types\Ltxtquery;
+use MartinGeorgiev\Doctrine\DBAL\Types\LtxtqueryArray;
 use MartinGeorgiev\Doctrine\DBAL\Types\Macaddr;
 use MartinGeorgiev\Doctrine\DBAL\Types\Macaddr8;
 use MartinGeorgiev\Doctrine\DBAL\Types\Macaddr8Array;
 use MartinGeorgiev\Doctrine\DBAL\Types\MacaddrArray;
 use MartinGeorgiev\Doctrine\DBAL\Types\Money;
 use MartinGeorgiev\Doctrine\DBAL\Types\MoneyArray;
+use MartinGeorgiev\Doctrine\DBAL\Types\NumericArray;
 use MartinGeorgiev\Doctrine\DBAL\Types\NumMultirange;
 use MartinGeorgiev\Doctrine\DBAL\Types\NumMultirangeArray;
 use MartinGeorgiev\Doctrine\DBAL\Types\NumRange;
@@ -80,7 +89,9 @@ use MartinGeorgiev\Doctrine\DBAL\Types\Polygon;
 use MartinGeorgiev\Doctrine\DBAL\Types\PolygonArray;
 use MartinGeorgiev\Doctrine\DBAL\Types\RealArray;
 use MartinGeorgiev\Doctrine\DBAL\Types\SmallIntArray;
+use MartinGeorgiev\Doctrine\DBAL\Types\Sparsevec;
 use MartinGeorgiev\Doctrine\DBAL\Types\TextArray;
+use MartinGeorgiev\Doctrine\DBAL\Types\TimeArray;
 use MartinGeorgiev\Doctrine\DBAL\Types\TimestampArray;
 use MartinGeorgiev\Doctrine\DBAL\Types\TimestampTzArray;
 use MartinGeorgiev\Doctrine\DBAL\Types\Timetz;
@@ -97,14 +108,16 @@ use MartinGeorgiev\Doctrine\DBAL\Types\TstzRange;
 use MartinGeorgiev\Doctrine\DBAL\Types\TstzRangeArray;
 use MartinGeorgiev\Doctrine\DBAL\Types\Tsvector;
 use MartinGeorgiev\Doctrine\DBAL\Types\TsvectorArray;
+use MartinGeorgiev\Doctrine\DBAL\Types\Ulid;
+use MartinGeorgiev\Doctrine\DBAL\Types\UlidArray;
 use MartinGeorgiev\Doctrine\DBAL\Types\UuidArray;
+use MartinGeorgiev\Doctrine\DBAL\Types\VarcharArray;
 use MartinGeorgiev\Doctrine\DBAL\Types\Vector;
 use MartinGeorgiev\Doctrine\DBAL\Types\Xml;
 use MartinGeorgiev\Doctrine\DBAL\Types\XmlArray;
 use MartinGeorgiev\Utils\PHPArrayToPostgresValueTransformer;
 use MartinGeorgiev\Utils\PostgresArrayToPHPArrayTransformer;
 use PHPUnit\Framework\TestCase as BaseTestCase;
-use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Tests\Integration\MartinGeorgiev\Doctrine\DBAL\Types\EnsurePostgresExtensionTrait;
 
 abstract class TestCase extends BaseTestCase
@@ -116,8 +129,14 @@ abstract class TestCase extends BaseTestCase
      */
     protected const FIXTURES_DIRECTORY = __DIR__.'/../../../../../../fixtures/MartinGeorgiev/Doctrine/Entity';
 
+    /**
+     * @var string
+     */
     protected const FIXTURE_NAMESPACE = 'Fixtures\MartinGeorgiev\Doctrine\Entity';
 
+    /**
+     * @var string
+     */
     protected const DATABASE_SCHEMA = 'test';
 
     protected Configuration $configuration;
@@ -142,7 +161,6 @@ abstract class TestCase extends BaseTestCase
         $configuration->setProxyDir(self::FIXTURES_DIRECTORY.'/Proxies');
         $configuration->setProxyNamespace(self::FIXTURE_NAMESPACE.'\Proxy');
         $configuration->setAutoGenerateProxyClasses(true);
-        $this->setConfigurationCache($configuration);
 
         // Register the entity namespace for DQL short aliases
         $configuration->setEntityNamespaces([
@@ -165,35 +183,6 @@ abstract class TestCase extends BaseTestCase
     {
         $this->connection->executeStatement('DROP SCHEMA IF EXISTS test CASCADE');
         $this->connection->close();
-    }
-
-    private function setConfigurationCache(Configuration $configuration): void
-    {
-        $symfonyArrayAdapterClass = '\\'.ArrayAdapter::class;
-        // @phpstan-ignore-next-line
-        $useDbalV3 = \class_exists($symfonyArrayAdapterClass) && \method_exists($configuration, 'setMetadataCache') && \method_exists($configuration, 'setQueryCache');
-        if ($useDbalV3) {
-            // @phpstan-ignore-next-line
-            $configuration->setMetadataCache(new $symfonyArrayAdapterClass());
-            // @phpstan-ignore-next-line
-            $configuration->setQueryCache(new $symfonyArrayAdapterClass());
-
-            return;
-        }
-
-        $doctrineArrayCacheClass = '\Doctrine\Common\Cache\ArrayCache';
-        // @phpstan-ignore-next-line
-        $useDbalV2 = \class_exists($doctrineArrayCacheClass) && \method_exists($configuration, 'setMetadataCacheImpl') && \method_exists($configuration, 'setQueryCacheImpl');
-        if ($useDbalV2) {
-            // @phpstan-ignore-next-line
-            $configuration->setMetadataCacheImpl(new $doctrineArrayCacheClass());
-            // @phpstan-ignore-next-line
-            $configuration->setQueryCacheImpl(new $doctrineArrayCacheClass());
-
-            return;
-        }
-
-        throw new \RuntimeException('No known compatible version of doctrine/dbal found. Please report an issue on GitHub.');
     }
 
     protected function setUpConnection(): void
@@ -278,6 +267,8 @@ abstract class TestCase extends BaseTestCase
             'cidr[]' => CidrArray::class,
             'citext' => Citext::class,
             'citext[]' => CitextArray::class,
+            'cube' => Cube::class,
+            'cube[]' => CubeArray::class,
             'date[]' => DateArray::class,
             'daterange' => DateRange::class,
             'daterange[]' => DateRangeArray::class,
@@ -288,6 +279,7 @@ abstract class TestCase extends BaseTestCase
             'geography[]' => GeographyArray::class,
             'geometry' => Geometry::class,
             'geometry[]' => GeometryArray::class,
+            'halfvec' => Halfvec::class,
             'hstore' => Hstore::class,
             'hstore[]' => HstoreArray::class,
             'inet' => Inet::class,
@@ -299,14 +291,19 @@ abstract class TestCase extends BaseTestCase
             'integer[]' => IntegerArray::class,
             'interval' => Interval::class,
             'interval[]' => IntervalArray::class,
+            'json[]' => JsonArray::class,
             'jsonb' => Jsonb::class,
             'jsonb[]' => JsonbArray::class,
             'line' => Line::class,
             'line[]' => LineArray::class,
             'lseg' => Lseg::class,
             'lseg[]' => LsegArray::class,
+            'lquery' => Lquery::class,
+            'lquery[]' => LqueryArray::class,
             'ltree' => Ltree::class,
             'ltree[]' => LtreeArray::class,
+            'ltxtquery' => Ltxtquery::class,
+            'ltxtquery[]' => LtxtqueryArray::class,
             'int4multirange' => Int4Multirange::class,
             'int4multirange[]' => Int4MultirangeArray::class,
             'int8multirange' => Int8Multirange::class,
@@ -317,6 +314,7 @@ abstract class TestCase extends BaseTestCase
             'macaddr[]' => MacaddrArray::class,
             'money' => Money::class,
             'money[]' => MoneyArray::class,
+            'numeric[]' => NumericArray::class,
             'numrange' => NumRange::class,
             'numrange[]' => NumRangeArray::class,
             'nummultirange' => NumMultirange::class,
@@ -330,6 +328,7 @@ abstract class TestCase extends BaseTestCase
             'real[]' => RealArray::class,
             'smallint[]' => SmallIntArray::class,
             'text[]' => TextArray::class,
+            'time[]' => TimeArray::class,
             'timestamp[]' => TimestampArray::class,
             'timestamptz[]' => TimestampTzArray::class,
             'timetz' => Timetz::class,
@@ -346,7 +345,11 @@ abstract class TestCase extends BaseTestCase
             'tstzrange[]' => TstzRangeArray::class,
             'tsvector' => Tsvector::class,
             'tsvector[]' => TsvectorArray::class,
+            'ulid' => Ulid::class,
+            'ulid[]' => UlidArray::class,
             'uuid[]' => UuidArray::class,
+            'varchar[]' => VarcharArray::class,
+            'sparsevec' => Sparsevec::class,
             'vector' => Vector::class,
             'xml' => Xml::class,
             'xml[]' => XmlArray::class,
@@ -445,6 +448,17 @@ abstract class TestCase extends BaseTestCase
     }
 
     /**
+     * Skip the test if PostgreSQL version is less than the required version.
+     *
+     * @param int $requiredVersion The minimum required PostgreSQL version (e.g., 180000 for PostgreSQL 18)
+     * @param string $featureName Optional feature name to include in the skip message
+     */
+    protected function requirePostgresVersion(int $requiredVersion, string $featureName = ''): void
+    {
+        $this->requireVersion('PostgreSQL', $this->getPostgresVersion(), $requiredVersion, $featureName);
+    }
+
+    /**
      * Get the PostGIS version as a numeric value (e.g., 30400 for 3.4.0, 30500 for 3.5.0).
      */
     protected function getPostgisVersion(): int
@@ -461,17 +475,6 @@ abstract class TestCase extends BaseTestCase
     }
 
     /**
-     * Skip the test if PostgreSQL version is less than the required version.
-     *
-     * @param int $requiredVersion The minimum required PostgreSQL version (e.g., 180000 for PostgreSQL 18)
-     * @param string $featureName Optional feature name to include in the skip message
-     */
-    protected function requirePostgresVersion(int $requiredVersion, string $featureName = ''): void
-    {
-        $this->requireVersion('PostgreSQL', $this->getPostgresVersion(), $requiredVersion, $featureName);
-    }
-
-    /**
      * Skip the test if PostGIS version is less than the required version.
      *
      * @param int $requiredVersion The minimum required PostGIS version (e.g., 30400 for PostGIS 3.4.0)
@@ -480,6 +483,35 @@ abstract class TestCase extends BaseTestCase
     protected function requirePostgisVersion(int $requiredVersion, string $featureName = ''): void
     {
         $this->requireVersion('PostGIS', $this->getPostgisVersion(), $requiredVersion, $featureName);
+    }
+
+    /**
+     * Get the pgvector extension version as a numeric value (e.g., 700 for 0.7.0, 800 for 0.8.0).
+     */
+    protected function getPgvectorVersion(): int
+    {
+        $result = $this->connection->fetchOne(
+            "SELECT extversion FROM pg_extension WHERE extname = 'vector'"
+        );
+        \assert(\is_string($result));
+
+        $parts = \explode('.', $result);
+        $major = (int) ($parts[0] ?? 0);
+        $minor = (int) ($parts[1] ?? 0);
+        $patch = (int) ($parts[2] ?? 0);
+
+        return $major * 10000 + $minor * 100 + $patch;
+    }
+
+    /**
+     * Skip the test if pgvector version is less than the required version.
+     *
+     * @param int $requiredVersion The minimum required pgvector version (e.g., 700 for 0.7.0)
+     * @param string $featureName Optional feature name to include in the skip message
+     */
+    protected function requirePgvectorVersion(int $requiredVersion, string $featureName = ''): void
+    {
+        $this->requireVersion('pgvector', $this->getPgvectorVersion(), $requiredVersion, $featureName);
     }
 
     private function requireVersion(string $product, int $currentVersion, int $requiredVersion, string $featureName): void

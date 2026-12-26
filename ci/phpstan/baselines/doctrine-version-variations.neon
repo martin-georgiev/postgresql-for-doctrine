@@ -1,0 +1,53 @@
+# Suppressions that fire on only part of the unit-test matrix (see .github/workflows/unit-tests.yml). An in-code
+# @phpstan-ignore cannot opt out of reportUnmatchedIgnoredErrors, so each is scoped by path and exempted here.
+parameters:
+    ignoreErrors:
+        # DBAL 4.6+ only: the static Type registry is deprecated in favour of the connection's type provider, which
+        # DBAL below 4.6 (still supported here, and the only DBAL ORM 2.x resolves) does not have.
+        -
+            message: '#^Call to deprecated method (getType|hasType|addType|overrideType)\(\) of class Doctrine\\DBAL\\Types\\Type:#'
+            paths:
+                - ../../../src/MartinGeorgiev/Doctrine/DBAL/Types/Composite.php
+                - ../../../tests/Integration/MartinGeorgiev/TestCase.php
+                - ../../../tests/Integration/MartinGeorgiev/Doctrine/DBAL/Types/
+                - ../../../ci/docs/DqlExampleChecker.php
+            reportUnmatched: false
+
+        # DBAL 3.x only: requiresSQLCommentHint() is deprecated there, gone in 4.x. Call sites guard with method_exists
+        -
+            message: '#^Call to deprecated method requiresSQLCommentHint\(\) of class #'
+            paths:
+                - ../../../tests/Integration/MartinGeorgiev/Doctrine/DBAL/Types/
+                - ../../../tests/Unit/MartinGeorgiev/Doctrine/DBAL/Types/BaseTypeTest.php
+            reportUnmatched: false
+
+        # DBAL 3.x only: canRequireSQLConversion() is deprecated there, gone in 4.x. ORM 2.x still reads it
+        -
+            message: '#^Call to deprecated method canRequireSQLConversion\(\) of class #'
+            paths:
+                - ../../../tests/Unit/MartinGeorgiev/Doctrine/DBAL/Types/BaseSpatialTypeTestCase.php
+                - ../../../tests/Unit/MartinGeorgiev/Doctrine/DBAL/Types/GeographyArrayTest.php
+                - ../../../tests/Unit/MartinGeorgiev/Doctrine/DBAL/Types/GeometryArrayTest.php
+            reportUnmatched: false
+
+        # Matched with ORM 2.x only: FunctionNode::__construct() takes mixed $name there and string in ORM 3.x.
+        -
+            message: '#is not contravariant with parameter \#1 \$name \(mixed\) of method Doctrine\\ORM\\Query\\AST\\Functions\\FunctionNode::__construct\(\)\.$#'
+            path: ../../../tests/Unit/MartinGeorgiev/Doctrine/ORM/Query/AST/Functions/BaseFunctionTest.php
+            reportUnmatched: false
+
+        # Matched with ORM 3.x only: Parser::SimpleArithmeticExpression() may return a result variable's name as a string there.
+        -
+            message: '#^Property MartinGeorgiev\\Doctrine\\ORM\\Query\\AST\\Functions\\BaseFunction::\$nodes \(list<Doctrine\\ORM\\Query\\AST\\Node\|null>\) does not accept array\{Doctrine\\ORM\\Query\\AST\\Node, Doctrine\\ORM\\Query\\AST\\Node\|string\}\.$#'
+            path: ../../../src/MartinGeorgiev/Doctrine/ORM/Query/AST/Functions/JsonGetField.php
+            reportUnmatched: false
+
+        # lexer 3.x only: Token dropped ArrayAccess, so DoctrineLexer's pre-2.0 array fallbacks read as unreachable.
+        -
+            message: '#^Call to function is_array\(\) with Doctrine\\Common\\Lexer\\Token\|null will always evaluate to false\.$#'
+            path: ../../../src/MartinGeorgiev/Utils/DoctrineLexer.php
+            reportUnmatched: false
+        -
+            message: '#^Cannot access offset ''value'' on Doctrine\\Common\\Lexer\\Token<.+>\.$#'
+            path: ../../../src/MartinGeorgiev/Utils/DoctrineLexer.php
+            reportUnmatched: false

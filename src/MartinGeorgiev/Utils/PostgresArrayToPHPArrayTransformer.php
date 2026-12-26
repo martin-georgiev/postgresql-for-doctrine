@@ -15,15 +15,11 @@ use MartinGeorgiev\Utils\Exception\InvalidArrayFormatException;
  */
 class PostgresArrayToPHPArrayTransformer
 {
-    /**
-     * @var string
-     */
-    private const POSTGRESQL_EMPTY_ARRAY = '{}';
+    private const string POSTGRESQL_EMPTY_ARRAY = '{}';
 
-    /**
-     * @var string
-     */
-    private const POSTGRESQL_NULL_VALUE = 'null';
+    private const string POSTGRESQL_NULL_VALUE = 'null';
+
+    private const string POSTGRESQL_DEFAULT_TYPDELIM = ',';
 
     /**
      * Transforms a PostgreSQL text array to a PHP array.
@@ -33,17 +29,22 @@ class PostgresArrayToPHPArrayTransformer
      * @param bool $preserveStringTypes When true, all unquoted values are preserved as strings without type inference.
      *                                  This is useful for text arrays where PostgreSQL may omit quotes for values that look numeric.
      *
+     * @return array<int, mixed>
+     *
      * @throws InvalidArrayFormatException when the input is a multi-dimensional array or has an invalid format
      */
-    public static function transformPostgresArrayToPHPArray(string $postgresArray, bool $preserveStringTypes = false): array
+    public static function transformPostgresArrayToPHPArray(string $postgresArray, bool $preserveStringTypes = false, string $delimiter = self::POSTGRESQL_DEFAULT_TYPDELIM): array
     {
-        $trimmed = \trim($postgresArray);
+        $trimmed = self::withoutIndexBounds(\trim($postgresArray));
 
         if ($trimmed === '' || \strtolower($trimmed) === self::POSTGRESQL_NULL_VALUE) {
             return [];
         }
 
-        if (\str_contains($trimmed, '},{') || \str_starts_with($trimmed, '{{')) {
+        // A nested array is always the first thing PostgreSQL emits for a multi-dimensional one,
+        // and it never quotes it. Braces anywhere else are caught by the quote-aware scan below,
+        // which is the only way to tell a nested array from the same characters inside a value.
+        if (\str_starts_with($trimmed, '{{')) {
             throw InvalidArrayFormatException::multiDimensionalArrayNotSupported();
         }
 
@@ -54,37 +55,30 @@ class PostgresArrayToPHPArrayTransformer
         // Check for malformed nesting - this is a more specific check than the one above
         // But we need to exclude cases where curly braces are part of quoted strings
         $content = \trim($trimmed, self::POSTGRESQL_EMPTY_ARRAY);
-        $inQuotes = false;
-        $escaping = false;
+        $length = \strlen($content);
+        $position = 0;
 
-        for ($i = 0, $len = \strlen($content); $i < $len; $i++) {
-            $char = $content[$i];
-
-            if ($escaping) {
-                $escaping = false;
-
-                continue;
+        while ($position < $length) {
+            $position += \strcspn($content, '"{}', $position);
+            if ($position >= $length) {
+                break;
             }
 
-            if ($char === '\\' && $inQuotes) {
-                $escaping = true;
-
-                continue;
-            }
-
-            if ($char === '"') {
-                $inQuotes = !$inQuotes;
-            } elseif (($char === '{' || $char === '}') && !$inQuotes) {
+            if ($content[$position] !== '"') {
                 throw InvalidArrayFormatException::invalidFormat('Malformed array nesting detected');
             }
-        }
 
-        if ($inQuotes) {
-            throw InvalidArrayFormatException::invalidFormat('Unclosed quotes in array');
+            $position = self::findEndOfQuotedValue($content, $position)
+                ?? throw InvalidArrayFormatException::invalidFormat('Unclosed quotes in array');
         }
 
         if ($preserveStringTypes) {
-            return self::parsePostgresArrayManually($content, true);
+            return self::parsePostgresArrayManually($content, true, $delimiter);
+        }
+
+        // The JSON fast path below is comma-only by construction.
+        if ($delimiter !== self::POSTGRESQL_DEFAULT_TYPDELIM) {
+            return self::parsePostgresArrayManually($content, false, $delimiter);
         }
 
         $jsonArray = '['.\trim($trimmed, self::POSTGRESQL_EMPTY_ARRAY).']';
@@ -93,60 +87,109 @@ class PostgresArrayToPHPArrayTransformer
         $decoded = \json_decode($jsonArray, true, 512, JSON_BIGINT_AS_STRING);
         $jsonDecodingFailed = $decoded === null && \json_last_error() !== JSON_ERROR_NONE;
         if ($jsonDecodingFailed) {
-            return self::parsePostgresArrayManually($content, false);
+            return self::parsePostgresArrayManually($content, false, $delimiter);
         }
 
         return (array) $decoded;
     }
 
-    private static function parsePostgresArrayManually(string $content, bool $preserveStringTypes): array
+    /**
+     * PostgreSQL prefixes an array whose index does not start at 1 with its bounds, as in [0:2]={5,1,2}.
+     * A PHP list carries no such bounds, so a one-dimensional prefix is dropped. A prefix per dimension marks a multi-dimensional array.
+     *
+     * @throws InvalidArrayFormatException when the prefix belongs to a multi-dimensional array
+     */
+    public static function withoutIndexBounds(string $postgresArray): string
+    {
+        if (\preg_match('/^(?:\[[+-]?\d+:[+-]?\d+\])+=/', $postgresArray, $matches) !== 1) {
+            return $postgresArray;
+        }
+
+        if (\substr_count($matches[0], '[') > 1) {
+            throw InvalidArrayFormatException::multiDimensionalArrayNotSupported();
+        }
+
+        return \substr($postgresArray, \strlen($matches[0]));
+    }
+
+    /**
+     * @return array<int, mixed>
+     */
+    private static function parsePostgresArrayManually(string $content, bool $preserveStringTypes, string $delimiter = self::POSTGRESQL_DEFAULT_TYPDELIM): array
     {
         if ($content === '') {
             return [];
         }
 
         $result = [];
-        $inQuotes = false;
         $currentValue = '';
-        $escaping = false;
+        $length = \strlen($content);
+        $position = 0;
+        // A delimiter longer than one character never matched a single character, so it splits nothing
+        $unquotedStops = '"'.(\strlen($delimiter) === 1 ? $delimiter : '');
 
-        for ($i = 0, $len = \strlen($content); $i < $len; $i++) {
-            $char = $content[$i];
-
-            // Handle escaping within quotes
-            if ($escaping) {
-                $currentValue .= $char;
-                $escaping = false;
-
-                continue;
+        // Copying each run of ordinary characters in one step, instead of one character at a time,
+        // is what keeps reading a large array cheap
+        while ($position < $length) {
+            $runLength = \strcspn($content, $unquotedStops, $position);
+            $currentValue .= \substr($content, $position, $runLength);
+            $position += $runLength;
+            if ($position >= $length) {
+                break;
             }
 
-            if ($char === '\\' && $inQuotes) {
-                $escaping = true;
-                $currentValue .= $char;
-
-                continue;
-            }
-
-            if ($char === '"') {
-                $inQuotes = !$inQuotes;
+            if ($content[$position] === '"') {
+                $endOfQuotedValue = self::findEndOfQuotedValue($content, $position) ?? $length;
                 // For quoted values, we include the quotes for later processing
-                $currentValue .= $char;
-            } elseif ($char === ',' && !$inQuotes) {
-                // End of value
-                $result[] = self::processPostgresValue($currentValue, $preserveStringTypes);
-                $currentValue = '';
-            } else {
-                $currentValue .= $char;
+                $currentValue .= \substr($content, $position, $endOfQuotedValue - $position);
+                $position = $endOfQuotedValue;
+
+                continue;
             }
+
+            // PostgreSQL never emits an empty element unquoted: an empty string arrives as ""
+            // and a null as the NULL token, so nothing between two delimiters is malformed.
+            if ($currentValue === '') {
+                throw InvalidArrayFormatException::invalidFormat('Empty element in array');
+            }
+
+            $result[] = self::processPostgresValue($currentValue, $preserveStringTypes);
+            $currentValue = '';
+            $position++;
         }
 
-        // Add the last value
+        // Content after the final delimiter is the last value; nothing there means the literal
+        // ended on a delimiter, which is the same malformed shape as an empty element.
         if ($currentValue !== '') {
             $result[] = self::processPostgresValue($currentValue, $preserveStringTypes);
+        } elseif ($result !== []) {
+            throw InvalidArrayFormatException::invalidFormat('Empty element in array');
         }
 
         return $result;
+    }
+
+    /**
+     * A quote after an odd run of backslashes is escaped, so the scan can jump from quote to quote.
+     *
+     * @return int|null just past the closing quote, or null when there is none
+     */
+    private static function findEndOfQuotedValue(string $content, int $openingQuotePosition): ?int
+    {
+        $quotePosition = $openingQuotePosition;
+        while (($quotePosition = \strpos($content, '"', $quotePosition + 1)) !== false) {
+            $lastNonBackslashPosition = $quotePosition - 1;
+            while ($lastNonBackslashPosition > $openingQuotePosition && $content[$lastNonBackslashPosition] === '\\') {
+                $lastNonBackslashPosition--;
+            }
+
+            $isEscaped = ($quotePosition - 1 - $lastNonBackslashPosition) % 2 === 1;
+            if (!$isEscaped) {
+                return $quotePosition + 1;
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -163,7 +206,9 @@ class PostgresArrayToPHPArrayTransformer
                 return self::processQuotedString($value);
             }
 
-            return $value;
+            // PostgreSQL quotes any element whose text would otherwise read as NULL,
+            // so an unquoted one is always the SQL null and never the four-letter label.
+            return self::isNullValue($value) ? null : $value;
         }
 
         if (self::isNullValue($value)) {
@@ -210,7 +255,7 @@ class PostgresArrayToPHPArrayTransformer
     {
         $unquoted = \substr($value, 1, -1);
 
-        return self::unescapeString($unquoted);
+        return PostgresBackslashEscaper::unescape($unquoted);
     }
 
     private static function isNumericValue(string $value): bool
@@ -218,50 +263,16 @@ class PostgresArrayToPHPArrayTransformer
         return \is_numeric($value);
     }
 
-    private static function processNumericValue(string $value): float|int
+    private static function processNumericValue(string $value): float|int|string
     {
         if (\str_contains($value, '.') || \stripos($value, 'e') !== false) {
             return (float) $value;
         }
 
-        return (int) $value;
-    }
+        $asInteger = (int) $value;
 
-    private static function unescapeString(string $value): string
-    {
-        /**
-         * PostgreSQL array escaping rules:
-         * \\ -> \ (escaped backslash becomes literal backslash)
-         * \" -> " (escaped quote becomes literal quote)
-         * Everything else remains as-is
-         */
-        $result = '';
-        $length = \strlen($value);
-        $position = 0;
-
-        while ($position < $length) {
-            if ($value[$position] === '\\' && $position + 1 < $length) {
-                $nextChar = $value[$position + 1];
-
-                if ($nextChar === '\\') {
-                    // \\ -> \
-                    $result .= '\\';
-                    $position += 2;
-                } elseif ($nextChar === '"') {
-                    // \" -> "
-                    $result .= '"';
-                    $position += 2;
-                } else {
-                    // \ followed by anything else - keep the backslash
-                    $result .= '\\';
-                    $position++;
-                }
-            } else {
-                $result .= $value[$position];
-                $position++;
-            }
-        }
-
-        return $result;
+        // An integer wider than PHP's range saturates to PHP_INT_MAX on cast, so anything the cast
+        // cannot reproduce stays textual - the choice JSON_BIGINT_AS_STRING makes on the decoding path.
+        return (string) $asInteger === $value ? $asInteger : $value;
     }
 }

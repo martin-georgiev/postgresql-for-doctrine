@@ -15,10 +15,7 @@ use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidIntegerArrayItemForPHPE
  */
 abstract class BaseIntegerArray extends BaseArray
 {
-    /**
-     * @var string
-     */
-    private const INTEGER_REGEX = '/^-?\d+$/';
+    private const string INTEGER_REGEX = '/^-?\d+$/';
 
     abstract protected function getMinValue(): int;
 
@@ -37,6 +34,10 @@ abstract class BaseIntegerArray extends BaseArray
 
     private function throwIfInvalidArrayItemForDatabase(mixed $item): void
     {
+        if ($item === null) {
+            return;
+        }
+
         $isNotANumber = !\is_int($item) && !\is_string($item);
         if ($isNotANumber) {
             throw InvalidIntegerArrayItemForDatabaseException::isNotANumber($item);
@@ -61,6 +62,24 @@ abstract class BaseIntegerArray extends BaseArray
         }
     }
 
+    protected function throwInvalidItemException(mixed $item): never
+    {
+        $this->throwIfInvalidArrayItemForDatabase($item);
+
+        throw InvalidIntegerArrayItemForDatabaseException::isNotANumber($item);
+    }
+
+    protected function transformArrayItemForPostgres(mixed $item): string
+    {
+        if ($item === null) {
+            return 'NULL';
+        }
+
+        \assert(\is_int($item) || \is_string($item));
+
+        return (string) $item;
+    }
+
     public function transformArrayItemForPHP(mixed $item): ?int
     {
         if ($item === null) {
@@ -73,15 +92,18 @@ abstract class BaseIntegerArray extends BaseArray
         }
 
         $stringValue = (string) $item;
-        if (!\preg_match(self::INTEGER_REGEX, $stringValue)) {
-            throw InvalidIntegerArrayItemForPHPException::forValueThatIsNotAValidPHPInteger($item, static::TYPE_NAME);
-        }
-
-        if (!$this->fitsInPHPInteger($stringValue)) {
-            throw InvalidIntegerArrayItemForPHPException::forValueOutOfRangeInPHP($item, static::TYPE_NAME);
-        }
-
         $integerValue = (int) $item;
+        $isACanonicalInteger = (string) $integerValue === $stringValue;
+        if (!$isACanonicalInteger) {
+            if (!\preg_match(self::INTEGER_REGEX, $stringValue)) {
+                throw InvalidIntegerArrayItemForPHPException::forValueThatIsNotAValidPHPInteger($item, static::TYPE_NAME);
+            }
+
+            if (!$this->fitsInPHPInteger($stringValue)) {
+                throw InvalidIntegerArrayItemForPHPException::forValueOutOfRangeInPHP($item, static::TYPE_NAME);
+            }
+        }
+
         $doesNotFitIntoDatabaseInteger = $integerValue < $this->getMinValue() || $integerValue > $this->getMaxValue();
         if ($doesNotFitIntoDatabaseInteger) {
             throw InvalidIntegerArrayItemForPHPException::forValueOutOfRangeInDatabaseType($item, static::TYPE_NAME);

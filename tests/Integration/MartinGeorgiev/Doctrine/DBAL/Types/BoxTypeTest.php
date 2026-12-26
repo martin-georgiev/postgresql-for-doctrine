@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\DBAL\Types;
 
-use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidBoxForPHPException;
+use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidBoxForDatabaseException;
 use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Box as BoxValueObject;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -53,13 +53,28 @@ final class BoxTypeTest extends TestCase
                 BoxValueObject::fromString('(-3,-4),(-1,-2)'),
                 BoxValueObject::fromString('(-1,-2),(-3,-4)'),
             ],
+            'box with infinite coordinates' => [
+                BoxValueObject::fromString('(-Infinity,-2),(Infinity,2)'),
+                BoxValueObject::fromString('(Infinity,2),(-Infinity,-2)'),
+            ],
         ];
+    }
+
+    #[Test]
+    public function roundtrips_nan_coordinate(): void
+    {
+        $typeName = $this->getTypeName();
+        $columnType = $this->getPostgresTypeName();
+
+        $box = BoxValueObject::fromString('(NaN,2),(Infinity,-Infinity)');
+
+        $this->runDbalBindingRoundTripAssertingRepresentation($typeName, $columnType, $box);
     }
 
     #[Test]
     public function rejects_string_instead_of_value_object(): void
     {
-        $this->expectException(InvalidBoxForPHPException::class);
+        $this->expectException(InvalidBoxForDatabaseException::class);
 
         $typeName = $this->getTypeName();
         $columnType = $this->getPostgresTypeName();

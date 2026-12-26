@@ -10,21 +10,21 @@ use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidMacaddr8ForPHPException
 use MartinGeorgiev\Doctrine\DBAL\Types\Macaddr8;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 final class Macaddr8Test extends TestCase
 {
     /**
-     * @var AbstractPlatform&MockObject
+     * @var AbstractPlatform&Stub
      */
-    private MockObject $platform;
+    private Stub $platform;
 
     private Macaddr8 $fixture;
 
     protected function setUp(): void
     {
-        $this->platform = $this->createMock(AbstractPlatform::class);
+        $this->platform = $this->createStub(AbstractPlatform::class);
         $this->fixture = new Macaddr8();
     }
 
@@ -96,7 +96,7 @@ final class Macaddr8Test extends TestCase
     #[Test]
     public function throws_exception_for_invalid_database_value_inputs(mixed $value): void
     {
-        $this->expectException(InvalidMacaddr8ForPHPException::class);
+        $this->expectException(InvalidMacaddr8ForDatabaseException::class);
 
         $this->fixture->convertToDatabaseValue($value, $this->platform);
     }
@@ -111,6 +111,7 @@ final class Macaddr8Test extends TestCase
             'too long (9 octets)' => ['08:00:2b:ff:fe:01:02:03:04'],
             'invalid hex chars' => ['08:00:2b:zz:fe:01:02:03'],
             'mixed separators' => ['08:00-2b:ff:fe:01:02:03'],
+            'trailing newline' => ["08:00:2b:ff:fe:01:02:03\n"],
             'integer input' => [123],
             'array input' => [['not', 'string']],
             'boolean input' => [false],
@@ -123,7 +124,7 @@ final class Macaddr8Test extends TestCase
     #[Test]
     public function throws_exception_for_invalid_php_value_inputs(mixed $value): void
     {
-        $this->expectException(InvalidMacaddr8ForDatabaseException::class);
+        $this->expectException(InvalidMacaddr8ForPHPException::class);
 
         $this->fixture->convertToPHPValue($value, $this->platform);
     }
@@ -146,7 +147,7 @@ final class Macaddr8Test extends TestCase
     #[Test]
     public function throws_exception_for_invalid_php_value_formats(string $value): void
     {
-        $this->expectException(InvalidMacaddr8ForDatabaseException::class);
+        $this->expectException(InvalidMacaddr8ForPHPException::class);
         $this->expectExceptionMessage('Invalid EUI-64 MAC address format in database');
 
         $this->fixture->convertToPHPValue($value, $this->platform);

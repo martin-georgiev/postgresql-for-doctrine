@@ -10,21 +10,21 @@ use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidUuidArrayItemForPHPExce
 use MartinGeorgiev\Doctrine\DBAL\Types\UuidArray;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 final class UuidArrayTest extends TestCase
 {
     /**
-     * @var AbstractPlatform&MockObject
+     * @var AbstractPlatform&Stub
      */
-    private MockObject $platform;
+    private Stub $platform;
 
     private UuidArray $fixture;
 
     protected function setUp(): void
     {
-        $this->platform = $this->createMock(AbstractPlatform::class);
+        $this->platform = $this->createStub(AbstractPlatform::class);
         $this->fixture = new UuidArray();
     }
 
@@ -201,6 +201,7 @@ final class UuidArrayTest extends TestCase
             'boolean' => [true],
             'too short' => ['550e8400-e29b-41d4-a716'],
             'no hyphens' => ['550e8400e29b41d4a716446655440000'],
+            'trailing newline' => ["550e8400-e29b-41d4-a716-446655440000\n"],
         ];
     }
 

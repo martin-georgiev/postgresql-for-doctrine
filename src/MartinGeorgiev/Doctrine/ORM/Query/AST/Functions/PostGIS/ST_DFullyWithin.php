@@ -7,7 +7,7 @@ namespace MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\BaseFunction;
 
 /**
- * Implementation of PostGIS ST_DFullyWithin() function.
+ * Implementation of PostGIS ST_DFullyWithin().
  *
  * Tests if a geometry is entirely inside a distance of another.
  *
@@ -25,6 +25,6 @@ class ST_DFullyWithin extends BaseFunction
         $this->setFunctionPrototype('ST_DFullyWithin(%s, %s, %s)');
         $this->addNodeMapping('StringPrimary');
         $this->addNodeMapping('StringPrimary');
-        $this->addNodeMapping('ArithmeticPrimary');
+        $this->addNodeMapping('SimpleArithmeticExpression');
     }
 }

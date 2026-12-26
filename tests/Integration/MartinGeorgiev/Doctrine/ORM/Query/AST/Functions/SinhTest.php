@@ -17,18 +17,18 @@ final class SinhTest extends NumericTestCase
     }
 
     #[Test]
-    public function calculates_sinh_of_literal(): void
+    public function returns_the_hyperbolic_sine_from_a_literal(): void
     {
         $dql = 'SELECT SINH(0.0) as result FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsNumerics n WHERE n.id = 1';
         $result = $this->executeDqlQuery($dql);
-        $this->assertEqualsWithDelta(0.0, $result[0]['result'], 0.000001);
+        $this->assertEquals(0.0, $result[0]['result']);
     }
 
     #[Test]
-    public function calculates_sinh_with_entity_property(): void
+    public function returns_the_hyperbolic_sine_from_an_entity_field(): void
     {
         $dql = 'SELECT SINH(n.decimal1) as result FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsNumerics n WHERE n.id = 1';
         $result = $this->executeDqlQuery($dql);
-        $this->assertEqualsWithDelta(18157.751323355, $result[0]['result'], 0.000001);
+        $this->assertEquals(18157.751323355093, $result[0]['result']);
     }
 }

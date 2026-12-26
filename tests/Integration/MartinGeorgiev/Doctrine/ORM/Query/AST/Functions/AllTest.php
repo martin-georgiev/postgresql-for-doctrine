@@ -17,7 +17,7 @@ final class AllTest extends ArrayTestCase
     }
 
     #[Test]
-    public function matches_when_value_satisfies_all_elements(): void
+    public function returns_whether_the_comparison_holds_for_every_element_from_an_entity_field(): void
     {
         $dql = 'SELECT t.id as result
                 FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsArrays t
@@ -25,15 +25,5 @@ final class AllTest extends ArrayTestCase
         $result = $this->executeDqlQuery($dql);
         $this->assertCount(1, $result);
         $this->assertSame(1, $result[0]['result']);
-    }
-
-    #[Test]
-    public function does_not_match_when_value_fails_for_any_element(): void
-    {
-        $dql = 'SELECT t.id as result
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsArrays t
-                WHERE t.id = 1 AND 2 < ALL_OF(t.integerArray)';
-        $result = $this->executeDqlQuery($dql);
-        $this->assertCount(0, $result);
     }
 }

@@ -10,21 +10,21 @@ use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidXmlForPHPException;
 use MartinGeorgiev\Doctrine\DBAL\Types\Xml;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 final class XmlTest extends TestCase
 {
     /**
-     * @var AbstractPlatform&MockObject
+     * @var AbstractPlatform&Stub
      */
-    private MockObject $platform;
+    private Stub $platform;
 
     private Xml $fixture;
 
     protected function setUp(): void
     {
-        $this->platform = $this->createMock(AbstractPlatform::class);
+        $this->platform = $this->createStub(AbstractPlatform::class);
         $this->fixture = new Xml();
     }
 
@@ -44,12 +44,6 @@ final class XmlTest extends TestCase
     public function converts_null_to_php_value(): void
     {
         $this->assertNull($this->fixture->convertToPHPValue(null, $this->platform));
-    }
-
-    #[Test]
-    public function converts_empty_string_from_database_to_null(): void
-    {
-        $this->assertNull($this->fixture->convertToPHPValue('', $this->platform));
     }
 
     #[DataProvider('provideValidXmlStrings')]
@@ -72,6 +66,11 @@ final class XmlTest extends TestCase
             'element with attributes' => ['<root id="1" class="main"><item key="value"/></root>'],
             'element with namespace' => ['<root xmlns="http://example.com"><child/></root>'],
             'element with CDATA section' => ['<root><![CDATA[some <raw> text]]></root>'],
+            'empty content' => [''],
+            'multiple root elements' => ['<root/><root/>'],
+            'plain text' => ['not xml at all'],
+            'text around an element' => ['before <root/> after'],
+            'doctype document' => ['<!DOCTYPE root><root/>'],
             'external network entity declaration (LIBXML_NONET blocks resolution, XML remains structurally valid)' => ['<?xml version="1.0"?><!DOCTYPE test [<!ENTITY ext SYSTEM "http://example.com">]><test>&ext;</test>'],
         ];
     }
@@ -85,15 +84,6 @@ final class XmlTest extends TestCase
         $this->fixture->convertToDatabaseValue($invalidXml, $this->platform);
     }
 
-    #[DataProvider('provideMalformedXmlStrings')]
-    #[Test]
-    public function throws_exception_for_malformed_xml_in_php_value(string $invalidXml): void
-    {
-        $this->expectException(InvalidXmlForPHPException::class);
-
-        $this->fixture->convertToPHPValue($invalidXml, $this->platform);
-    }
-
     /**
      * @return array<string, array{string}>
      */
@@ -103,9 +93,13 @@ final class XmlTest extends TestCase
             'unclosed tag' => ['<root>'],
             'mismatched tags' => ['<root><child></root>'],
             'invalid tag name' => ['<123invalid/>'],
-            'plain text' => ['not xml at all'],
-            'multiple root elements' => ['<root/><root/>'],
             'unescaped ampersand' => ['<root>a & b</root>'],
+            'undefined entity' => ['&undefined;'],
+            'xml declaration after leading whitespace' => [' <?xml version="1.0"?><root/>'],
+            'malformed xml declaration' => ['<?xml?><root/>'],
+            'doctype document with two root elements' => ['<!DOCTYPE root><root/><root/>'],
+            'xml declaration with a fragment' => ['<?xml version="1.0"?><a/><b/>'],
+            'undeclared namespace prefix' => ['<ns:root/>'],
         ];
     }
 

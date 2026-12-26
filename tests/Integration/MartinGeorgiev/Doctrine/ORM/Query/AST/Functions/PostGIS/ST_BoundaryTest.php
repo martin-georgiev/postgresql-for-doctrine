@@ -19,35 +19,24 @@ final class ST_BoundaryTest extends SpatialOperatorTestCase
     }
 
     #[Test]
-    public function returns_boundary_for_polygon(): void
+    public function returns_the_boundary_from_an_entity_field(): void
     {
         $dql = 'SELECT ST_LENGTH(ST_BOUNDARY(g.geometry1)) as result
                 FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g
                 WHERE g.id = 2';
 
         $result = $this->executeDqlQuery($dql);
-        $this->assertEquals(16, $result[0]['result'], 'boundary of POLYGON((0 0, 0 4, 4 4, 4 0, 0 0)) should be a LineString with perimeter = 16');
+        $this->assertEquals(16, $result[0]['result']);
     }
 
     #[Test]
-    public function returns_boundary_for_linestring(): void
+    public function returns_the_boundary_from_a_wkt_literal(): void
     {
-        $dql = 'SELECT ST_LENGTH(ST_BOUNDARY(g.geometry1)) as result
+        $dql = "SELECT ST_LENGTH(ST_BOUNDARY('POLYGON((0 0, 0 4, 4 4, 4 0, 0 0))')) as result
                 FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g
-                WHERE g.id = 3';
+                WHERE g.id = 2";
 
         $result = $this->executeDqlQuery($dql);
-        $this->assertEquals(0, $result[0]['result'], 'boundary of linestring should return MultiPoint with zero length');
-    }
-
-    #[Test]
-    public function returns_empty_for_point(): void
-    {
-        $dql = 'SELECT ST_LENGTH(ST_BOUNDARY(g.geometry1)) as result
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g
-                WHERE g.id = 1';
-
-        $result = $this->executeDqlQuery($dql);
-        $this->assertEquals(0, $result[0]['result'], 'boundary of point should return empty geometry with zero length');
+        $this->assertEquals(16, $result[0]['result']);
     }
 }

@@ -33,13 +33,12 @@ abstract class VectorTypeTestCase extends TestCase
      * asserting PostgreSQL rejects a value whose dimension does not match.
      */
     #[Test]
-    public function column_enforces_declared_dimension(): void
+    public function rejects_value_whose_dimension_does_not_match_the_declared_one(): void
     {
         $declaration = $this->getFieldDeclaration();
         $this->assertArrayHasKey('length', $declaration, 'Vector tests must declare a length to exercise the dimension-aware SQL declaration');
         $this->assertIsInt($declaration['length']);
         $this->assertGreaterThan(0, $declaration['length']);
-        /** @var positive-int $dimension */
         $dimension = $declaration['length'];
 
         $this->expectException(DriverException::class);
@@ -60,4 +59,35 @@ abstract class VectorTypeTestCase extends TestCase
      * @param positive-int $declaredDimension
      */
     abstract protected function getValueWithMismatchedDimension(int $declaredDimension): mixed;
+
+    #[Test]
+    public function normalizes_value_to_the_type_precision(): void
+    {
+        $typeName = $this->getTypeName();
+        $columnType = $this->getPostgresTypeName();
+
+        $this->runDbalBindingRoundTripExpectingDifferentRetrievedValue(
+            $typeName,
+            $columnType,
+            $this->getValueBeyondTheTypePrecision(),
+            $this->getValueRoundedToTheTypePrecision(),
+        );
+    }
+
+    abstract protected function getValueBeyondTheTypePrecision(): mixed;
+
+    abstract protected function getValueRoundedToTheTypePrecision(): mixed;
+
+    #[Test]
+    public function rejects_value_exceeding_the_type_range(): void
+    {
+        $this->expectException(DriverException::class);
+
+        $typeName = $this->getTypeName();
+        $columnType = $this->getPostgresTypeName();
+
+        $this->runDbalBindingRoundTrip($typeName, $columnType, $this->getValueExceedingTheTypeRange());
+    }
+
+    abstract protected function getValueExceedingTheTypeRange(): mixed;
 }

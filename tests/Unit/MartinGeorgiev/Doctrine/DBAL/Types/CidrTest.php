@@ -10,21 +10,21 @@ use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidCidrForDatabaseExceptio
 use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidCidrForPHPException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 final class CidrTest extends TestCase
 {
     /**
-     * @var AbstractPlatform&MockObject
+     * @var AbstractPlatform&Stub
      */
-    private MockObject $platform;
+    private Stub $platform;
 
     private Cidr $fixture;
 
     protected function setUp(): void
     {
-        $this->platform = $this->createMock(AbstractPlatform::class);
+        $this->platform = $this->createStub(AbstractPlatform::class);
         $this->fixture = new Cidr();
     }
 
@@ -63,8 +63,8 @@ final class CidrTest extends TestCase
                 'postgresValue' => '192.168.0.0/24',
             ],
             'IPv4 CIDR with min netmask' => [
-                'phpValue' => '10.0.0.0/0',
-                'postgresValue' => '10.0.0.0/0',
+                'phpValue' => '0.0.0.0/0',
+                'postgresValue' => '0.0.0.0/0',
             ],
             'IPv4 CIDR with max netmask' => [
                 'phpValue' => '172.16.0.0/32',
@@ -75,8 +75,8 @@ final class CidrTest extends TestCase
                 'postgresValue' => '2001:db8::/32',
             ],
             'IPv6 CIDR with min netmask' => [
-                'phpValue' => 'fe80::/0',
-                'postgresValue' => 'fe80::/0',
+                'phpValue' => '::/0',
+                'postgresValue' => '::/0',
             ],
             'IPv6 CIDR with max netmask' => [
                 'phpValue' => '2001:db8::/128',
@@ -97,7 +97,7 @@ final class CidrTest extends TestCase
     #[Test]
     public function throws_exception_for_invalid_database_value_inputs(mixed $phpValue): void
     {
-        $this->expectException(InvalidCidrForPHPException::class);
+        $this->expectException(InvalidCidrForDatabaseException::class);
         $this->fixture->convertToDatabaseValue($phpValue, $this->platform);
     }
 
@@ -115,20 +115,54 @@ final class CidrTest extends TestCase
             'malformed CIDR with spaces' => ['192.168.0.0 / 24'],
             'invalid IPv4 address' => ['256.256.256.0/24'],
             'invalid IPv6 address' => ['2001:xyz::/32'],
+            'IPv4 host bits set right of the netmask' => ['192.168.1.1/24'],
+            'IPv6 host bits set right of the netmask' => ['2001:db8::1/32'],
             'IPv4 invalid netmask low' => ['192.168.0.0/-1'],
             'IPv4 invalid netmask high' => ['192.168.0.0/33'],
             'IPv6 invalid netmask low' => ['2001:db8::/-1'],
             'IPv6 invalid netmask high' => ['2001:db8::/129'],
             'CIDR without netmask' => ['192.168.0.0/'],
             'CIDR with non-numeric netmask' => ['192.168.0.0/xyz'],
+            'triple segment IPv4 CIDR' => ['192.168.0.0/24/24'],
+            'triple segment IPv6 CIDR' => ['2001:db8::/32/32'],
+            'decimal netmask' => ['192.168.0.0/24.5'],
+            'signed netmask' => ['192.168.0.0/+24'],
+            'scientific notation netmask' => ['192.168.0.0/1e1'],
+            'netmask with leading space' => ['192.168.0.0/ 24'],
+            'netmask with trailing space' => ['192.168.0.0/24 '],
         ];
+    }
+
+    /**
+     * The leading-zero pattern tries every split of such a run until PCRE's backtrack limit stops it, which costs
+     * milliseconds per value and leaves that error behind. A value that is not digits and dots never needs the pattern.
+     */
+    #[Test]
+    public function throws_exception_for_a_long_run_of_zeros_without_exhausting_pcre(): void
+    {
+        /*
+         * preg_last_error() reports the last PCRE call anywhere in the process, so start from a clean one
+         *
+         * @phpstan-ignore-next-line
+         */
+        \preg_match('/^/', '');
+        $thrown = null;
+
+        try {
+            $this->fixture->convertToDatabaseValue(\str_repeat('0', 10_000).'x/24', $this->platform);
+        } catch (InvalidCidrForDatabaseException $invalidCidrForDatabaseException) {
+            $thrown = $invalidCidrForDatabaseException;
+        }
+
+        $this->assertInstanceOf(InvalidCidrForDatabaseException::class, $thrown);
+        $this->assertSame(\PREG_NO_ERROR, \preg_last_error());
     }
 
     #[DataProvider('provideInvalidPHPValueInputs')]
     #[Test]
     public function throws_exception_for_invalid_php_value_inputs(mixed $dbValue): void
     {
-        $this->expectException(InvalidCidrForDatabaseException::class);
+        $this->expectException(InvalidCidrForPHPException::class);
         $this->fixture->convertToPHPValue($dbValue, $this->platform);
     }
 

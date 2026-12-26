@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\MartinGeorgiev\Doctrine\DBAL\Types;
 
+use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidIntegerArrayItemForDatabaseException;
 use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidIntegerArrayItemForPHPException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -13,6 +14,11 @@ abstract class BaseIntegerArrayTestCase extends BaseNumericArrayTestCase
     protected static function getInvalidItemException(): string
     {
         return InvalidIntegerArrayItemForPHPException::class;
+    }
+
+    protected static function getInvalidDatabaseItemException(): string
+    {
+        return InvalidIntegerArrayItemForDatabaseException::class;
     }
 
     /**
@@ -38,6 +44,31 @@ abstract class BaseIntegerArrayTestCase extends BaseNumericArrayTestCase
             'scientific notation' => ['1e2'],
             'hex notation' => ['0xFF'],
             'alphanumeric' => ['123abc'],
+        ]);
+    }
+
+    /**
+     * @return array<string, array{phpValue: array<int, float|int|null>|null, postgresValue: string|null}>
+     */
+    public static function provideValidTransformations(): array
+    {
+        return \array_merge(parent::provideValidTransformations(), [
+            'plain values' => [
+                'phpValue' => [1, 2, 3],
+                'postgresValue' => '{1,2,3}',
+            ],
+            'null between two values' => [
+                'phpValue' => [1, null, 3],
+                'postgresValue' => '{1,NULL,3}',
+            ],
+            'null as the first element' => [
+                'phpValue' => [null, 2],
+                'postgresValue' => '{NULL,2}',
+            ],
+            'null as the last element' => [
+                'phpValue' => [1, null],
+                'postgresValue' => '{1,NULL}',
+            ],
         ]);
     }
 

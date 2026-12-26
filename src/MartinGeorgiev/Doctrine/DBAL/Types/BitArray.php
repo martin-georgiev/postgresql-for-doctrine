@@ -9,7 +9,6 @@ use MartinGeorgiev\Doctrine\DBAL\Type;
 use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidBitArrayItemForDatabaseException;
 use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidBitArrayItemForPHPException;
 use MartinGeorgiev\Doctrine\DBAL\Types\Traits\BitValidationTrait;
-use MartinGeorgiev\Utils\PostgresArrayToPHPArrayTransformer;
 
 /**
  * Implementation of PostgreSQL BIT[] data type.
@@ -39,11 +38,6 @@ class BitArray extends BaseStringArray
         return \strtoupper(self::TYPE_NAME);
     }
 
-    protected function transformPostgresArrayToPHPArray(string $postgresArray): array
-    {
-        return PostgresArrayToPHPArrayTransformer::transformPostgresArrayToPHPArray($postgresArray, true);
-    }
-
     public function isValidArrayItemForDatabase(mixed $item): bool
     {
         if ($item === null) {
@@ -59,7 +53,7 @@ class BitArray extends BaseStringArray
 
     public function transformArrayItemForPHP(mixed $item): ?string
     {
-        if ($item === null || $item === 'NULL') {
+        if ($item === null) {
             return null;
         }
 
@@ -72,9 +66,9 @@ class BitArray extends BaseStringArray
         return $result;
     }
 
-    protected function createInvalidTypeExceptionForPHP(mixed $item): InvalidBitArrayItemForPHPException
+    protected function throwInvalidTypeExceptionForPHP(mixed $item): never
     {
-        return InvalidBitArrayItemForPHPException::forInvalidType($item);
+        throw InvalidBitArrayItemForPHPException::forInvalidType($item);
     }
 
     protected function throwInvalidTypeException(mixed $value): never

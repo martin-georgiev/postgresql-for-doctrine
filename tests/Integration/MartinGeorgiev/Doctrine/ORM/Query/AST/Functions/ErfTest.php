@@ -23,18 +23,18 @@ final class ErfTest extends NumericTestCase
     }
 
     #[Test]
-    public function calculates_erf_of_literal(): void
+    public function returns_the_error_function_from_a_numeric_literal(): void
     {
         $dql = 'SELECT ERF(1.0) as result FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsNumerics n WHERE n.id = 1';
         $result = $this->executeDqlQuery($dql);
-        $this->assertEqualsWithDelta(0.8427, $result[0]['result'], 0.0001);
+        $this->assertEquals(0.8427007929497149, $result[0]['result']);
     }
 
     #[Test]
-    public function calculates_erf_with_entity_property(): void
+    public function returns_the_error_function_from_an_entity_field(): void
     {
         $dql = 'SELECT ERF(n.decimal1) as result FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsNumerics n WHERE n.id = 1';
         $result = $this->executeDqlQuery($dql);
-        $this->assertEqualsWithDelta(1.0, $result[0]['result'], 0.0001);
+        $this->assertEquals(1.0, $result[0]['result']);
     }
 }

@@ -17,7 +17,7 @@ Source of truth for tested versions: `.github/workflows/integration-tests.yml`.
 Version-number format: `XXYYZZ` (e.g. `180000` = PostgreSQL 18.0.0; `30500` = PostGIS 3.5.0).
 
 ```php
-// ✓ Add check — CI tests PostGIS 3.4, 3.5, 3.6 but ST_HasM requires 3.5+
+// ✓ Add check — CI's oldest PostGIS is 3.4 but ST_HasM requires 3.5+
 protected function setUp(): void
 {
     parent::setUp();
@@ -27,6 +27,79 @@ protected function setUp(): void
 // ❌ Don't add check — all tested versions (3.4+) support ST_LineExtend
 ```
 
+## Integration Tests Cover Our Call, Not PostgreSQL's Behaviour
+
+An integration test proves the DQL function reaches PostgreSQL and the result hydrates. What PostgreSQL then does with the value is PostgreSQL's contract, already tested upstream.
+
+**Every function owes two tests, and they are the minimum:**
+
+1. a **literal** — the function applied to a string the DQL itself spells, proving the argument parses
+2. an **entity field** — the function applied to a recorded column, proving a stored value binds and hydrates
+
+Beyond those two, add a test only for another **arity**. A test that just changes the input geometry, the index or the row repeats a call already covered and asserts a PostgreSQL rule instead of ours.
+
+Both halves take the **same verb from the table in `test-naming-patterns.md`** and name the same subject — only the source differs. Two verbs for one assertion is a naming difference dressed as a behavioural one.
+
+```php
+// ✓ The two halves every function owes — one verb, one subject, two sources
+returns_the_first_vertex_from_a_wkt_literal()    // ST_ASTEXT(ST_STARTPOINT('LINESTRING(0 0,1 1,2 2)'))
+returns_the_first_vertex_from_an_entity_field()  // ST_ASTEXT(ST_STARTPOINT(g.geometry1))
+
+// ❌ Same assertion, two verbs
+parses_the_first_vertex_from_a_wkt_literal()
+returns_the_first_vertex_of_an_entity_field()
+
+// ❌ One arity, and the second asserts a PostGIS rule
+returns_first_vertex_of_linestring()
+returns_first_vertex_of_polygon_ring()
+
+// ❌ Same — null for an out-of-range index is PostGIS's rule
+returns_null_for_out_of_range_index()
+```
+
+**The literal half keeps an entity field when the function takes more than one argument.** With every operand a literal, `FROM … WHERE g.id = N` contributes nothing — the query answers the same for any row, and the filter only looks like it matters.
+
+```php
+// ❌ both operands literal — the fixture row is decorative
+BOUNDING_BOX_DISTANCE('POLYGON((0 0, 2 0, 2 2, 0 2, 0 0))', 'POLYGON((1 1, 3 1, 3 3, 1 3, 1 1))')
+
+// ✓ the row is load-bearing and the literal still proves literal parsing
+GEOMETRY_DISTANCE(g.geometry1, 'SRID=4326;POINT(1 1)')
+GEOMETRY_DISTANCE(g.geometry1, g.geometry2)
+```
+
+A single-argument function has no mixed form, so an all-literal call is its only literal test; there the `WHERE` just limits the result to one row.
+
+A third test earns its place only on another arity, and takes `<verb>_the_<subject>_with_<argument>` — the pair's verb and subject, then the extra argument itself, never its value or the outcome.
+
+```php
+// ❌ names the input's shape, or the result
+returns_buffered_point_with_quad_segs_parameter()
+returns_inner_hull_contained_by_original()
+
+// ✓ same family as the pair, distinguished by the argument
+returns_the_buffered_geometry_with_quad_segs()
+returns_the_simplified_hull_with_is_outer()
+```
+
+Reach the function directly. Nest a helper only to build an input the fixtures do not hold:
+
+```php
+// ❌ Four deep to reach one function
+ST_X(ST_STARTPOINT(ST_GEOMETRYN(ST_COLLECT(g.geometry1, g.geometry2), 1)))
+
+// ✓ A literal says what the input is. A bare WKT string needs no ST_GEOMFROMTEXT -
+//   PostgreSQL casts unknown to geometry, and PostGIS ships text overloads
+ST_ASTEXT(ST_GEOMETRYN('MULTIPOINT((1 2),(3 4))', 1))
+
+// ✓ ST_COLLECT earns its place — no fixture column holds a collection
+ST_ASTEXT(ST_GEOMETRYN(ST_COLLECT(g.geometry1, g.geometry2), 1))
+```
+
+A bare literal arrives as `unknown`, so an **overloaded** operator can bind the wrong one and still pass. `'POINT(0 0)' ~ 'POINT(1 1)'` binds `textregexeq`, not `geometry_contains`. Type one operand, or make the class a documented exemption.
+
+Assert a computed geometry only after checking the value is identical on the oldest and newest PostGIS in `.github/workflows/integration-tests.yml`.
+
 ## Run Targeted Tests After Code Changes
 
 **Required**: Filter to the affected test class/method instead of running the whole suite.
@@ -35,15 +108,15 @@ protected function setUp(): void
 bin/phpunit --filter "ST_HasZ" --configuration ci/phpunit/config-integration.xml
 ```
 
-Use `composer test:unit` / `composer test:integration` only when full-suite coverage is genuinely needed.
+Use `composer run-unit-tests` / `composer run-integration-tests` only when full-suite coverage is genuinely needed.
 
 ## Iteration Limit on Test Failures
 
 **Rule**: Maximum **3 attempts** to fix a failing test by modifying implementation code. After 3 failures, stop and ask the user. Prevents trial-and-error debt.
 
-## DBAL Types: `getSQLDeclaration()` Is Not Tested by Integration Tests
+## DBAL Types: Parameterized `getSQLDeclaration()` Needs Its Own Tests
 
-Integration tests create tables with raw SQL and **never call `getSQLDeclaration()`**. A type that emits `VECTOR` instead of `VECTOR(1024)` is invisible to them.
+The DBAL type integration tests create their column from `getSQLDeclaration()`, but with no parameters unless the test overrides `getFieldDeclaration()`. Without that override, a type that emits `VECTOR` instead of `VECTOR(1024)` is invisible to them.
 
 **Required**: Every DBAL type that maps to a parameterized PostgreSQL type provides a proper SQL declaration AND unit tests for it.
 
@@ -57,7 +130,8 @@ Common PostgreSQL parameterization patterns:
 | `TYPE(subtype, srid)` — PostGIS | `GEOMETRY(type, srid)`, `GEOGRAPHY(type, srid)` |
 
 - **`TYPE(n)` cases**: use `LengthAwareSQLDeclarationTrait` (`src/.../Types/Traits/`) — it reads `fieldDeclaration['length']` and fulfills the override requirement without writing the method manually.
-- **Other parameterizations** (precision/scale, SRID, etc.): override `getSQLDeclaration()` directly and read the appropriate `$fieldDeclaration` keys (`'precision'`, `'scale'`, `'srid'`, etc.).
+- **PostGIS subtype and SRID**: use `SpatialColumnOptionsSQLDeclarationTrait` — it reads the `geometry_type` and `srid` keys. `BaseSpatialType` and `SpatialDataArray` already do.
+- **Other parameterizations** (precision/scale, etc.): override `getSQLDeclaration()` directly and read the appropriate `$fieldDeclaration` keys (`'precision'`, `'scale'`, etc.).
 
 Required unit tests for any override:
 1. No parameters → bare type name
@@ -102,7 +176,7 @@ $this->assertStringContainsString('LINESTRING', $result[0]['result']);
 private function insertSpecialData(): void { $this->connection->executeStatement('INSERT ...'); }
 
 // ✓ Correct — references central fixture by ID
-$this->runDqlQuery('... WHERE e.id = 4');
+$this->executeDqlQuery('... WHERE e.id = 4');
 ```
 
 ## Fixture Data: Resilient to Growth

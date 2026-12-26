@@ -8,23 +8,26 @@ use Doctrine\DBAL\Platforms\AbstractPlatform;
 use MartinGeorgiev\Doctrine\DBAL\Types\BaseNetworkTypeArray;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 final class BaseNetworkTypeArrayTest extends TestCase
 {
     /**
-     * @var AbstractPlatform&MockObject
+     * @var AbstractPlatform&Stub
      */
-    private MockObject $platform;
+    private Stub $platform;
 
     private BaseNetworkTypeArray $fixture;
 
     protected function setUp(): void
     {
-        $this->platform = $this->createMock(AbstractPlatform::class);
+        $this->platform = $this->createStub(AbstractPlatform::class);
         // Create a concrete implementation of the abstract class for testing
         $this->fixture = new class extends BaseNetworkTypeArray {
+            /**
+             * @var string
+             */
             protected const TYPE_NAME = 'test_network_array';
 
             protected function isValidNetworkAddress(string $value): bool
@@ -62,6 +65,9 @@ final class BaseNetworkTypeArrayTest extends TestCase
         $this->assertSame($phpValue, $this->fixture->convertToPHPValue($postgresValue, $this->platform));
     }
 
+    /**
+     * @return array<string, array{phpValue: array<string|null>|null, postgresValue: string|null}>
+     */
     public static function provideValidTransformations(): array
     {
         return [
@@ -74,8 +80,8 @@ final class BaseNetworkTypeArrayTest extends TestCase
                 'postgresValue' => '{}',
             ],
             'valid array' => [
-                'phpValue' => ['valid_address', 'valid_address'],
-                'postgresValue' => '{"valid_address","valid_address"}',
+                'phpValue' => ['valid_address', null, 'valid_address'],
+                'postgresValue' => '{"valid_address",NULL,"valid_address"}',
             ],
         ];
     }
@@ -97,6 +103,9 @@ final class BaseNetworkTypeArrayTest extends TestCase
         $this->fixture->transformArrayItemForPHP($arrayItem);
     }
 
+    /**
+     * @return array<string, array{arrayItem: mixed, exceptionMessage: string}>
+     */
     public static function provideInvalidValues(): array
     {
         return [
@@ -105,7 +114,7 @@ final class BaseNetworkTypeArrayTest extends TestCase
                 'exceptionMessage' => 'Invalid type',
             ],
             'invalid format' => [
-                'arrayItem' => '"invalid_address"',
+                'arrayItem' => 'invalid_address',
                 'exceptionMessage' => 'Invalid format',
             ],
         ];
@@ -114,6 +123,6 @@ final class BaseNetworkTypeArrayTest extends TestCase
     #[Test]
     public function converts_array_item_for_php_with_valid_string(): void
     {
-        $this->assertSame('valid_address', $this->fixture->transformArrayItemForPHP('"valid_address"'));
+        $this->assertSame('valid_address', $this->fixture->transformArrayItemForPHP('valid_address'));
     }
 }

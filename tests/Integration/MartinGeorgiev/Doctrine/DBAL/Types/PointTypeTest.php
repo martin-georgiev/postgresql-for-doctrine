@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\DBAL\Types;
 
-use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidPointForPHPException;
+use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidPointForDatabaseException;
 use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Point as PointValueObject;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -60,13 +60,40 @@ final class PointTypeTest extends TestCase
             'negative coordinates' => [new PointValueObject(-10.5, -20.75)],
             'high precision' => [new PointValueObject(123.456789, -987.654321)],
             'integer coordinates' => [new PointValueObject(100, 200)],
+            'infinite coordinates' => [new PointValueObject(\INF, -\INF)],
+        ];
+    }
+
+    #[DataProvider('provideNanCoordinates')]
+    #[Test]
+    public function roundtrips_nan_coordinate(PointValueObject $pointValueObject): void
+    {
+        $typeName = $this->getTypeName();
+        $columnType = $this->getPostgresTypeName();
+
+        $this->runDbalBindingRoundTripAssertingRepresentation($typeName, $columnType, $pointValueObject);
+    }
+
+    /**
+     * NaN never equals itself, so these cannot live in provideValidTransformations() — the round-trip there compares
+     * value objects, while these are asserted on the emitted representation.
+     *
+     * @return array<string, array{PointValueObject}>
+     */
+    public static function provideNanCoordinates(): array
+    {
+        return [
+            'nan x' => [new PointValueObject(\NAN, 1.0)],
+            'nan y' => [new PointValueObject(1.0, \NAN)],
+            'both nan' => [new PointValueObject(\NAN, \NAN)],
+            'nan with infinity' => [new PointValueObject(\NAN, \INF)],
         ];
     }
 
     #[Test]
     public function rejects_string_instead_of_value_object(): void
     {
-        $this->expectException(InvalidPointForPHPException::class);
+        $this->expectException(InvalidPointForDatabaseException::class);
 
         $typeName = $this->getTypeName();
         $columnType = $this->getPostgresTypeName();

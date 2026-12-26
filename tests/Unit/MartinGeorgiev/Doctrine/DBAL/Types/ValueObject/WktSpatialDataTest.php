@@ -16,9 +16,9 @@ final class WktSpatialDataTest extends TestCase
 {
     #[DataProvider('provideValidWkt')]
     #[Test]
-    public function parses_from_wkt(string $wkt, string $expectedType, ?int $expectedSrid): void
+    public function parses_from_string(string $wkt, string $expectedType, ?int $expectedSrid): void
     {
-        $wktSpatialData = WktSpatialData::fromWkt($wkt);
+        $wktSpatialData = WktSpatialData::fromString($wkt);
 
         $this->assertSame(GeometryType::from($expectedType), $wktSpatialData->getGeometryType());
         $this->assertSame($expectedSrid, $wktSpatialData->getSrid());
@@ -62,6 +62,27 @@ final class WktSpatialDataTest extends TestCase
             'circular geometry with srid' => ['SRID=4326;CIRCULARSTRING(0 0, 1 1, 2 0)', 'CIRCULARSTRING', 4326],
             'polygon with holes' => ['POLYGON((0 0, 0 3, 3 3, 3 0, 0 0), (1 1, 1 2, 2 2, 2 1, 1 1))', 'POLYGON', null],
             'complex geometrycollection' => ['GEOMETRYCOLLECTION(POINT(1 2), MULTILINESTRING((0 0, 1 1), (2 2, 3 3)), POLYGON((0 0, 0 1, 1 1, 1 0, 0 0)))', 'GEOMETRYCOLLECTION', null],
+            // EMPTY forms, as emitted by ST_AsText() for every geometry type this library supports
+            'point empty' => ['POINT EMPTY', 'POINT', null],
+            'linestring empty' => ['LINESTRING EMPTY', 'LINESTRING', null],
+            'polygon empty' => ['POLYGON EMPTY', 'POLYGON', null],
+            'multipoint empty' => ['MULTIPOINT EMPTY', 'MULTIPOINT', null],
+            'multilinestring empty' => ['MULTILINESTRING EMPTY', 'MULTILINESTRING', null],
+            'multipolygon empty' => ['MULTIPOLYGON EMPTY', 'MULTIPOLYGON', null],
+            'geometrycollection empty' => ['GEOMETRYCOLLECTION EMPTY', 'GEOMETRYCOLLECTION', null],
+            'circularstring empty' => ['CIRCULARSTRING EMPTY', 'CIRCULARSTRING', null],
+            'compoundcurve empty' => ['COMPOUNDCURVE EMPTY', 'COMPOUNDCURVE', null],
+            'curvepolygon empty' => ['CURVEPOLYGON EMPTY', 'CURVEPOLYGON', null],
+            'multicurve empty' => ['MULTICURVE EMPTY', 'MULTICURVE', null],
+            'multisurface empty' => ['MULTISURFACE EMPTY', 'MULTISURFACE', null],
+            'polyhedralsurface empty' => ['POLYHEDRALSURFACE EMPTY', 'POLYHEDRALSURFACE', null],
+            'tin empty' => ['TIN EMPTY', 'TIN', null],
+            'triangle empty' => ['TRIANGLE EMPTY', 'TRIANGLE', null],
+            'point empty with srid' => ['SRID=4326;POINT EMPTY', 'POINT', 4326],
+            'point z empty' => ['POINT Z EMPTY', 'POINT', null],
+            'point m empty' => ['POINT M EMPTY', 'POINT', null],
+            'point zm empty' => ['POINT ZM EMPTY', 'POINT', null],
+            'point z empty with srid' => ['SRID=4326;POINT Z EMPTY', 'POINT', 4326],
         ];
     }
 
@@ -69,7 +90,7 @@ final class WktSpatialDataTest extends TestCase
     #[Test]
     public function extracts_dimensional_modifier(string $wkt, ?DimensionalModifier $dimensionalModifier): void
     {
-        $wktSpatialData = WktSpatialData::fromWkt($wkt);
+        $wktSpatialData = WktSpatialData::fromString($wkt);
 
         $this->assertSame($dimensionalModifier, $wktSpatialData->getDimensionalModifier());
     }
@@ -107,6 +128,9 @@ final class WktSpatialDataTest extends TestCase
             // Complex SRID combinations with dimensional modifiers
             'complex geometry with srid and z' => ['SRID=4326;MULTIPOLYGON Z(((0 0 0, 0 1 0, 1 1 0, 1 0 0, 0 0 0)), ((2 2 0, 2 3 0, 3 3 0, 3 2 0, 2 2 0)))', DimensionalModifier::Z],
             'circular geometry with srid and m' => ['SRID=4326;CIRCULARSTRING M(0 0 1, 1 1 2, 2 0 1)', DimensionalModifier::M],
+            'point z empty' => ['POINT Z EMPTY', DimensionalModifier::Z],
+            'point m empty' => ['POINT M EMPTY', DimensionalModifier::M],
+            'point zm empty' => ['POINT ZM EMPTY', DimensionalModifier::ZM],
         ];
     }
 
@@ -115,7 +139,7 @@ final class WktSpatialDataTest extends TestCase
     public function throws_exception_for_invalid_wkt(string $invalidWkt): void
     {
         $this->expectException(InvalidWktSpatialDataException::class);
-        WktSpatialData::fromWkt($invalidWkt);
+        WktSpatialData::fromString($invalidWkt);
     }
 
     /**
@@ -131,6 +155,32 @@ final class WktSpatialDataTest extends TestCase
             'invalid format' => ['INVALID_WKT'],
             'unsupported geometry type' => ['UNSUPPORTED(1 2)'],
             'whitespace-only coordinates' => ['POINT(   )'],
+            'missing space before empty' => ['POINTEMPTY'],
+            'glued and spaced modifier' => ['POINTZ M(1 2 3)'],
+            'glued modifier on an unknown type' => ['CIRCLEZ(1 2 3)'],
+        ];
+    }
+
+    #[DataProvider('provideGluedDimensionalModifierWkt')]
+    #[Test]
+    public function normalizes_glued_dimensional_modifier(string $wkt, string $expectedWkt): void
+    {
+        $this->assertSame($expectedWkt, (string) WktSpatialData::fromString($wkt));
+    }
+
+    /**
+     * @return array<string, array{wkt: string, expectedWkt: string}>
+     */
+    public static function provideGluedDimensionalModifierWkt(): array
+    {
+        return [
+            'point z' => ['wkt' => 'POINTZ(1 2 3)', 'expectedWkt' => 'POINT Z(1 2 3)'],
+            'point m' => ['wkt' => 'POINTM(1 2 3)', 'expectedWkt' => 'POINT M(1 2 3)'],
+            'point zm' => ['wkt' => 'POINTZM(1 2 3 4)', 'expectedWkt' => 'POINT ZM(1 2 3 4)'],
+            'linestring m' => ['wkt' => 'LINESTRINGM(0 0 1, 1 1 2)', 'expectedWkt' => 'LINESTRING M(0 0 1, 1 1 2)'],
+            'polygon zm' => ['wkt' => 'POLYGONZM((0 0 0 1, 0 1 0 1, 1 1 0 1, 0 0 0 1))', 'expectedWkt' => 'POLYGON ZM((0 0 0 1, 0 1 0 1, 1 1 0 1, 0 0 0 1))'],
+            'point m with srid' => ['wkt' => 'SRID=4326;POINTM(1 2 3)', 'expectedWkt' => 'SRID=4326;POINT M(1 2 3)'],
+            'point m empty' => ['wkt' => 'POINTM EMPTY', 'expectedWkt' => 'POINT M EMPTY'],
         ];
     }
 
@@ -138,10 +188,10 @@ final class WktSpatialDataTest extends TestCase
     #[Test]
     public function preserves_dimensional_modifiers_in_round_trip(string $wkt): void
     {
-        $wktSpatialData = WktSpatialData::fromWkt($wkt);
+        $wktSpatialData = WktSpatialData::fromString($wkt);
         $output = (string) $wktSpatialData;
 
-        $this->assertSame($wkt, $output, 'Dimensional modifier should be preserved in round-trip conversion');
+        $this->assertSame($wkt, $output);
     }
 
     /**
@@ -165,6 +215,54 @@ final class WktSpatialDataTest extends TestCase
             'geometrycollection z' => ['GEOMETRYCOLLECTION Z(POINT Z(1 2 3), LINESTRING Z(0 0 1, 1 1 2))'],
             'srid with point z' => ['SRID=4326;POINT Z(-122.4194 37.7749 100)'],
             'srid with polygon zm' => ['SRID=4326;POLYGON ZM((-122.5 37.7 0 1, -122.5 37.8 0 1, -122.4 37.8 0 1, -122.4 37.7 0 1, -122.5 37.7 0 1))'],
+            'point empty' => ['POINT EMPTY'],
+            'polygon empty' => ['POLYGON EMPTY'],
+            'geometrycollection empty' => ['GEOMETRYCOLLECTION EMPTY'],
+            'point z empty' => ['POINT Z EMPTY'],
+            'point zm empty' => ['POINT ZM EMPTY'],
+            'srid with point empty' => ['SRID=4326;POINT EMPTY'],
+            'srid with point z empty' => ['SRID=4326;POINT Z EMPTY'],
+        ];
+    }
+
+    #[DataProvider('provideEmptyWkt')]
+    #[Test]
+    public function is_empty_for_empty_geometries(string $wkt): void
+    {
+        $wktSpatialData = WktSpatialData::fromString($wkt);
+
+        $this->assertTrue($wktSpatialData->isEmpty());
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function provideEmptyWkt(): array
+    {
+        return [
+            'point empty' => ['POINT EMPTY'],
+            'polygon empty' => ['POLYGON EMPTY'],
+            'point z empty with srid' => ['SRID=4326;POINT Z EMPTY'],
+        ];
+    }
+
+    #[DataProvider('provideNonEmptyWkt')]
+    #[Test]
+    public function is_not_empty_for_non_empty_geometries(string $wkt): void
+    {
+        $wktSpatialData = WktSpatialData::fromString($wkt);
+
+        $this->assertFalse($wktSpatialData->isEmpty());
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function provideNonEmptyWkt(): array
+    {
+        return [
+            'point' => ['POINT(1 2)'],
+            'polygon' => ['POLYGON((0 0, 0 1, 1 1, 1 0, 0 0))'],
         ];
     }
 
@@ -267,6 +365,8 @@ final class WktSpatialDataTest extends TestCase
             'float coordinates' => [-122.4194, 37.7749, null, 'POINT(-122.4194 37.7749)'],
             'string coordinates' => ['-122.4194', '37.7749', null, 'POINT(-122.4194 37.7749)'],
             'with srid' => [-122.4194, 37.7749, 4326, 'SRID=4326;POINT(-122.4194 37.7749)'],
+            'float coordinates needing more than 14 significant digits' => [-122.41941234567891, 37.774912345678899, null, 'POINT(-122.41941234567891 37.774912345678899)'],
+            'not a number coordinate' => [\NAN, 1, null, 'POINT(NaN 1)'],
         ];
     }
 
@@ -295,6 +395,16 @@ final class WktSpatialDataTest extends TestCase
         return [
             'simple 3d point' => [1, 2, 3, null, 'POINT Z(1 2 3)'],
             'with srid' => [-122.4194, 37.7749, 100, 4326, 'SRID=4326;POINT Z(-122.4194 37.7749 100)'],
+            'elevation needing more than 14 significant digits' => [1, 2, 100.12345678901234, null, 'POINT Z(1 2 100.12345678901234)'],
         ];
+    }
+
+    #[Test]
+    public function parses_from_wkt(): void
+    {
+        // @phpstan-ignore staticMethod.deprecated
+        $wktSpatialData = WktSpatialData::fromWkt('SRID=4326;POINT(1 2)');
+
+        $this->assertSame('SRID=4326;POINT(1 2)', (string) $wktSpatialData);
     }
 }

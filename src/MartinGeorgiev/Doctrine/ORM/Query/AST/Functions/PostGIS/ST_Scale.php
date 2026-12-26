@@ -7,7 +7,7 @@ namespace MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\BaseVariadicFunction;
 
 /**
- * Implementation of PostGIS ST_Scale() function.
+ * Implementation of PostGIS ST_Scale().
  *
  * Scales a geometry by the given factors.
  * Useful for resizing geometries while maintaining proportions.
@@ -19,12 +19,17 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\BaseVariadicFunction;
  *
  * @example Using it in DQL: "SELECT ST_SCALE(g.geometry, 2, 2) FROM Entity g"
  * @example Using it in DQL (3D): "SELECT ST_SCALE(g.geometry, 2, 2, 1) FROM Entity g"
+ * @example Using it in DQL with a geometry factor: "SELECT ST_SCALE(g.geometry, 'POINT(2 3)') FROM Entity g"
+ * @example Using it in DQL with a geometry factor and origin: "SELECT ST_SCALE(g.geometry, 'POINT(2 3)', 'POINT(1 1)') FROM Entity g"
  */
 class ST_Scale extends BaseVariadicFunction
 {
     protected function getNodeMappingPattern(): array
     {
-        return ['StringPrimary,ArithmeticPrimary,ArithmeticPrimary,ArithmeticPrimary'];
+        return [
+            'StringPrimary,SimpleArithmeticExpression,SimpleArithmeticExpression,SimpleArithmeticExpression',
+            'StringPrimary,StringPrimary,StringPrimary',
+        ];
     }
 
     protected function getFunctionName(): string
@@ -34,7 +39,7 @@ class ST_Scale extends BaseVariadicFunction
 
     protected function getMinArgumentCount(): int
     {
-        return 3;
+        return 2;
     }
 
     protected function getMaxArgumentCount(): int

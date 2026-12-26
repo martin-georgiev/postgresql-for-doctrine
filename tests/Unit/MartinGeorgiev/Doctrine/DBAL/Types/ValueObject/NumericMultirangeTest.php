@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\MartinGeorgiev\Doctrine\DBAL\Types\ValueObject;
 
+use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Exceptions\InvalidMultirangeException;
 use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\NumericMultirange;
 use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\NumericRange;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -58,6 +59,8 @@ final class NumericMultirangeTest extends TestCase
             'mixed integer and decimal' => ['{[1,5),[10.5,20.5)}', '{[1,5),[10.5,20.5)}'],
             'inclusive upper bound' => ['{[1.5,5.5]}', '{[1.5,5.5]}'],
             'exclusive lower bound' => ['{(1.5,5.5)}', '{(1.5,5.5)}'],
+            'abbreviated infinity bound' => ['{[1,inf)}', '{[1,Infinity)}'],
+            'abbreviated negative infinity bound' => ['{[-inf,1)}', '{[-Infinity,1)}'],
         ];
     }
 
@@ -65,7 +68,7 @@ final class NumericMultirangeTest extends TestCase
     #[Test]
     public function throws_on_invalid_format(string $input): void
     {
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(InvalidMultirangeException::class);
 
         NumericMultirange::fromString($input);
     }

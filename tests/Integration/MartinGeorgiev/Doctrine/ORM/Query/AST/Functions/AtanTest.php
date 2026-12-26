@@ -17,18 +17,18 @@ final class AtanTest extends NumericTestCase
     }
 
     #[Test]
-    public function calculates_atan_of_literal(): void
+    public function returns_the_arc_tangent_from_a_numeric_literal(): void
     {
         $dql = 'SELECT ATAN(1.0) as result FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsNumerics n WHERE n.id = 1';
         $result = $this->executeDqlQuery($dql);
-        $this->assertEqualsWithDelta(0.7853981, $result[0]['result'], 0.000001);
+        $this->assertEquals(0.7853981633974483, $result[0]['result']);
     }
 
     #[Test]
-    public function calculates_atan_with_entity_property(): void
+    public function returns_the_arc_tangent_from_an_entity_field(): void
     {
         $dql = 'SELECT ATAN(n.decimal1) as result FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsNumerics n WHERE n.id = 1';
         $result = $this->executeDqlQuery($dql);
-        $this->assertEqualsWithDelta(1.4758446204521, $result[0]['result'], 0.000001);
+        $this->assertEquals(1.4758446204521403, $result[0]['result']);
     }
 }

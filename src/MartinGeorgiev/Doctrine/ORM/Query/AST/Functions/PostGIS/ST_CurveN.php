@@ -7,7 +7,7 @@ namespace MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\BaseFunction;
 
 /**
- * Implementation of PostGIS ST_CurveN() function.
+ * Implementation of PostGIS ST_CurveN().
  *
  * Returns the Nth curve of a CompoundCurve or CircularString.
  * Index is 1-based.
@@ -25,6 +25,6 @@ class ST_CurveN extends BaseFunction
     {
         $this->setFunctionPrototype('ST_CurveN(%s, %s)');
         $this->addNodeMapping('StringPrimary');
-        $this->addNodeMapping('ArithmeticPrimary');
+        $this->addNodeMapping('SimpleArithmeticExpression');
     }
 }

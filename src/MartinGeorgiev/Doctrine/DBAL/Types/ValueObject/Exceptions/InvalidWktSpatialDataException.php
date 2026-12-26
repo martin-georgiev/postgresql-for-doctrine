@@ -9,15 +9,17 @@ use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\GeometryType;
 /**
  * Exception thrown when creating or manipulating WktSpatialData value objects with invalid data.
  *
- * This exception is specifically for validation errors within the WktSpatialData value object itself,
- * separate from DBAL conversion exceptions.
- *
  * @since 3.5
  *
  * @author Martin Georgiev <martin.georgiev@gmail.com>
  */
 final class InvalidWktSpatialDataException extends \InvalidArgumentException
 {
+    private static function create(string $message, mixed $value): self
+    {
+        return new self(\sprintf($message, \var_export($value, true)));
+    }
+
     public static function forEmptyWkt(): self
     {
         return new self('Empty Wkt string provided');
@@ -30,12 +32,12 @@ final class InvalidWktSpatialDataException extends \InvalidArgumentException
 
     public static function forInvalidSridValue(mixed $sridValue): self
     {
-        return new self(\sprintf('Invalid Srid value in Ewkt: %s', \var_export($sridValue, true)));
+        return self::create('Invalid Srid value in Ewkt: %s', $sridValue);
     }
 
-    public static function forInvalidWktFormat(string $wkt): self
+    public static function forInvalidFormat(string $wkt): self
     {
-        return new self(\sprintf('Invalid Wkt format: %s', \var_export($wkt, true)));
+        return self::create('Invalid Wkt format: %s', $wkt);
     }
 
     public static function forEmptyCoordinateSection(): self
@@ -45,7 +47,7 @@ final class InvalidWktSpatialDataException extends \InvalidArgumentException
 
     public static function forUnsupportedGeometryType(string $type): self
     {
-        $supportedTypes = \array_map(static fn (GeometryType $geometryType) => $geometryType->value, GeometryType::cases());
+        $supportedTypes = \array_map(static fn (GeometryType $geometryType): string => $geometryType->value, GeometryType::cases());
 
         return new self(\sprintf(
             'Unsupported geometry type: %s. Supported types: %s',

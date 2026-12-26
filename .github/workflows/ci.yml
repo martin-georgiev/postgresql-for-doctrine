@@ -18,6 +18,23 @@ permissions:
   contents: read
 
 jobs:
+  zizmor:
+    runs-on: ubuntu-latest
+    name: "Workflow Security"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Run zizmor
+        uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        with:
+          advanced-security: false
+          annotations: true
+          inputs: .github
+          online-audits: false
+          version: "1.32.0"
+
   should-run:
     runs-on: ubuntu-latest
     outputs:
@@ -44,12 +61,14 @@ jobs:
       JSCPD_REPORT: var/logs/cpd/jscpd-report.xml
 
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Set up PHP
-        uses: shivammathur/setup-php@7c071dfe9dc99bdf297fa79cb49ea005b9fcadbc # v2
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
         with:
-          php-version: '8.5'
+          php-version: '8.6'
           extensions: ctype, json, mbstring
           tools: composer
 
@@ -58,7 +77,7 @@ jobs:
 
       - name: Cache Composer packages
         id: composer-cache
-        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: vendor
           key: ${{ runner.os }}-php-${{ hashFiles('**/composer.lock') }}
@@ -70,6 +89,12 @@ jobs:
 
       - name: Check code style
         run: composer check-code-style
+
+      - name: Check documentation
+        run: composer check-docs
+
+      - name: Check test suite
+        run: composer check-test-suite
 
       - name: Check for security vulnerabilities in 3rd party dependencies
         run: composer audit
@@ -100,7 +125,7 @@ jobs:
 
       - name: Upload CPD report
         if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: cpd-report
           path: ${{ env.JSCPD_REPORT }}

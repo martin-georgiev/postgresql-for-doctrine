@@ -17,18 +17,18 @@ final class TandTest extends NumericTestCase
     }
 
     #[Test]
-    public function calculates_tand_of_literal(): void
+    public function returns_the_tangent_of_degrees_from_a_literal(): void
     {
         $dql = 'SELECT TAND(45.0) as result FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsNumerics n WHERE n.id = 1';
         $result = $this->executeDqlQuery($dql);
-        $this->assertEqualsWithDelta(1.0, $result[0]['result'], 0.000001);
+        $this->assertEquals(1.0, $result[0]['result']);
     }
 
     #[Test]
-    public function calculates_tand_with_entity_property(): void
+    public function returns_the_tangent_of_degrees_from_an_entity_field(): void
     {
         $dql = 'SELECT TAND(n.decimal1) as result FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsNumerics n WHERE n.id = 1';
         $result = $this->executeDqlQuery($dql);
-        $this->assertEqualsWithDelta(0.18533904493153, $result[0]['result'], 0.000001);
+        $this->assertEquals(0.1853390449315344, $result[0]['result']);
     }
 }

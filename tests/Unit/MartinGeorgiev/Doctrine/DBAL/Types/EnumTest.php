@@ -5,42 +5,42 @@ declare(strict_types=1);
 namespace Tests\Unit\MartinGeorgiev\Doctrine\DBAL\Types;
 
 use Doctrine\DBAL\Platforms\AbstractPlatform;
-use Fixtures\MartinGeorgiev\Doctrine\Colors;
-use Fixtures\MartinGeorgiev\Doctrine\ConcreteColorType;
+use Fixtures\MartinGeorgiev\Doctrine\ConcreteTrickyLabelType;
 use Fixtures\MartinGeorgiev\Doctrine\Sizes;
+use Fixtures\MartinGeorgiev\Doctrine\TrickyLabels;
 use MartinGeorgiev\Doctrine\DBAL\Types\Enum;
 use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidEnumForDatabaseException;
 use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidEnumForPHPException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 final class EnumTest extends TestCase
 {
     /**
-     * @var AbstractPlatform&MockObject
+     * @var AbstractPlatform&Stub
      */
-    private MockObject $platform;
+    private Stub $platform;
 
-    private ConcreteColorType $fixture;
+    private ConcreteTrickyLabelType $fixture;
 
     protected function setUp(): void
     {
-        $this->platform = $this->createMock(AbstractPlatform::class);
-        $this->fixture = new ConcreteColorType();
+        $this->platform = $this->createStub(AbstractPlatform::class);
+        $this->fixture = new ConcreteTrickyLabelType();
     }
 
     #[Test]
     public function has_name(): void
     {
-        $this->assertSame('test_color', $this->fixture->getName());
+        $this->assertSame('test_tricky_label', $this->fixture->getName());
     }
 
     #[Test]
     public function returns_sql_declaration_as_type_name(): void
     {
-        $this->assertSame('test_color', $this->fixture->getSQLDeclaration([], $this->platform));
+        $this->assertSame('test_tricky_label', $this->fixture->getSQLDeclaration([], $this->platform));
     }
 
     #[Test]
@@ -56,21 +56,21 @@ final class EnumTest extends TestCase
     }
 
     #[Test]
-    public function converts_empty_string_from_database_to_null(): void
+    public function converts_empty_string_to_the_empty_label(): void
     {
-        $this->assertNull($this->fixture->convertToPHPValue('', $this->platform));
+        $this->assertSame(TrickyLabels::EMPTY_LABEL, $this->fixture->convertToPHPValue('', $this->platform));
     }
 
     #[Test]
     public function converts_backed_enum_to_database_value(): void
     {
-        $this->assertSame('red', $this->fixture->convertToDatabaseValue(Colors::RED, $this->platform));
+        $this->assertSame('plain', $this->fixture->convertToDatabaseValue(TrickyLabels::PLAIN, $this->platform));
     }
 
     #[Test]
     public function converts_database_string_to_backed_enum(): void
     {
-        $this->assertSame(Colors::BLUE, $this->fixture->convertToPHPValue('blue', $this->platform));
+        $this->assertSame(TrickyLabels::WITH_SPACE, $this->fixture->convertToPHPValue('with space', $this->platform));
     }
 
     #[DataProvider('provideNonBackedEnumValues')]
@@ -89,8 +89,8 @@ final class EnumTest extends TestCase
     {
         return [
             'integer' => [42],
-            'string' => ['red'],
-            'array' => [['red']],
+            'string' => ['plain'],
+            'array' => [['plain']],
             'object' => [new \stdClass()],
             'boolean' => [true],
         ];
@@ -120,7 +120,7 @@ final class EnumTest extends TestCase
     {
         return [
             'integer' => [42],
-            'array' => [['red']],
+            'array' => [['plain']],
             'object' => [new \stdClass()],
             'boolean' => [true],
         ];
@@ -138,6 +138,9 @@ final class EnumTest extends TestCase
     public function throws_exception_for_non_backed_enum_class_in_php_value(): void
     {
         $type = new class extends Enum {
+            /**
+             * @var string
+             */
             protected const TYPE_NAME = 'test_non_backed';
 
             protected function getEnumClass(): string

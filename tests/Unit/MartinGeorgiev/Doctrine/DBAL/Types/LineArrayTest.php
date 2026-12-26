@@ -11,21 +11,21 @@ use MartinGeorgiev\Doctrine\DBAL\Types\LineArray;
 use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Line as LineValueObject;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 final class LineArrayTest extends TestCase
 {
     /**
-     * @var AbstractPlatform&MockObject
+     * @var AbstractPlatform&Stub
      */
-    private MockObject $platform;
+    private Stub $platform;
 
     private LineArray $fixture;
 
     protected function setUp(): void
     {
-        $this->platform = $this->createMock(AbstractPlatform::class);
+        $this->platform = $this->createStub(AbstractPlatform::class);
         $this->fixture = new LineArray();
     }
 
@@ -51,7 +51,7 @@ final class LineArrayTest extends TestCase
 
     /**
      * @return array<string, array{
-     *     phpValue: array<LineValueObject>|null,
+     *     phpValue: array<LineValueObject|null>|null,
      *     postgresValue: string|null
      * }>
      */
@@ -78,6 +78,10 @@ final class LineArrayTest extends TestCase
                 ],
                 'postgresValue' => '{"{1,0,0}","{1.5,2.5,3.5}","{-1,-2,-3}"}',
             ],
+            'array with null element' => [
+                'phpValue' => [LineValueObject::fromString('{1,0,0}'), null],
+                'postgresValue' => '{"{1,0,0}",NULL}',
+            ],
         ];
     }
 
@@ -103,6 +107,8 @@ final class LineArrayTest extends TestCase
                     'invalid',
                 ],
             ],
+            'array containing a boolean' => [[true]],
+            'array containing a plain object' => [[new \stdClass()]],
         ];
     }
 
@@ -121,6 +127,9 @@ final class LineArrayTest extends TestCase
     {
         return [
             'string instead of array' => ['string value'],
+            'integer instead of array' => [123],
+            'object instead of array' => [new \stdClass()],
+            'boolean instead of array' => [true],
         ];
     }
 
@@ -151,34 +160,30 @@ final class LineArrayTest extends TestCase
     }
 
     #[Test]
-    public function returns_empty_array_for_malformed_input(): void
-    {
-        $result1 = $this->fixture->convertToPHPValue('{}', $this->platform);
-        $result2 = $this->fixture->convertToPHPValue('{invalid}', $this->platform);
-        $result3 = $this->fixture->convertToPHPValue('{""}', $this->platform);
-
-        $this->assertSame([], $result1);
-        $this->assertSame([], $result2);
-        $this->assertSame([], $result3);
-    }
-
-    #[DataProvider('provideInvalidPHPValueTypes')]
-    #[Test]
-    public function throws_exception_for_non_string_inputs_to_database_conversion(mixed $value): void
+    public function throws_exception_for_non_string_item_from_database(): void
     {
         $this->expectException(InvalidLineArrayItemForPHPException::class);
-        $this->fixture->convertToDatabaseValue($value, $this->platform); // @phpstan-ignore-line
+        $this->fixture->transformArrayItemForPHP(123);
+    }
+
+    #[DataProvider('provideMalformedInputs')]
+    #[Test]
+    public function throws_exception_for_malformed_array_literal(string $postgresValue): void
+    {
+        $this->expectException(InvalidLineArrayItemForPHPException::class);
+
+        $this->fixture->convertToPHPValue($postgresValue, $this->platform);
     }
 
     /**
-     * @return array<string, array{mixed}>
+     * @return array<string, array{string}>
      */
-    public static function provideInvalidPHPValueTypes(): array
+    public static function provideMalformedInputs(): array
     {
         return [
-            'integer' => [123],
-            'object' => [new \stdClass()],
-            'boolean' => [true],
+            'unparsable item' => ['{invalid}'],
+            'quoted empty item' => ['{""}'],
+            'not an array literal' => ['not-an-array'],
         ];
     }
 
@@ -187,36 +192,6 @@ final class LineArrayTest extends TestCase
     {
         $this->expectException(InvalidLineArrayItemForPHPException::class);
         $this->fixture->transformArrayItemForPHP('(invalid,line)');
-    }
-
-    #[Test]
-    public function throws_exception_for_malformed_line_strings_in_database(): void
-    {
-        $this->expectException(InvalidLineArrayItemForPHPException::class);
-        $this->fixture->convertToPHPValue('{"(invalid,line)"}', $this->platform);
-    }
-
-    #[DataProvider('provideInvalidLineArrayItems')]
-    #[Test]
-    public function throws_exception_for_invalid_line_array_items(array $invalidArray): void
-    {
-        $this->expectException(InvalidLineArrayItemForDatabaseException::class);
-
-        $this->fixture->convertToDatabaseValue($invalidArray, $this->platform);
-    }
-
-    /**
-     * @return array<string, array{array}>
-     */
-    public static function provideInvalidLineArrayItems(): array
-    {
-        return [
-            'integer item' => [[123]],
-            'string item' => [['not-a-line']],
-            'boolean item' => [[true]],
-            'object item' => [[new \stdClass()]],
-            'mixed invalid items' => [[123, 'not-a-line', true]],
-        ];
     }
 
     #[DataProvider('provideValidArrayItemsForDatabase')]
@@ -235,6 +210,7 @@ final class LineArrayTest extends TestCase
             'standard line' => [LineValueObject::fromString('{1,0,0}')],
             'decimal values' => [LineValueObject::fromString('{1.5,2.5,3.5}')],
             'negative coefficients' => [LineValueObject::fromString('{-1,-2,-3}')],
+            'null' => [null],
         ];
     }
 
@@ -254,7 +230,6 @@ final class LineArrayTest extends TestCase
             'string line format' => ['{1,0,0}'],
             'invalid string' => ['invalid'],
             'integer' => [123],
-            'null' => [null],
             'empty string' => [''],
             'boolean' => [true],
         ];

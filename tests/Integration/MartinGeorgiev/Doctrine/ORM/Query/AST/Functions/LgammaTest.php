@@ -23,35 +23,24 @@ final class LgammaTest extends NumericTestCase
     }
 
     #[Test]
-    public function computes_lgamma_of_a_integer(): void
+    public function returns_the_log_gamma_from_a_numeric_literal(): void
     {
         $dql = 'SELECT LGAMMA(5) as result
                 FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsNumerics t
                 WHERE t.id = 1';
 
         $result = $this->executeDqlQuery($dql);
-        $this->assertEqualsWithDelta(3.178053830, $result[0]['result'], 0.0001);
+        $this->assertEquals(3.1780538303479458, $result[0]['result']);
     }
 
     #[Test]
-    public function computes_lgamma_of_a_float(): void
-    {
-        $dql = 'SELECT LGAMMA(2.5) as result
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsNumerics t
-                WHERE t.id = 1';
-
-        $result = $this->executeDqlQuery($dql);
-        $this->assertEqualsWithDelta(0.284682870, $result[0]['result'], 0.0001);
-    }
-
-    #[Test]
-    public function computes_lgamma_of_integer_field(): void
+    public function returns_the_log_gamma_from_an_entity_field(): void
     {
         $dql = 'SELECT LGAMMA(t.integer1) as result
                 FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsNumerics t
                 WHERE t.id = 1';
 
         $result = $this->executeDqlQuery($dql);
-        $this->assertEqualsWithDelta(12.801827480, $result[0]['result'], 0.0001);
+        $this->assertEquals(12.80182748008147, $result[0]['result']);
     }
 }

@@ -11,21 +11,21 @@ use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidCircleArrayItemForPHPEx
 use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Circle as CircleValueObject;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 final class CircleArrayTest extends TestCase
 {
     /**
-     * @var AbstractPlatform&MockObject
+     * @var AbstractPlatform&Stub
      */
-    private MockObject $platform;
+    private Stub $platform;
 
     private CircleArray $fixture;
 
     protected function setUp(): void
     {
-        $this->platform = $this->createMock(AbstractPlatform::class);
+        $this->platform = $this->createStub(AbstractPlatform::class);
         $this->fixture = new CircleArray();
     }
 
@@ -51,7 +51,7 @@ final class CircleArrayTest extends TestCase
 
     /**
      * @return array<string, array{
-     *     phpValue: array<CircleValueObject>|null,
+     *     phpValue: array<CircleValueObject|null>|null,
      *     postgresValue: string|null
      * }>
      */
@@ -78,6 +78,10 @@ final class CircleArrayTest extends TestCase
                 ],
                 'postgresValue' => '{"<(0,0),1>","<(1.5,2.5),3.5>","<(-10,-20),5>"}',
             ],
+            'array with null element' => [
+                'phpValue' => [CircleValueObject::fromString('<(0,0),1>'), null],
+                'postgresValue' => '{"<(0,0),1>",NULL}',
+            ],
         ];
     }
 
@@ -103,6 +107,8 @@ final class CircleArrayTest extends TestCase
                     'invalid',
                 ],
             ],
+            'array containing a boolean' => [[true]],
+            'array containing a plain object' => [[new \stdClass()]],
         ];
     }
 
@@ -121,6 +127,9 @@ final class CircleArrayTest extends TestCase
     {
         return [
             'string instead of array' => ['string value'],
+            'integer instead of array' => [123],
+            'object instead of array' => [new \stdClass()],
+            'boolean instead of array' => [true],
         ];
     }
 
@@ -151,34 +160,30 @@ final class CircleArrayTest extends TestCase
     }
 
     #[Test]
-    public function returns_empty_array_for_malformed_input(): void
-    {
-        $result1 = $this->fixture->convertToPHPValue('{}', $this->platform);
-        $result2 = $this->fixture->convertToPHPValue('{invalid}', $this->platform);
-        $result3 = $this->fixture->convertToPHPValue('{""}', $this->platform);
-
-        $this->assertSame([], $result1);
-        $this->assertSame([], $result2);
-        $this->assertSame([], $result3);
-    }
-
-    #[DataProvider('provideInvalidPHPValueTypes')]
-    #[Test]
-    public function throws_exception_for_non_string_inputs_to_database_conversion(mixed $value): void
+    public function throws_exception_for_non_string_item_from_database(): void
     {
         $this->expectException(InvalidCircleArrayItemForPHPException::class);
-        $this->fixture->convertToDatabaseValue($value, $this->platform); // @phpstan-ignore-line
+        $this->fixture->transformArrayItemForPHP(123);
+    }
+
+    #[DataProvider('provideMalformedInputs')]
+    #[Test]
+    public function throws_exception_for_malformed_array_literal(string $postgresValue): void
+    {
+        $this->expectException(InvalidCircleArrayItemForPHPException::class);
+
+        $this->fixture->convertToPHPValue($postgresValue, $this->platform);
     }
 
     /**
-     * @return array<string, array{mixed}>
+     * @return array<string, array{string}>
      */
-    public static function provideInvalidPHPValueTypes(): array
+    public static function provideMalformedInputs(): array
     {
         return [
-            'integer' => [123],
-            'object' => [new \stdClass()],
-            'boolean' => [true],
+            'unparsable item' => ['{invalid}'],
+            'quoted empty item' => ['{""}'],
+            'not an array literal' => ['not-an-array'],
         ];
     }
 
@@ -187,36 +192,6 @@ final class CircleArrayTest extends TestCase
     {
         $this->expectException(InvalidCircleArrayItemForPHPException::class);
         $this->fixture->transformArrayItemForPHP('(invalid,circle)');
-    }
-
-    #[Test]
-    public function throws_exception_for_malformed_circle_strings_in_database(): void
-    {
-        $this->expectException(InvalidCircleArrayItemForPHPException::class);
-        $this->fixture->convertToPHPValue('{"(invalid,circle)"}', $this->platform);
-    }
-
-    #[DataProvider('provideInvalidCircleArrayItems')]
-    #[Test]
-    public function throws_exception_for_invalid_circle_array_items(array $invalidArray): void
-    {
-        $this->expectException(InvalidCircleArrayItemForDatabaseException::class);
-
-        $this->fixture->convertToDatabaseValue($invalidArray, $this->platform);
-    }
-
-    /**
-     * @return array<string, array{array}>
-     */
-    public static function provideInvalidCircleArrayItems(): array
-    {
-        return [
-            'integer item' => [[123]],
-            'string item' => [['not-a-circle']],
-            'boolean item' => [[true]],
-            'object item' => [[new \stdClass()]],
-            'mixed invalid items' => [[123, 'not-a-circle', true]],
-        ];
     }
 
     #[DataProvider('provideValidArrayItemsForDatabase')]
@@ -235,6 +210,7 @@ final class CircleArrayTest extends TestCase
             'standard circle' => [CircleValueObject::fromString('<(0,0),1>')],
             'decimal values' => [CircleValueObject::fromString('<(1.5,2.5),3.5>')],
             'negative coordinates' => [CircleValueObject::fromString('<(-10,-20),5>')],
+            'null' => [null],
         ];
     }
 
@@ -254,7 +230,6 @@ final class CircleArrayTest extends TestCase
             'string circle format' => ['<(0,0),1>'],
             'invalid string' => ['invalid'],
             'integer' => [123],
-            'null' => [null],
             'empty string' => [''],
             'boolean' => [true],
         ];

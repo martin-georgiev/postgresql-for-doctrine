@@ -10,14 +10,15 @@ use MartinGeorgiev\Doctrine\DBAL\Types\BaseArray;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 final class BaseArrayTest extends TestCase
 {
     /**
-     * @var AbstractPlatform&MockObject
+     * @var AbstractPlatform&Stub
      */
-    private MockObject $platform;
+    private Stub $platform;
 
     /**
      * @var BaseArray&MockObject
@@ -26,7 +27,7 @@ final class BaseArrayTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->platform = $this->createMock(AbstractPlatform::class);
+        $this->platform = $this->createStub(AbstractPlatform::class);
 
         $this->fixture = $this->getMockBuilder(BaseArray::class)
             ->onlyMethods(['isValidArrayItemForDatabase'])
@@ -53,7 +54,7 @@ final class BaseArrayTest extends TestCase
     }
 
     /**
-     * @return list<array{
+     * @return array<string, array{
      *     phpValue: array|null,
      *     postgresValue: string|null
      * }>
@@ -61,15 +62,15 @@ final class BaseArrayTest extends TestCase
     public static function provideValidTransformations(): array
     {
         return [
-            [
+            'null' => [
                 'phpValue' => null,
                 'postgresValue' => null,
             ],
-            [
+            'empty array' => [
                 'phpValue' => [],
                 'postgresValue' => '{}',
             ],
-            [
+            'integers' => [
                 'phpValue' => [681, 1185, 1878, 1989],
                 'postgresValue' => '{681,1185,1878,1989}',
             ],
@@ -80,7 +81,7 @@ final class BaseArrayTest extends TestCase
     public function throws_exception_when_php_value_is_not_array(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessageMatches('/Given PHP value content type is not PHP array. Instead it is "\w+"./');
+        $this->expectExceptionMessage("Given PHP value must be a PHP array, 'invalid-php-value-type' given.");
 
         $this->fixture->convertToDatabaseValue('invalid-php-value-type', $this->platform); // @phpstan-ignore argument.type
     }
@@ -103,7 +104,7 @@ final class BaseArrayTest extends TestCase
     public function throws_exception_for_invalid_postgres_value_type(): void
     {
         $this->expectException(ConversionException::class);
-        $this->expectExceptionMessageMatches('/Given PostgreSQL value content type is not PHP string. Instead it is "\w+"./');
+        $this->expectExceptionMessage('Given PostgreSQL value must be a PHP string, 681 given.');
 
         $this->fixture->convertToPHPValue(681, $this->platform); // @phpstan-ignore argument.type
     }
@@ -113,6 +114,9 @@ final class BaseArrayTest extends TestCase
     public function quotes_and_escape_array_item(string $input, string $expected): void
     {
         $type = new class extends BaseArray {
+            /**
+             * @var string
+             */
             protected const TYPE_NAME = 'test';
 
             public function quoteAndEscapeArrayItem(string $item): string

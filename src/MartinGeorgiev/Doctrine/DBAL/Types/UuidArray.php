@@ -7,7 +7,6 @@ namespace MartinGeorgiev\Doctrine\DBAL\Types;
 use MartinGeorgiev\Doctrine\DBAL\Type;
 use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidUuidArrayItemForDatabaseException;
 use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidUuidArrayItemForPHPException;
-use MartinGeorgiev\Utils\PostgresArrayToPHPArrayTransformer;
 
 /**
  * Implementation of PostgreSQL UUID[] data type.
@@ -19,10 +18,7 @@ use MartinGeorgiev\Utils\PostgresArrayToPHPArrayTransformer;
  */
 class UuidArray extends BaseArray
 {
-    /**
-     * @var string
-     */
-    private const UUID_REGEX = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i';
+    private const string UUID_REGEX = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/i';
 
     /**
      * @var string
@@ -35,7 +31,7 @@ class UuidArray extends BaseArray
             return 'NULL';
         }
 
-        return '"'.$item.'"'; // @phpstan-ignore-line $item validated by isValidArrayItemForDatabase
+        return '"'.$item.'"'; // @phpstan-ignore binaryOp.invalid ($item validated by isValidArrayItemForDatabase)
     }
 
     public function isValidArrayItemForDatabase(mixed $item): bool
@@ -51,9 +47,9 @@ class UuidArray extends BaseArray
         return $this->isValidUuid($item);
     }
 
-    protected function transformPostgresArrayToPHPArray(string $postgresArray): array
+    protected function throwInvalidArrayFormatException(string $postgresArray): never
     {
-        return PostgresArrayToPHPArrayTransformer::transformPostgresArrayToPHPArray($postgresArray);
+        throw InvalidUuidArrayItemForPHPException::forInvalidFormat($postgresArray);
     }
 
     public function transformArrayItemForPHP(mixed $item): ?string

@@ -158,6 +158,20 @@ final class TsRangeTest extends BaseTimestampRangeTestCase
                 ),
                 'expectedEmpty' => true,
             ],
+            'bounds in different time zones order by their wall clock' => [
+                'range' => new TsRange(
+                    new \DateTimeImmutable('2023-01-01 08:00:00+00:00'),
+                    new \DateTimeImmutable('2023-01-01 09:00:00+02:00')
+                ),
+                'expectedEmpty' => false,
+            ],
+            'wall clocks in reverse order are empty whatever their instants' => [
+                'range' => new TsRange(
+                    new \DateTimeImmutable('2023-01-01 10:00:00+02:00'),
+                    new \DateTimeImmutable('2023-01-01 09:00:00+00:00')
+                ),
+                'expectedEmpty' => true,
+            ],
             'equal bounds inclusive should not be empty' => [
                 'range' => new TsRange(
                     new \DateTimeImmutable('2023-01-01 10:00:00'),
@@ -199,6 +213,11 @@ final class TsRangeTest extends BaseTimestampRangeTestCase
             new \DateTimeImmutable('2023-01-01 09:00:00'),
             false,
         ];
+        yield 'compares the instant of a value in another time zone' => [
+            new TsRange(new \DateTimeImmutable('2023-01-01 10:00:00+00:00'), new \DateTimeImmutable('2023-01-01 18:00:00+00:00')),
+            new \DateTimeImmutable('2023-01-01 14:00:00+05:00'),
+            false,
+        ];
         yield 'does not contain null' => [$tsRange, null, false];
         yield 'empty range excludes any value' => [
             TsRange::empty(),
@@ -229,6 +248,14 @@ final class TsRangeTest extends BaseTimestampRangeTestCase
 
     public static function provideFromStringTestCases(): \Generator
     {
+        yield 'PostgreSQL output with a five-digit year' => [
+            '["10000-01-01 10:00:00","10000-01-02 00:00:00")',
+            new TsRange(new \DateTimeImmutable('+10000-01-01 10:00:00'), new \DateTimeImmutable('+10000-01-02 00:00:00')),
+        ];
+        yield 'PostgreSQL output with a BC era' => [
+            '["0044-03-15 10:00:00 BC","0044-03-16 00:00:00 BC")',
+            new TsRange(new \DateTimeImmutable('-0043-03-15 10:00:00'), new \DateTimeImmutable('-0043-03-16 00:00:00')),
+        ];
         yield 'simple range' => [
             '[2023-01-01 10:00:00.000000,2023-01-01 18:00:00.000000)',
             new TsRange(
@@ -311,15 +338,6 @@ final class TsRangeTest extends BaseTimestampRangeTestCase
         $tsRange = TsRange::fromString('[2023-06-15 14:30:25.123456,2023-06-15 18:45:30.654321)');
 
         $this->assertSame('[2023-06-15 14:30:25.123456,2023-06-15 18:45:30.654321)', (string) $tsRange);
-    }
-
-    #[Test]
-    public function throws_exception_for_invalid_timestamp_string_via_from_string(): void
-    {
-        $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid timestamp value');
-
-        TsRange::fromString('[invalid_timestamp,2023-01-01 18:00:00)');
     }
 
     #[Test]

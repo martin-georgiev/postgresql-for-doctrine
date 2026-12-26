@@ -17,18 +17,18 @@ final class SindTest extends NumericTestCase
     }
 
     #[Test]
-    public function calculates_sind_of_literal(): void
+    public function returns_the_sine_of_degrees_from_a_literal(): void
     {
         $dql = 'SELECT SIND(90.0) as result FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsNumerics n WHERE n.id = 1';
         $result = $this->executeDqlQuery($dql);
-        $this->assertEqualsWithDelta(1.0, $result[0]['result'], 0.000001);
+        $this->assertEquals(1.0, $result[0]['result']);
     }
 
     #[Test]
-    public function calculates_sind_with_entity_property(): void
+    public function returns_the_sine_of_degrees_from_an_entity_field(): void
     {
         $dql = 'SELECT SIND(n.decimal1) as result FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsNumerics n WHERE n.id = 1';
         $result = $this->executeDqlQuery($dql);
-        $this->assertEqualsWithDelta(0.18223552549215, $result[0]['result'], 0.000001);
+        $this->assertEquals(0.1822355254921475, $result[0]['result']);
     }
 }

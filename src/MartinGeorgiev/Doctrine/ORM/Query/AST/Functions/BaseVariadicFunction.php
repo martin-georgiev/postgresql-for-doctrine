@@ -11,6 +11,7 @@ use Doctrine\ORM\Query\SqlWalker;
 use Doctrine\ORM\Query\TokenType;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Exception\InvalidArgumentForVariadicFunctionException;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Exception\ParserException;
+use MartinGeorgiev\Doctrine\ORM\Query\AST\NullLiteral;
 use MartinGeorgiev\Utils\DoctrineLexer;
 use MartinGeorgiev\Utils\DoctrineOrm;
 
@@ -48,22 +49,71 @@ abstract class BaseVariadicFunction extends BaseFunction
 
                 return;
             }
+
+            $patterns = $this->withoutPatternsShorterThanTheArgumentList($parser->getLexer(), $patterns);
         }
 
+        $lexer = $parser->getLexer();
+        $argumentListStart = $lexer->lookahead;
+        $lastParserException = null;
         foreach ($patterns as $pattern) {
+            if ($lastParserException instanceof ParserException) {
+                $this->rewindToArgumentListStart($lexer, $argumentListStart);
+            }
+
             try {
                 $this->feedParserWithNodesForNodeMappingPattern($parser, $pattern);
 
-                break;
-            } catch (ParserException) {
-                // swallow and continue with next pattern
+                return;
+            } catch (ParserException $parserException) {
+                $lastParserException = $parserException;
             }
+        }
+
+        // Without this the nodes stay empty and getSql() silently emits broken SQL.
+        if ($lastParserException instanceof ParserException) {
+            throw $lastParserException;
         }
     }
 
     /**
-     * Peeks at tokens ahead of parsing to select the correct pattern when multiple
-     * patterns share the same prefix but diverge on argument types.
+     * A failed pattern leaves its parsed arguments behind and the lexer somewhere inside the argument list.
+     * The lexer can only be rewound to a token index it does not expose, so it is replayed from the start
+     * until its lookahead is again the token the argument list started at.
+     */
+    private function rewindToArgumentListStart(Lexer $lexer, mixed $argumentListStart): void
+    {
+        $this->nodes = [];
+
+        $lexer->reset();
+        do {
+            $hasMoreTokens = $lexer->moveNext();
+        } while ($hasMoreTokens && $lexer->lookahead !== $argumentListStart);
+    }
+
+    /**
+     * Token analysis never picks a pattern with fewer slots than there are arguments, but a one-slot pattern
+     * takes its node type for every argument, so trying it once a longer pattern fails would accept the list anyway.
+     *
+     * @param array<string> $patterns
+     *
+     * @return array<string>
+     */
+    private function withoutPatternsShorterThanTheArgumentList(Lexer $lexer, array $patterns): array
+    {
+        $argumentCount = \count($this->peekArgumentTokenTypes($lexer));
+        $longEnoughPatterns = \array_values(\array_filter(
+            $patterns,
+            static fn (string $pattern): bool => \count(\explode(',', $pattern)) >= $argumentCount
+        ));
+
+        // With none left, the patterns still have to report why the argument list does not parse.
+        return $longEnoughPatterns === [] ? $patterns : $longEnoughPatterns;
+    }
+
+    /**
+     * Peeks at tokens ahead of parsing to select the correct pattern when multiple patterns share the same prefix
+     * but diverge on argument types.
      *
      * @param array<string> $patterns
      */
@@ -133,7 +183,7 @@ abstract class BaseVariadicFunction extends BaseFunction
                 break;
             }
 
-            $tokenType = \is_array($token) ? $token['type'] : $token->type; // @phpstan-ignore-line
+            $tokenType = \is_array($token) ? $token['type'] : $token->type;
 
             if ($tokenType === $openParenthesisType) {
                 $depth++;
@@ -146,7 +196,7 @@ abstract class BaseVariadicFunction extends BaseFunction
             } elseif ($tokenType === $commaType && $depth === 0) {
                 $nextToken = $lexer->peek();
                 if ($nextToken !== null) {
-                    $types[] = \is_array($nextToken) ? $nextToken['type'] : $nextToken->type; // @phpstan-ignore-line
+                    $types[] = \is_array($nextToken) ? $nextToken['type'] : $nextToken->type;
                 }
             }
         }
@@ -159,7 +209,7 @@ abstract class BaseVariadicFunction extends BaseFunction
     /**
      * Determines if a token type is compatible with a node mapping type.
      *
-     * Numeric literals (T_INTEGER/T_FLOAT) are only compatible with ArithmeticPrimary.
+     * Numeric literals (T_INTEGER/T_FLOAT) are only compatible with the arithmetic node types.
      * String literals (T_STRING) are only compatible with StringPrimary.
      * Identifiers, parameters, and function calls are compatible with all node types.
      */
@@ -177,7 +227,7 @@ abstract class BaseVariadicFunction extends BaseFunction
             return false;
         }
 
-        return !($isStringLiteralToken && \in_array($nodeType, ['ArithmeticPrimary', 'SimpleArithmeticExpression'], true));
+        return !$isStringLiteralToken || !\in_array($nodeType, ['ArithmeticPrimary', 'SimpleArithmeticExpression'], true);
     }
 
     /**
@@ -188,6 +238,8 @@ abstract class BaseVariadicFunction extends BaseFunction
     {
         $nodeMapping = \explode(',', $nodeMappingPattern);
         $lexer = $parser->getLexer();
+        $shouldUseLexer = DoctrineOrm::isPre219();
+        $closeParenthesisType = $shouldUseLexer ? Lexer::T_CLOSE_PARENTHESIS : TokenType::T_CLOSE_PARENTHESIS;
 
         try {
             $lookaheadType = DoctrineLexer::getLookaheadType($lexer);
@@ -195,17 +247,29 @@ abstract class BaseVariadicFunction extends BaseFunction
                 throw InvalidArgumentForVariadicFunctionException::atLeast($this->getFunctionName(), $this->getMinArgumentCount());
             }
 
-            $this->nodes[] = $parser->{$nodeMapping[0]}(); // @phpstan-ignore-line
+            // Parsing a phantom first argument here is what used to make zero-argument functions work by accident.
+            if ($lookaheadType !== $closeParenthesisType) {
+                $this->nodes[] = $this->parseArgumentNode($parser, $nodeMapping[0]);
+            }
         } catch (\Throwable $throwable) {
             throw ParserException::withThrowable($throwable);
         }
 
-        $shouldUseLexer = DoctrineOrm::isPre219();
         $isNodeMappingASimplePattern = \count($nodeMapping) === 1;
         $nodeIndex = 1;
-        while (($shouldUseLexer ? Lexer::T_CLOSE_PARENTHESIS : TokenType::T_CLOSE_PARENTHESIS) !== $lookaheadType) {
+        // The read above happened before the first argument was parsed, so it still names that argument's own token.
+        $lookaheadType = DoctrineLexer::getLookaheadType($lexer);
+        while ($closeParenthesisType !== $lookaheadType) {
             if (($shouldUseLexer ? Lexer::T_COMMA : TokenType::T_COMMA) === $lookaheadType) {
                 $parser->match($shouldUseLexer ? Lexer::T_COMMA : TokenType::T_COMMA);
+
+                // ORM 2.x reads lookahead->type behind an assert() that CI compiles out, so an exhausted
+                // lexer here surfaces as a PHP warning from the ORM rather than a syntax error.
+                if (DoctrineLexer::getLookaheadType($lexer) === null) {
+                    throw ParserException::withThrowable(
+                        InvalidArgumentForVariadicFunctionException::atLeast($this->getFunctionName(), $this->getMinArgumentCount())
+                    );
+                }
 
                 // Check if we're about to exceed the maximum number of arguments
                 // nodeIndex starts at 1 and counts up for each argument after the first
@@ -230,15 +294,34 @@ abstract class BaseVariadicFunction extends BaseFunction
                     );
                 }
 
-                $this->nodes[] = $parser->{$nodeMapping[$expectedNodeIndex]}(); // @phpstan-ignore-line
+                try {
+                    $this->nodes[] = $this->parseArgumentNode($parser, $nodeMapping[$expectedNodeIndex]);
+                } catch (\Throwable $throwable) {
+                    throw ParserException::withThrowable($throwable);
+                }
+
                 $nodeIndex++;
+            } else {
+                // Nothing above consumed a token, so re-reading the lookahead would return this one forever.
+                // Either the argument list is malformed or this pattern parsed an argument short of where it ends.
+                throw ParserException::forUnparsableArgumentList($this->getFunctionName());
             }
 
             $lookaheadType = DoctrineLexer::getLookaheadType($lexer);
         }
 
         // Final validation ensures all arguments meet requirements, including any special rules in subclass implementations
-        $this->validateArguments(...$this->nodes); // @phpstan-ignore-line
+        $this->validateArguments(...$this->nodes); // @phpstan-ignore argument.type
+    }
+
+    /**
+     * NewValue() returns PHP null rather than a Node for a literal NULL, which validateArguments(Node ...) cannot take.
+     */
+    private function parseArgumentNode(Parser $parser, string $parserMethod): Node
+    {
+        $node = $parser->{$parserMethod}();
+
+        return $node ?? new NullLiteral(); // @phpstan-ignore return.type
     }
 
     /**

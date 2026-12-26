@@ -5,25 +5,26 @@ declare(strict_types=1);
 namespace Tests\Unit\MartinGeorgiev\Doctrine\DBAL\Types;
 
 use Doctrine\DBAL\Platforms\AbstractPlatform;
+use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidMacaddrArrayItemForDatabaseException;
 use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidMacaddrArrayItemForPHPException;
 use MartinGeorgiev\Doctrine\DBAL\Types\MacaddrArray;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 final class MacaddrArrayTest extends TestCase
 {
     /**
-     * @var AbstractPlatform&MockObject
+     * @var AbstractPlatform&Stub
      */
-    private MockObject $platform;
+    private Stub $platform;
 
     private MacaddrArray $fixture;
 
     protected function setUp(): void
     {
-        $this->platform = $this->createMock(AbstractPlatform::class);
+        $this->platform = $this->createStub(AbstractPlatform::class);
         $this->fixture = new MacaddrArray();
     }
 
@@ -64,6 +65,10 @@ final class MacaddrArrayTest extends TestCase
                 'phpValue' => [],
                 'postgresValue' => '{}',
             ],
+            'array with a null item' => [
+                'phpValue' => ['08:00:2b:01:02:03', null],
+                'postgresValue' => '{"08:00:2b:01:02:03",NULL}',
+            ],
             'colon-separated MAC addresses' => [
                 'phpValue' => ['08:00:2b:01:02:03', '00:0c:29:aa:bb:cc'],
                 'postgresValue' => '{"08:00:2b:01:02:03","00:0c:29:aa:bb:cc"}',
@@ -87,7 +92,7 @@ final class MacaddrArrayTest extends TestCase
     #[Test]
     public function throws_exception_for_invalid_database_value_inputs(mixed $phpValue): void
     {
-        $this->expectException(InvalidMacaddrArrayItemForPHPException::class);
+        $this->expectException(InvalidMacaddrArrayItemForDatabaseException::class);
         $this->fixture->convertToDatabaseValue($phpValue, $this->platform); // @phpstan-ignore-line
     }
 
@@ -97,6 +102,7 @@ final class MacaddrArrayTest extends TestCase
     public static function provideInvalidDatabaseValueInputs(): array
     {
         return [
+            'integer item' => [[123]],
             'invalid MAC format' => [['00:11:22:33:44:ZZ']],
             'too short' => [['00:11:22:33:44']],
             'too long' => [['00:11:22:33:44:55:66']],

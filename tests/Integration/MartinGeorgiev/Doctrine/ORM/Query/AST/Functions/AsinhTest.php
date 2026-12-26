@@ -17,18 +17,18 @@ final class AsinhTest extends NumericTestCase
     }
 
     #[Test]
-    public function calculates_asinh_of_literal(): void
+    public function returns_the_inverse_hyperbolic_sine_from_a_numeric_literal(): void
     {
         $dql = 'SELECT ASINH(0.0) as result FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsNumerics n WHERE n.id = 1';
         $result = $this->executeDqlQuery($dql);
-        $this->assertEqualsWithDelta(0.0, $result[0]['result'], 0.000001);
+        $this->assertEquals(0.0, $result[0]['result']);
     }
 
     #[Test]
-    public function calculates_asinh_with_entity_property(): void
+    public function returns_the_inverse_hyperbolic_sine_from_an_entity_field(): void
     {
         $dql = 'SELECT ASINH(n.decimal1) as result FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsNumerics n WHERE n.id = 1';
         $result = $this->executeDqlQuery($dql);
-        $this->assertEqualsWithDelta(3.0467823372194, $result[0]['result'], 0.000001);
+        $this->assertEquals(3.046782337219411, $result[0]['result']);
     }
 }

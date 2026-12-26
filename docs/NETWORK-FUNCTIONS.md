@@ -1,8 +1,8 @@
-# Network Address Functions
+# <picture><source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg"><img src="assets/logo.svg" alt="" width="32" height="32" align="absmiddle"></picture> Network address functions
 
-> 📖 **See also**: [Available Types](AVAILABLE-TYPES.md) for the `inet`, `cidr`, `macaddr`, and `macaddr8` DBAL types
+> **See also:** [Available types](AVAILABLE-TYPES.md) for the `inet`, `cidr`, `macaddr`, and `macaddr8` DBAL types
 
-| PostgreSQL functions | Register for DQL as | Implemented by |
+| [PostgreSQL functions](https://www.postgresql.org/docs/18/functions-net.html#CIDR-INET-FUNCTIONS-TABLE) | Register for DQL as | Implemented by |
 |---|---|---|
 | abbrev | ABBREV | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\Abbrev` |
 | broadcast | BROADCAST | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\Broadcast` |
@@ -16,30 +16,11 @@
 | network | NETWORK | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\Network` |
 | set_masklen | SET_MASKLEN | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\SetMasklen` |
 
-## Usage Examples
+## Network containment operators
 
-```sql
--- Extract the host address
-SELECT HOST(e.ipAddress) FROM App\Entity\Server e
+Both return a boolean, so [compare them with `= TRUE` or `= FALSE` in DQL](WRITING-DQL.md#boolean-functions-need-a-comparison).
 
--- Get the broadcast address for a network
-SELECT BROADCAST(e.ipAddress) FROM App\Entity\Server e WHERE e.id = :id
-
--- Address family: 4 for IPv4, 6 for IPv6
-SELECT FAMILY(e.ipAddress) FROM App\Entity\Server e
-
--- Subnet mask length in bits
-SELECT MASKLEN(e.ipAddress) FROM App\Entity\Server e
-
--- Network address with host bits zeroed
-SELECT NETWORK(e.ipAddress) FROM App\Entity\Server e
-
--- Change the subnet mask length
-SELECT SET_MASKLEN(e.ipAddress, 16) FROM App\Entity\Server e
-
--- Filter servers in the same address family
-SELECT e FROM App\Entity\Server e WHERE INET_SAME_FAMILY(e.ip1, e.ip2) = TRUE
-
--- Smallest network containing two addresses
-SELECT INET_MERGE(e.ip1, e.ip2) FROM App\Entity\Server e
-```
+| PostgreSQL operator | Register for DQL as | Description | Implemented by |
+|---|---|---|---|
+| <<= | INET_CONTAINED_BY_OR_EQUALS | Tests if the left address or network is inside, or equal to, the right subnet | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\InetContainedByOrEquals` |
+| >>= | INET_CONTAINS_OR_EQUALS | Tests if the left subnet contains, or is equal to, the right address or network | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\InetContainsOrEquals` |

@@ -17,18 +17,18 @@ final class SinTest extends NumericTestCase
     }
 
     #[Test]
-    public function calculates_sin_of_literal(): void
+    public function returns_the_sine_from_a_literal(): void
     {
         $dql = 'SELECT SIN(0.0) as result FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsNumerics n WHERE n.id = 1';
         $result = $this->executeDqlQuery($dql);
-        $this->assertEqualsWithDelta(0.0, $result[0]['result'], 0.000001);
+        $this->assertEquals(0.0, $result[0]['result']);
     }
 
     #[Test]
-    public function calculates_sin_with_entity_property(): void
+    public function returns_the_sine_from_an_entity_field(): void
     {
         $dql = 'SELECT SIN(n.decimal1) as result FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsNumerics n WHERE n.id = 1';
         $result = $this->executeDqlQuery($dql);
-        $this->assertEqualsWithDelta(-0.87969575997167, $result[0]['result'], 0.000001);
+        $this->assertEquals(-0.87969575997167, $result[0]['result']);
     }
 }

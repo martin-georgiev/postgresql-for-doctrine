@@ -5,25 +5,26 @@ declare(strict_types=1);
 namespace Tests\Unit\MartinGeorgiev\Doctrine\DBAL\Types;
 
 use Doctrine\DBAL\Platforms\AbstractPlatform;
+use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidMacaddr8ArrayItemForDatabaseException;
 use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidMacaddr8ArrayItemForPHPException;
 use MartinGeorgiev\Doctrine\DBAL\Types\Macaddr8Array;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 final class Macaddr8ArrayTest extends TestCase
 {
     /**
-     * @var AbstractPlatform&MockObject
+     * @var AbstractPlatform&Stub
      */
-    private MockObject $platform;
+    private Stub $platform;
 
     private Macaddr8Array $fixture;
 
     protected function setUp(): void
     {
-        $this->platform = $this->createMock(AbstractPlatform::class);
+        $this->platform = $this->createStub(AbstractPlatform::class);
         $this->fixture = new Macaddr8Array();
     }
 
@@ -64,6 +65,10 @@ final class Macaddr8ArrayTest extends TestCase
                 'phpValue' => [],
                 'postgresValue' => '{}',
             ],
+            'array with a null item' => [
+                'phpValue' => ['08:00:2b:01:02:03:04:05', null],
+                'postgresValue' => '{"08:00:2b:01:02:03:04:05",NULL}',
+            ],
             'colon-separated EUI-64 addresses' => [
                 'phpValue' => ['08:00:2b:ff:fe:01:02:03', '08:00:2b:ff:fe:04:05:06'],
                 'postgresValue' => '{"08:00:2b:ff:fe:01:02:03","08:00:2b:ff:fe:04:05:06"}',
@@ -79,7 +84,7 @@ final class Macaddr8ArrayTest extends TestCase
     #[Test]
     public function throws_exception_for_invalid_database_value_inputs(mixed $phpValue): void
     {
-        $this->expectException(InvalidMacaddr8ArrayItemForPHPException::class);
+        $this->expectException(InvalidMacaddr8ArrayItemForDatabaseException::class);
         $this->fixture->convertToDatabaseValue($phpValue, $this->platform); // @phpstan-ignore-line
     }
 
@@ -89,6 +94,7 @@ final class Macaddr8ArrayTest extends TestCase
     public static function provideInvalidDatabaseValueInputs(): array
     {
         return [
+            'integer item' => [[123]],
             'too long' => [['08:00:2b:ff:fe:01:02:03:04']],
             'invalid hex chars' => [['08:00:2b:zz:fe:01:02:03']],
             'empty string' => [['']],

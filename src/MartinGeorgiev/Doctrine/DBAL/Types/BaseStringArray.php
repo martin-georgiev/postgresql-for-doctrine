@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace MartinGeorgiev\Doctrine\DBAL\Types;
 
-use Doctrine\DBAL\Types\ConversionException;
-use MartinGeorgiev\Utils\PostgresArrayToPHPArrayTransformer;
-
 /**
  * Base class for PostgreSQL array types that store string values.
  *
@@ -27,11 +24,6 @@ abstract class BaseStringArray extends BaseArray
         return $this->quoteAndEscapeArrayItem($item);
     }
 
-    protected function transformPostgresArrayToPHPArray(string $postgresArray): array
-    {
-        return PostgresArrayToPHPArrayTransformer::transformPostgresArrayToPHPArray($postgresArray);
-    }
-
     public function transformArrayItemForPHP(mixed $item): ?string
     {
         if ($item === null) {
@@ -39,11 +31,11 @@ abstract class BaseStringArray extends BaseArray
         }
 
         if (!\is_string($item)) {
-            throw $this->createInvalidTypeExceptionForPHP($item);
+            $this->throwInvalidTypeExceptionForPHP($item);
         }
 
         return $item;
     }
 
-    abstract protected function createInvalidTypeExceptionForPHP(mixed $item): ConversionException;
+    abstract protected function throwInvalidTypeExceptionForPHP(mixed $item): never;
 }

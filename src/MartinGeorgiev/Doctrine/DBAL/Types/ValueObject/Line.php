@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace MartinGeorgiev\Doctrine\DBAL\Types\ValueObject;
 
 use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Exceptions\InvalidLineException;
+use MartinGeorgiev\Utils\PostgresFloat;
 
 /**
  * Represents a PostgreSQL line geometric type.
@@ -16,12 +17,9 @@ use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Exceptions\InvalidLineExcepti
  *
  * @author Martin Georgiev <martin.georgiev@gmail.com>
  */
-final readonly class Line extends BaseGeometricValue
+final readonly class Line implements \Stringable
 {
-    /**
-     * @var string
-     */
-    private const LINE_REGEX = '/^\{\s*('.self::COORDINATE_PATTERN.'),\s*('.self::COORDINATE_PATTERN.'),\s*('.self::COORDINATE_PATTERN.')\s*\}$/';
+    private const string LINE_REGEX = '/^\{\s*('.PostgresFloat::PATTERN.'),\s*('.PostgresFloat::PATTERN.'),\s*('.PostgresFloat::PATTERN.')\s*\}$/';
 
     public function __construct(
         private float $a,
@@ -35,7 +33,12 @@ final readonly class Line extends BaseGeometricValue
 
     public function __toString(): string
     {
-        return \sprintf('{%s,%s,%s}', (string) $this->a, (string) $this->b, (string) $this->c);
+        return \sprintf(
+            '{%s,%s,%s}',
+            PostgresFloat::format($this->a),
+            PostgresFloat::format($this->b),
+            PostgresFloat::format($this->c)
+        );
     }
 
     public function getA(): float
@@ -59,6 +62,10 @@ final readonly class Line extends BaseGeometricValue
             throw InvalidLineException::forInvalidFormat($value, self::LINE_REGEX);
         }
 
-        return new self((float) $matches[1], (float) $matches[2], (float) $matches[3]);
+        return new self(
+            PostgresFloat::parse($matches[1]),
+            PostgresFloat::parse($matches[2]),
+            PostgresFloat::parse($matches[3])
+        );
     }
 }

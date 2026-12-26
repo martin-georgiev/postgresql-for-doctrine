@@ -7,6 +7,8 @@ namespace MartinGeorgiev\Doctrine\DBAL\Types\Traits;
 /**
  * Common validation logic for 6-byte MAC addresses.
  *
+ * @internal
+ *
  * @since 3.0
  */
 trait MacaddrValidationTrait
@@ -27,7 +29,7 @@ trait MacaddrValidationTrait
             .'|[0-9A-Fa-f]{4}\.[0-9A-Fa-f]{4}\.[0-9A-Fa-f]{4}'
             .'|[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}'
             .'|[0-9A-Fa-f]{12}'
-            .')$/',
+            .')\z/',
             $value
         );
     }

@@ -15,14 +15,44 @@ final class GeographyArrayTypeTest extends SpatialArrayTypeTestCase
         return 'geography[]';
     }
 
-    protected function getSelectExpression(string $columnName): string
+    protected function getEntityColumnName(): string
     {
-        return \sprintf(
-            'ARRAY(SELECT CASE WHEN ST_SRID(geog::geometry) = 0 THEN ST_AsText(geog::geometry) ELSE '
-            ."'SRID=' || ST_SRID(geog::geometry) || ';' || ST_AsText(geog::geometry) END FROM unnest(\"%s\") AS geog) AS \"%s\"",
-            $columnName,
-            $columnName
-        );
+        return 'geographies';
+    }
+
+    #[DataProvider('provideMultiItemArrays')]
+    #[Test]
+    public function roundtrips_multi_item_value(array $phpValue): void
+    {
+        $typeName = $this->getTypeName();
+        $columnType = $this->getPostgresTypeName();
+        $this->runDbalBindingRoundTrip($typeName, $columnType, $phpValue);
+    }
+
+    /**
+     * @return array<string, array{array<int, WktSpatialData|null>}>
+     */
+    public static function provideMultiItemArrays(): array
+    {
+        return [
+            'two points' => [[
+                WktSpatialData::fromString('POINT(1 2)'),
+                WktSpatialData::fromString('POINT(3 4)'),
+            ]],
+            'mixed geometries' => [[
+                WktSpatialData::fromString('POINT(1 2)'),
+                // PostGIS re-emits WKT without the space after a coordinate comma
+                WktSpatialData::fromString('LINESTRING(0 0,1 1)'),
+            ]],
+            'multi item with a null element' => [[
+                WktSpatialData::fromString('POINT(1 2)'),
+                null,
+            ]],
+            'mixed srids' => [[
+                WktSpatialData::fromString('SRID=4326;POINT(1 2)'),
+                WktSpatialData::fromString('SRID=4269;POINT(3 4)'),
+            ]],
+        ];
     }
 
     #[DataProvider('provideSingleItemArrays')]
@@ -35,39 +65,45 @@ final class GeographyArrayTypeTest extends SpatialArrayTypeTestCase
         $this->runDbalBindingRoundTrip($typeName, $columnType, $values);
     }
 
+    /**
+     * @return array<string, array{array<WktSpatialData>}>
+     */
     public static function provideSingleItemArrays(): array
     {
         return [
             // Single item tests - These work perfectly with Doctrine DBAL parameter binding
             'single point' => [[
-                WktSpatialData::fromWkt('SRID=4326;POINT(-122.4194 37.7749)'),
+                WktSpatialData::fromString('SRID=4326;POINT(-122.4194 37.7749)'),
             ]],
             'single point with z dimension' => [[
-                WktSpatialData::fromWkt('SRID=4326;POINT Z(-122.4194 37.7749 100)'),
+                WktSpatialData::fromString('SRID=4326;POINT Z(-122.4194 37.7749 100)'),
             ]],
             'single point with m dimension' => [[
-                WktSpatialData::fromWkt('SRID=4326;POINT M(-122.4194 37.7749 1)'),
+                WktSpatialData::fromString('SRID=4326;POINT M(-122.4194 37.7749 1)'),
             ]],
             'single point with zm dimension' => [[
-                WktSpatialData::fromWkt('SRID=4326;POINT ZM(-122.4194 37.7749 100 1)'),
+                WktSpatialData::fromString('SRID=4326;POINT ZM(-122.4194 37.7749 100 1)'),
             ]],
             'single linestring' => [[
-                WktSpatialData::fromWkt('SRID=4326;LINESTRING(-122.4194 37.7749,-122.4094 37.7849,-122.4 37.79)'),
+                WktSpatialData::fromString('SRID=4326;LINESTRING(-122.4194 37.7749,-122.4094 37.7849,-122.4 37.79)'),
             ]],
             'single polygon' => [[
-                WktSpatialData::fromWkt('SRID=4326;POLYGON((-122.5 37.7,-122.5 37.8,-122.4 37.8,-122.4 37.7,-122.5 37.7))'),
+                WktSpatialData::fromString('SRID=4326;POLYGON((-122.5 37.7,-122.5 37.8,-122.4 37.8,-122.4 37.7,-122.5 37.7))'),
+            ]],
+            'single point with full double precision' => [[
+                WktSpatialData::fromString('SRID=4326;POINT(-122.41941234567891 0.00012345678901234567)'),
             ]],
             'single multipoint' => [[
-                WktSpatialData::fromWkt('SRID=4326;MULTIPOINT((-122.4194 37.7749),(-122.4094 37.7849))'),
+                WktSpatialData::fromString('SRID=4326;MULTIPOINT((-122.4194 37.7749),(-122.4094 37.7849))'),
             ]],
             'world coordinate null island' => [[
-                WktSpatialData::fromWkt('SRID=4326;POINT(0 0)'),
+                WktSpatialData::fromString('SRID=4326;POINT(0 0)'),
             ]],
             'world coordinate north pole' => [[
-                WktSpatialData::fromWkt('SRID=4326;POINT(0 90)'),
+                WktSpatialData::fromString('SRID=4326;POINT(0 90)'),
             ]],
             'world coordinate south pole' => [[
-                WktSpatialData::fromWkt('SRID=4326;POINT(0 -90)'),
+                WktSpatialData::fromString('SRID=4326;POINT(0 -90)'),
             ]],
 
             // Edge cases
@@ -78,7 +114,7 @@ final class GeographyArrayTypeTest extends SpatialArrayTypeTestCase
     /**
      * @param array<WktSpatialData> $phpArray
      */
-    #[DataProvider('provideMultiItemArrays')]
+    #[DataProvider('provideMultiItemArraysForSqlConstructor')]
     #[Test]
     public function roundtrips_multi_item_array(array $phpArray): void
     {
@@ -88,24 +124,24 @@ final class GeographyArrayTypeTest extends SpatialArrayTypeTestCase
     /**
      * @return array<string, array{array<WktSpatialData>}>
      */
-    public static function provideMultiItemArrays(): array
+    public static function provideMultiItemArraysForSqlConstructor(): array
     {
         return [
             'two points' => [[
-                WktSpatialData::fromWkt('POINT(-122.4194 37.7749)'),
-                WktSpatialData::fromWkt('POINT(-122.4094 37.7849)'),
+                WktSpatialData::fromString('POINT(-122.4194 37.7749)'),
+                WktSpatialData::fromString('POINT(-122.4094 37.7849)'),
             ]],
             'dimensional modifiers' => [[
-                WktSpatialData::fromWkt('SRID=4326;POINT Z(-122.4194 37.7749 100)'),
-                WktSpatialData::fromWkt('SRID=4326;POINT M(-122.4194 37.7749 1)'),
-                WktSpatialData::fromWkt('SRID=4326;POINT ZM(-122.4194 37.7749 100 1)'),
+                WktSpatialData::fromString('SRID=4326;POINT Z(-122.4194 37.7749 100)'),
+                WktSpatialData::fromString('SRID=4326;POINT M(-122.4194 37.7749 1)'),
+                WktSpatialData::fromString('SRID=4326;POINT ZM(-122.4194 37.7749 100 1)'),
             ]],
             'mixed types' => [[
-                WktSpatialData::fromWkt('SRID=4326;POINT(-122.4194 37.7749)'),
-                WktSpatialData::fromWkt('SRID=4326;POINT Z(-122.4194 37.7749 100)'),
-                WktSpatialData::fromWkt('SRID=4326;LINESTRING(-122.4194 37.7749,-122.4094 37.7849)'),
-                WktSpatialData::fromWkt('SRID=4326;POLYGON((-122.5 37.7,-122.5 37.8,-122.4 37.8,-122.4 37.7,-122.5 37.7))'),
-                WktSpatialData::fromWkt('SRID=4326;MULTIPOINT((-122.4194 37.7749),(-122.4094 37.7849))'),
+                WktSpatialData::fromString('SRID=4326;POINT(-122.4194 37.7749)'),
+                WktSpatialData::fromString('SRID=4326;POINT Z(-122.4194 37.7749 100)'),
+                WktSpatialData::fromString('SRID=4326;LINESTRING(-122.4194 37.7749,-122.4094 37.7849)'),
+                WktSpatialData::fromString('SRID=4326;POLYGON((-122.5 37.7,-122.5 37.8,-122.4 37.8,-122.4 37.7,-122.5 37.7))'),
+                WktSpatialData::fromString('SRID=4326;MULTIPOINT((-122.4194 37.7749),(-122.4094 37.7849))'),
             ]],
         ];
     }

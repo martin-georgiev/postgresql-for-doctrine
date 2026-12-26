@@ -11,21 +11,21 @@ use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidBoxArrayItemForPHPExcep
 use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Box as BoxValueObject;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 final class BoxArrayTest extends TestCase
 {
     /**
-     * @var AbstractPlatform&MockObject
+     * @var AbstractPlatform&Stub
      */
-    private MockObject $platform;
+    private Stub $platform;
 
     private BoxArray $fixture;
 
     protected function setUp(): void
     {
-        $this->platform = $this->createMock(AbstractPlatform::class);
+        $this->platform = $this->createStub(AbstractPlatform::class);
         $this->fixture = new BoxArray();
     }
 
@@ -51,7 +51,7 @@ final class BoxArrayTest extends TestCase
 
     /**
      * @return array<string, array{
-     *     phpValue: array<BoxValueObject>|null,
+     *     phpValue: array<BoxValueObject|null>|null,
      *     postgresValue: string|null
      * }>
      */
@@ -78,6 +78,10 @@ final class BoxArrayTest extends TestCase
                 ],
                 'postgresValue' => '{(1,2),(3,4);(0,0),(1,1);(-1,-2),(-3,-4)}',
             ],
+            'array with null element' => [
+                'phpValue' => [BoxValueObject::fromString('(1,2),(3,4)'), null],
+                'postgresValue' => '{(1,2),(3,4);NULL}',
+            ],
         ];
     }
 
@@ -103,6 +107,8 @@ final class BoxArrayTest extends TestCase
                     'invalid',
                 ],
             ],
+            'array containing a boolean' => [[true]],
+            'array containing a plain object' => [[new \stdClass()]],
         ];
     }
 
@@ -121,6 +127,9 @@ final class BoxArrayTest extends TestCase
     {
         return [
             'string instead of array' => ['string value'],
+            'integer instead of array' => [123],
+            'object instead of array' => [new \stdClass()],
+            'boolean instead of array' => [true],
         ];
     }
 
@@ -151,30 +160,17 @@ final class BoxArrayTest extends TestCase
     }
 
     #[Test]
+    public function throws_exception_for_non_string_item_from_database(): void
+    {
+        $this->expectException(InvalidBoxArrayItemForPHPException::class);
+        $this->fixture->transformArrayItemForPHP(123);
+    }
+
+    #[Test]
     public function returns_empty_array_for_empty_postgres_value(): void
     {
         $result = $this->fixture->convertToPHPValue('{}', $this->platform);
         $this->assertSame([], $result);
-    }
-
-    #[DataProvider('provideInvalidPHPValueTypes')]
-    #[Test]
-    public function throws_exception_for_non_string_inputs_to_database_conversion(mixed $value): void
-    {
-        $this->expectException(InvalidBoxArrayItemForPHPException::class);
-        $this->fixture->convertToDatabaseValue($value, $this->platform); // @phpstan-ignore-line
-    }
-
-    /**
-     * @return array<string, array{mixed}>
-     */
-    public static function provideInvalidPHPValueTypes(): array
-    {
-        return [
-            'integer' => [123],
-            'object' => [new \stdClass()],
-            'boolean' => [true],
-        ];
     }
 
     #[Test]
@@ -182,36 +178,6 @@ final class BoxArrayTest extends TestCase
     {
         $this->expectException(InvalidBoxArrayItemForPHPException::class);
         $this->fixture->transformArrayItemForPHP('(invalid,box)');
-    }
-
-    #[Test]
-    public function throws_exception_for_malformed_box_strings_in_database(): void
-    {
-        $this->expectException(InvalidBoxArrayItemForPHPException::class);
-        $this->fixture->convertToPHPValue('{(invalid,box)}', $this->platform);
-    }
-
-    #[DataProvider('provideInvalidBoxArrayItems')]
-    #[Test]
-    public function throws_exception_for_invalid_box_array_items(array $invalidArray): void
-    {
-        $this->expectException(InvalidBoxArrayItemForDatabaseException::class);
-
-        $this->fixture->convertToDatabaseValue($invalidArray, $this->platform);
-    }
-
-    /**
-     * @return array<string, array{array}>
-     */
-    public static function provideInvalidBoxArrayItems(): array
-    {
-        return [
-            'integer item' => [[123]],
-            'string item' => [['not-a-box']],
-            'boolean item' => [[true]],
-            'object item' => [[new \stdClass()]],
-            'mixed invalid items' => [[123, 'not-a-box', true]],
-        ];
     }
 
     #[DataProvider('provideValidArrayItemsForDatabase')]
@@ -230,6 +196,7 @@ final class BoxArrayTest extends TestCase
             'standard box' => [BoxValueObject::fromString('(1,2),(3,4)')],
             'zero coordinates' => [BoxValueObject::fromString('(0,0),(1,1)')],
             'negative coordinates' => [BoxValueObject::fromString('(-1,-2),(-3,-4)')],
+            'null' => [null],
         ];
     }
 
@@ -249,7 +216,6 @@ final class BoxArrayTest extends TestCase
             'string box format' => ['(1,2),(3,4)'],
             'invalid string' => ['invalid'],
             'integer' => [123],
-            'null' => [null],
             'empty string' => [''],
             'boolean' => [true],
         ];

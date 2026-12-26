@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace MartinGeorgiev\Doctrine\DBAL\Types;
 
-use Doctrine\DBAL\Types\ConversionException;
-
 /**
  * Base class for network-related PostgreSQL array types (INET[], CIDR[], MACADDR[]).
  *
@@ -25,7 +23,7 @@ abstract class BaseNetworkTypeArray extends BaseArray
         }
 
         if (!\is_string($item)) {
-            throw new ConversionException(\sprintf("Value %s can't be resolved to valid network array item", \var_export($item, true)));
+            $this->throwInvalidItemException($item);
         }
 
         return '"'.$item.'"';
@@ -46,7 +44,7 @@ abstract class BaseNetworkTypeArray extends BaseArray
 
     public function transformArrayItemForPHP(mixed $item): ?string
     {
-        if ($item === null || $item === 'NULL') {
+        if ($item === null) {
             return null;
         }
 
@@ -54,14 +52,16 @@ abstract class BaseNetworkTypeArray extends BaseArray
             $this->throwInvalidTypeException($item);
         }
 
-        // Remove surrounding quotes if present
-        $unquotedItem = \trim($item, '"');
-
-        if (!$this->isValidNetworkAddress($unquotedItem)) {
+        if (!$this->isValidNetworkAddress($item)) {
             $this->throwInvalidFormatException($item);
         }
 
-        return $unquotedItem;
+        return $item;
+    }
+
+    protected function throwInvalidArrayFormatException(string $postgresArray): never
+    {
+        $this->throwInvalidFormatException($postgresArray);
     }
 
     /**
@@ -70,7 +70,7 @@ abstract class BaseNetworkTypeArray extends BaseArray
     abstract protected function isValidNetworkAddress(string $value): bool;
 
     /**
-     * Get the exception to throw when the format is invalid.
+     * Throw the exception family of this type for a value it cannot read.
      */
-    abstract protected function throwInvalidFormatException(mixed $value): \Exception;
+    abstract protected function throwInvalidFormatException(mixed $value): never;
 }

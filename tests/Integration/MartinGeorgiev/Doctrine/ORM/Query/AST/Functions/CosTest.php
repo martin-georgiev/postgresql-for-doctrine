@@ -17,18 +17,18 @@ final class CosTest extends NumericTestCase
     }
 
     #[Test]
-    public function calculates_cos_of_literal(): void
+    public function returns_the_cosine_from_a_numeric_literal(): void
     {
         $dql = 'SELECT COS(0.0) as result FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsNumerics n WHERE n.id = 1';
         $result = $this->executeDqlQuery($dql);
-        $this->assertEqualsWithDelta(1.0, $result[0]['result'], 0.000001);
+        $this->assertEquals(1.0, $result[0]['result']);
     }
 
     #[Test]
-    public function calculates_cos_with_entity_property(): void
+    public function returns_the_cosine_from_an_entity_field(): void
     {
         $dql = 'SELECT COS(n.decimal1) as result FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsNumerics n WHERE n.id = 1';
         $result = $this->executeDqlQuery($dql);
-        $this->assertEqualsWithDelta(-0.47553692799599, $result[0]['result'], 0.000001);
+        $this->assertEquals(-0.47553692799599256, $result[0]['result']);
     }
 }

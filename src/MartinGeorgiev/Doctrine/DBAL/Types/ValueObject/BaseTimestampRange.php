@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace MartinGeorgiev\Doctrine\DBAL\Types\ValueObject;
 
-use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidRangeForPHPException;
+use MartinGeorgiev\Doctrine\DBAL\Types\Traits\PostgresEraConversionTrait;
+use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Exceptions\InvalidRangeException;
 
 /**
  * @extends Range<\DateTimeInterface>
@@ -15,6 +16,8 @@ use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidRangeForPHPException;
  */
 abstract class BaseTimestampRange extends Range
 {
+    use PostgresEraConversionTrait;
+
     public function __construct(
         ?\DateTimeInterface $lower,
         ?\DateTimeInterface $upper,
@@ -23,18 +26,20 @@ abstract class BaseTimestampRange extends Range
         bool $isExplicitlyEmpty = false,
         bool $isLowerBoundedInfinity = false,
         bool $isUpperBoundedInfinity = false,
+        bool $isLowerInfinityNegative = true,
+        bool $isUpperInfinityNegative = false,
     ) {
-        parent::__construct($lower, $upper, $isLowerBracketInclusive, $isUpperBracketInclusive, $isExplicitlyEmpty, $isLowerBoundedInfinity, $isUpperBoundedInfinity);
+        parent::__construct($lower, $upper, $isLowerBracketInclusive, $isUpperBracketInclusive, $isExplicitlyEmpty, $isLowerBoundedInfinity, $isUpperBoundedInfinity, $isLowerInfinityNegative, $isUpperInfinityNegative);
     }
 
     protected function compareBounds(mixed $a, mixed $b): int
     {
         if (!$a instanceof \DateTimeInterface) {
-            throw InvalidRangeForPHPException::forInvalidDateTimeBound($a);
+            throw InvalidRangeException::forInvalidBoundType(\DateTimeInterface::class, $a);
         }
 
         if (!$b instanceof \DateTimeInterface) {
-            throw InvalidRangeForPHPException::forInvalidDateTimeBound($b);
+            throw InvalidRangeException::forInvalidBoundType(\DateTimeInterface::class, $b);
         }
 
         $timestampComparison = $a->getTimestamp() <=> $b->getTimestamp();
@@ -53,13 +58,9 @@ abstract class BaseTimestampRange extends Range
         }
 
         try {
-            return new \DateTimeImmutable($value);
+            return new \DateTimeImmutable(self::signYearForPhpParser($value));
         } catch (\Exception $exception) {
-            throw new \InvalidArgumentException(
-                \sprintf('Invalid timestamp value: %s. Error: %s', $value, $exception->getMessage()),
-                0,
-                $exception
-            );
+            throw InvalidRangeException::forUnparsableBound($value, $exception);
         }
     }
 }

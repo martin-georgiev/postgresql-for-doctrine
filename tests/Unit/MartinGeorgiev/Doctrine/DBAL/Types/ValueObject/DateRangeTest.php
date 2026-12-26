@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit\MartinGeorgiev\Doctrine\DBAL\Types\ValueObject;
 
-use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidRangeForPHPException;
 use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\DateRange;
+use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Exceptions\InvalidRangeException;
 use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Range;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -133,6 +133,25 @@ final class DateRangeTest extends BaseRangeTestCase
                 ),
                 'expectedEmpty' => false,
             ],
+            'adjacent exclusive days should be empty' => [
+                'range' => DateRange::fromString('(2024-01-01,2024-01-02)'),
+                'expectedEmpty' => true,
+            ],
+            'two times of one day should be empty' => [
+                'range' => new DateRange(
+                    new \DateTimeImmutable('2024-01-01 10:00'),
+                    new \DateTimeImmutable('2024-01-01 15:00')
+                ),
+                'expectedEmpty' => true,
+            ],
+            'equal infinite bounds exclusive should be empty' => [
+                'range' => DateRange::fromString('[infinity,infinity)'),
+                'expectedEmpty' => true,
+            ],
+            'equal infinite bounds inclusive should not be empty' => [
+                'range' => DateRange::fromString('[infinity,infinity]'),
+                'expectedEmpty' => false,
+            ],
         ];
     }
 
@@ -226,10 +245,42 @@ final class DateRangeTest extends BaseRangeTestCase
             new \DateTimeImmutable('2022-12-31'),
             false,
         ];
+        yield 'single inclusive day contains a time on that day' => [
+            DateRange::fromString('[2024-01-01,2024-01-01]'),
+            new \DateTimeImmutable('2024-01-01 12:00'),
+            true,
+        ];
+        yield 'range between both infinities contains a date' => [
+            DateRange::fromString('[-infinity,infinity)'),
+            new \DateTimeImmutable('2023-06-15'),
+            true,
+        ];
+        yield 'positive infinity lower bound excludes every date' => [
+            DateRange::fromString('[infinity,)'),
+            new \DateTimeImmutable('2023-06-15'),
+            false,
+        ];
+        yield 'negative infinity upper bound excludes every date' => [
+            DateRange::fromString('(,-infinity]'),
+            new \DateTimeImmutable('2023-06-15'),
+            false,
+        ];
     }
 
     public static function provideFromStringTestCases(): \Generator
     {
+        yield 'PostgreSQL output with a five-digit year' => [
+            '[10000-01-01,10000-01-05)',
+            new DateRange(new \DateTimeImmutable('+10000-01-01'), new \DateTimeImmutable('+10000-01-05')),
+        ];
+        yield 'PostgreSQL output with a BC era' => [
+            '["0044-03-15 BC","0044-03-16 BC")',
+            new DateRange(new \DateTimeImmutable('-0043-03-15'), new \DateTimeImmutable('-0043-03-16')),
+        ];
+        yield 'PostgreSQL output with a 29 February of a BC leap year' => [
+            '["0001-02-29 BC","0001-03-01 BC")',
+            new DateRange(new \DateTimeImmutable('+0000-02-29'), new \DateTimeImmutable('+0000-03-01')),
+        ];
         yield 'simple date range' => [
             '[2023-01-01,2023-12-31)',
             new DateRange(
@@ -265,10 +316,53 @@ final class DateRangeTest extends BaseRangeTestCase
         yield 'empty range' => ['empty', DateRange::empty()];
     }
 
+    #[DataProvider('provideInfinitySpellings')]
+    #[Test]
+    public function parses_every_accepted_infinity_spelling(string $bound): void
+    {
+        $dateRange = DateRange::fromString(\sprintf('[2023-01-01,%s)', $bound));
+
+        $this->assertSame('[2023-01-01,infinity)', (string) $dateRange);
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function provideInfinitySpellings(): array
+    {
+        return [
+            'canonical' => ['infinity'],
+            'capitalized' => ['Infinity'],
+            'explicit plus' => ['+infinity'],
+        ];
+    }
+
+    #[DataProvider('provideRejectedInfinityAbbreviations')]
+    #[Test]
+    public function throws_exception_for_a_rejected_infinity_abbreviation(string $bound): void
+    {
+        $this->expectException(InvalidRangeException::class);
+        $this->expectExceptionMessage('Cannot parse range bound');
+
+        DateRange::fromString(\sprintf('[2023-01-01,%s)', $bound));
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function provideRejectedInfinityAbbreviations(): array
+    {
+        return [
+            'abbreviated' => ['inf'],
+            'abbreviated negative' => ['-inf'],
+            'abbreviated uppercase' => ['INF'],
+        ];
+    }
+
     #[Test]
     public function throws_exception_for_invalid_lower_bound(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(InvalidRangeException::class);
         $this->expectExceptionMessage('Lower bound must be DateTimeInterface');
 
         /* @phpstan-ignore-next-line Intentionally testing invalid input */
@@ -278,7 +372,7 @@ final class DateRangeTest extends BaseRangeTestCase
     #[Test]
     public function throws_exception_for_invalid_upper_bound(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(InvalidRangeException::class);
         $this->expectExceptionMessage('Upper bound must be DateTimeInterface');
 
         /* @phpstan-ignore-next-line Intentionally testing invalid input */
@@ -293,8 +387,8 @@ final class DateRangeTest extends BaseRangeTestCase
             new \DateTimeImmutable('2023-12-31')
         );
 
-        $this->expectException(InvalidRangeForPHPException::class);
-        $this->expectExceptionMessage('Range bound must be a DateTimeInterface instance');
+        $this->expectException(InvalidRangeException::class);
+        $this->expectExceptionMessage('Range bound must be DateTimeInterface');
 
         $dateRange->contains('invalid');
     }
@@ -302,8 +396,8 @@ final class DateRangeTest extends BaseRangeTestCase
     #[Test]
     public function throws_exception_for_invalid_date_string_in_parse_via_from_string(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid date value');
+        $this->expectException(InvalidRangeException::class);
+        $this->expectExceptionMessage('Cannot parse range bound');
 
         DateRange::fromString('[invalid_date,2023-12-31)');
     }
@@ -340,9 +434,9 @@ final class DateRangeTest extends BaseRangeTestCase
         $reverseRange = new DateRange($date2, $date1); // 20:00 to 10:00
         $this->assertTrue($reverseRange->isEmpty());
 
-        // When lower < upper, range should not be empty
-        $normalRange = new DateRange($date1, $date2); // 10:00 to 20:00
-        $this->assertFalse($normalRange->isEmpty());
+        // Both times fall on one date, and PostgreSQL stores [2023-06-15,2023-06-15), which holds no date
+        $sameDayRange = new DateRange($date1, $date2); // 10:00 to 20:00
+        $this->assertTrue($sameDayRange->isEmpty());
 
         // When lower == upper with exclusive bounds, should be empty
         $equalExclusive = new DateRange($date1, $date1, false, false);
@@ -360,6 +454,9 @@ final class DateRangeTest extends BaseRangeTestCase
         $this->assertSame($expectedString, (string) $dateRange, $description);
     }
 
+    /**
+     * @return \Generator<string, array{DateRange, string, string}>
+     */
     public static function provideLeapYearTestCases(): \Generator
     {
         yield 'leap year 2024' => [
@@ -386,6 +483,9 @@ final class DateRangeTest extends BaseRangeTestCase
         $this->assertSame($expectedString, (string) $dateRange, $description);
     }
 
+    /**
+     * @return \Generator<string, array{DateRange, string, string}>
+     */
     public static function provideEdgeCaseMonthTestCases(): \Generator
     {
         yield 'december crosses year boundary' => [
@@ -397,6 +497,27 @@ final class DateRangeTest extends BaseRangeTestCase
             DateRange::month(2023, 1),
             '[2023-01-01,2023-02-01)',
             'January should start year correctly',
+        ];
+    }
+
+    #[DataProvider('provideInfiniteBoundsOfEitherSign')]
+    #[Test]
+    public function preserves_the_sign_of_an_infinite_bound(string $range): void
+    {
+        $this->assertSame($range, (string) $this->parseFromString($range));
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function provideInfiniteBoundsOfEitherSign(): array
+    {
+        return [
+            'negative infinity lower bound' => ['[-infinity,infinity)'],
+            'positive infinity lower bound' => ['[infinity,)'],
+            'negative infinity upper bound' => ['(,-infinity]'],
+            'both bounds positive infinity' => ['[infinity,infinity]'],
+            'both bounds negative infinity' => ['[-infinity,-infinity]'],
         ];
     }
 }

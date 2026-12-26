@@ -7,7 +7,7 @@ namespace MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\BaseFunction;
 
 /**
- * Implementation of PostGIS ST_RemoveSmallParts() function.
+ * Implementation of PostGIS ST_RemoveSmallParts().
  *
  * Removes small polygon rings and linestrings from a geometry.
  * Useful for cleaning up geometries with insignificant parts.
@@ -25,7 +25,7 @@ class ST_RemoveSmallParts extends BaseFunction
     {
         $this->setFunctionPrototype('ST_RemoveSmallParts(%s, %s, %s)');
         $this->addNodeMapping('StringPrimary');
-        $this->addNodeMapping('ArithmeticPrimary');
-        $this->addNodeMapping('ArithmeticPrimary');
+        $this->addNodeMapping('SimpleArithmeticExpression');
+        $this->addNodeMapping('SimpleArithmeticExpression');
     }
 }

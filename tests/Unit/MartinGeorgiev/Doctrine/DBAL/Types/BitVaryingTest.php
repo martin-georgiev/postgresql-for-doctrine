@@ -10,21 +10,21 @@ use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidBitVaryingForDatabaseEx
 use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidBitVaryingForPHPException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 final class BitVaryingTest extends TestCase
 {
     /**
-     * @var AbstractPlatform&MockObject
+     * @var AbstractPlatform&Stub
      */
-    private MockObject $platform;
+    private Stub $platform;
 
     private BitVarying $fixture;
 
     protected function setUp(): void
     {
-        $this->platform = $this->createMock(AbstractPlatform::class);
+        $this->platform = $this->createStub(AbstractPlatform::class);
         $this->fixture = new BitVarying();
     }
 
@@ -64,12 +64,6 @@ final class BitVaryingTest extends TestCase
         $this->assertNull($this->fixture->convertToPHPValue(null, $this->platform));
     }
 
-    #[Test]
-    public function converts_empty_string_from_database_to_null(): void
-    {
-        $this->assertNull($this->fixture->convertToPHPValue('', $this->platform));
-    }
-
     #[DataProvider('provideValidBitStrings')]
     #[Test]
     public function roundtrips_valid_bit_strings(string $bitString): void
@@ -89,6 +83,7 @@ final class BitVaryingTest extends TestCase
             'mixed bits' => ['10110'],
             'all zeros' => ['00000000'],
             'all ones' => ['11111111'],
+            'empty bit string' => [''],
         ];
     }
 
@@ -119,6 +114,7 @@ final class BitVaryingTest extends TestCase
             'digit two' => ['2'],
             'alphabetic' => ['abc'],
             'with space' => ['1 0'],
+            'trailing newline' => ["101\n"],
         ];
     }
 

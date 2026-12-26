@@ -41,7 +41,7 @@ abstract class TestCase extends BaseTestCase
 
     protected function buildTableName(string $columnType): string
     {
-        return 'test_type_'.\strtolower(\str_replace([' ', '[]', '()', '(', ')'], ['_', '_array', '', '', ''], $columnType));
+        return 'test_type_'.\strtolower(\str_replace([' ', '[]', '()', '(', ')', ','], ['_', '_array', '', '', '', ''], $columnType));
     }
 
     /**
@@ -64,17 +64,19 @@ abstract class TestCase extends BaseTestCase
      */
     protected function fetchConvertedValue(string $typeName, string $tableName, string $columnName): mixed
     {
+        $type = Type::getType($typeName);
+        $platform = $this->connection->getDatabasePlatform();
+        $columnSql = $type->convertToPHPValueSQL(\sprintf('"%s"', $columnName), $platform);
+
         $queryBuilder = $this->connection->createQueryBuilder();
-        $queryBuilder->select($this->getSelectExpression($columnName))
+        $queryBuilder->select(\sprintf('%s AS "%s"', $columnSql, $columnName))
             ->from(self::DATABASE_SCHEMA.'.'.$tableName)
             ->where('id = 1');
 
         $row = $queryBuilder->executeQuery()->fetchAssociative();
         \assert(\is_array($row) && \array_key_exists($columnName, $row));
 
-        $platform = $this->connection->getDatabasePlatform();
-
-        return Type::getType($typeName)->convertToPHPValue($row[$columnName], $platform);
+        return $type->convertToPHPValue($row[$columnName], $platform);
     }
 
     protected function assertRoundTrip(string $typeName, mixed $expected, mixed $retrieved): void
@@ -132,6 +134,49 @@ abstract class TestCase extends BaseTestCase
         }
     }
 
+    /**
+     * Perform a round-trip asserting on the emitted representation rather than on value equality.
+     * Needed for values carrying NaN, which never equals itself and so can never satisfy an equality-based assertion.
+     */
+    protected function runDbalBindingRoundTripAssertingRepresentation(string $typeName, string $columnType, \Stringable $stringable): void
+    {
+        [$tableName, $columnName] = $this->prepareTestTable($columnType);
+
+        try {
+            $this->connection->createQueryBuilder()
+                ->insert(self::DATABASE_SCHEMA.'.'.$tableName)
+                ->values([$columnName => ':value'])
+                ->setParameter('value', $stringable, $typeName)
+                ->executeStatement();
+
+            $retrieved = $this->fetchConvertedValue($typeName, $tableName, $columnName);
+
+            $this->assertInstanceOf($stringable::class, $retrieved);
+            $this->assertSame((string) $stringable, (string) $retrieved);
+        } finally {
+            $this->dropTestTableIfItExists($tableName);
+        }
+    }
+
+    /**
+     * Guarantee a converted readback of a value inserted as a PostgreSQL literal.
+     */
+    protected function fetchConvertedValueForPostgresLiteral(string $typeName, string $columnType, string $postgresLiteral): mixed
+    {
+        [$tableName, $columnName] = $this->prepareTestTable($columnType);
+
+        try {
+            $this->connection->executeStatement(
+                \sprintf('INSERT INTO %s.%s ("%s") VALUES (?::%s)', self::DATABASE_SCHEMA, $tableName, $columnName, $columnType),
+                [$postgresLiteral]
+            );
+
+            return $this->fetchConvertedValue($typeName, $tableName, $columnName);
+        } finally {
+            $this->dropTestTableIfItExists($tableName);
+        }
+    }
+
     protected function createTestTableForDataType(string $tableName, string $columnName, string $columnType): void
     {
         $this->dropTestTableIfItExists($tableName);
@@ -148,7 +193,7 @@ abstract class TestCase extends BaseTestCase
     }
 
     #[Test]
-    public function type_will_be_registered(): void
+    public function is_registered(): void
     {
         $typeName = $this->getTypeName();
 
@@ -162,12 +207,7 @@ abstract class TestCase extends BaseTestCase
 
         // Not all Doctrine versions expose this method as it's deprecated. For now, we ignore the deprecation.
         if (\method_exists($type, 'requiresSQLCommentHint')) {
-            $this->assertFalse($type->requiresSQLCommentHint($platform)); // @phpstan-ignore-line
+            $this->assertFalse($type->requiresSQLCommentHint($platform));
         }
-    }
-
-    protected function getSelectExpression(string $columnName): string
-    {
-        return $columnName;
     }
 }

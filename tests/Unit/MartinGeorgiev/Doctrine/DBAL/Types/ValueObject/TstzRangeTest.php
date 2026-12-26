@@ -169,6 +169,14 @@ final class TstzRangeTest extends BaseTimestampRangeTestCase
 
     public static function provideFromStringTestCases(): \Generator
     {
+        yield 'PostgreSQL output with a five-digit year' => [
+            '["10000-01-01 10:00:00+00","10000-01-02 00:00:00+00")',
+            new TstzRange(new \DateTimeImmutable('+10000-01-01 10:00:00+00:00'), new \DateTimeImmutable('+10000-01-02 00:00:00+00:00')),
+        ];
+        yield 'PostgreSQL output with a BC era' => [
+            '["0044-03-15 10:00:00+00 BC","0044-03-16 00:00:00+00 BC")',
+            new TstzRange(new \DateTimeImmutable('-0043-03-15 10:00:00+00:00'), new \DateTimeImmutable('-0043-03-16 00:00:00+00:00')),
+        ];
         yield 'simple range' => [
             '[2023-01-01 10:00:00.000000+00:00,2023-01-01 18:00:00.000000+00:00)',
             new TstzRange(
@@ -263,15 +271,6 @@ final class TstzRangeTest extends BaseTimestampRangeTestCase
         $tstzRange = TstzRange::fromString('[2023-06-15 14:30:25.123456+02:00,2023-06-15 18:45:30.654321+02:00)');
 
         $this->assertSame('[2023-06-15 14:30:25.123456+02:00,2023-06-15 18:45:30.654321+02:00)', (string) $tstzRange);
-    }
-
-    #[Test]
-    public function throws_exception_for_invalid_timestamp_string_via_from_string(): void
-    {
-        $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid timestamp value');
-
-        TstzRange::fromString('[invalid_timestamp,2023-01-01 18:00:00+00:00)');
     }
 
     #[Test]

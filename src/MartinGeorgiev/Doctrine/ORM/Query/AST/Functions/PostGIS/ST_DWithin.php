@@ -7,7 +7,7 @@ namespace MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\BaseFunction;
 
 /**
- * Implementation of PostGIS ST_DWithin() function.
+ * Implementation of PostGIS ST_DWithin().
  *
  * Tests if two geometries are within a given distance.
  *
@@ -26,6 +26,6 @@ class ST_DWithin extends BaseFunction
         $this->setFunctionPrototype('ST_DWithin(%s, %s, %s)');
         $this->addNodeMapping('StringPrimary');
         $this->addNodeMapping('StringPrimary');
-        $this->addNodeMapping('ArithmeticPrimary');
+        $this->addNodeMapping('SimpleArithmeticExpression');
     }
 }

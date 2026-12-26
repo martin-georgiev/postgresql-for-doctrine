@@ -12,7 +12,7 @@ use Tests\Integration\MartinGeorgiev\TestCase;
 
 final class PostgresArrayToPHPArrayTransformerTest extends TestCase
 {
-    private const TABLE_NAME = 'array_test_table';
+    private const string TABLE_NAME = 'array_test_table';
 
     protected function setUp(): void
     {
@@ -21,60 +21,212 @@ final class PostgresArrayToPHPArrayTransformerTest extends TestCase
     }
 
     /**
-     * @param array{description: string, input: array<int, string>} $testCase
+     * @param array<array-key, string> $phpValue
      */
-    #[DataProvider('provideArrayTestCases')]
+    #[DataProvider('provideValidTransformations')]
     #[Test]
-    public function array_round_trip(array $testCase): void
+    public function roundtrips_value(array $phpValue, string $postgresValue): void
     {
-        $id = $this->insertArray($testCase['input']);
+        $id = $this->insertArray($phpValue);
 
-        $this->assertArrayRoundTrip($id, $testCase['input'], $testCase['description']);
+        $this->assertSame($postgresValue, $this->retrieveArrayAsText($id));
+        $this->assertSame($phpValue, PostgresArrayToPHPArrayTransformer::transformPostgresArrayToPHPArray($postgresValue, true));
     }
 
     /**
-     * @return array<int, array{0: array{description: string, input: array<int, string>}}>
+     * @return array<string, array{phpValue: array<array-key, string>, postgresValue: string}>
      */
-    public static function provideArrayTestCases(): array
+    public static function provideValidTransformations(): array
     {
         return [
-            [['description' => 'Simple array', 'input' => ['hello', 'world']]],
-            [['description' => 'Empty array', 'input' => []]],
-            [['description' => 'Single empty string', 'input' => ['']]],
-            [['description' => 'Quotes and backslashes', 'input' => ['"quoted"', 'back\\slash']]],
-            [['description' => 'Windows paths', 'input' => ['C:\\Windows\\System32']]],
-            [['description' => 'Escaped quotes', 'input' => ['\"escaped\"']]],
-            [['description' => 'Double backslashes', 'input' => ['\\\\double\\\\']]],
-            [['description' => 'Unicode', 'input' => ['Hello 世界', '🌍 Earth']]],
-            [['description' => 'Special chars', 'input' => ['!@#$%^&*()_+=-}{[]|":;\'?><,./']]],
-            [['description' => 'GitHub #351 - regression #1', 'input' => ['⥀!@#$%^&*()_+=-}{[]|":;\'\?><,./']]],
-            [['description' => 'GitHub #351 - regression #2', 'input' => ['⥀!@#$%^&*()_+=-}{[]|":;\'\?><,./', 'text']]],
-            [['description' => 'Curly braces', 'input' => ['{foo,bar}']]],
-            [['description' => 'Spaces', 'input' => ['  spaces  ']]],
-            [['description' => 'Trailing backslash', 'input' => ['trailing\\']]],
-            [['description' => 'Leading backslash', 'input' => ['\\leading']]],
-            [['description' => 'Mixed', 'input' => ['simple', '"quoted"', 'back\\slash', '']]],
+            'simple integer strings as strings are preserved as strings' => [
+                'phpValue' => [
+                    0 => '1',
+                    1 => '2',
+                    2 => '3',
+                    3 => '4',
+                ],
+                'postgresValue' => '{1,2,3,4}',
+            ],
+            'simple strings' => [
+                'phpValue' => [
+                    0 => 'this',
+                    1 => 'is',
+                    2 => 'a',
+                    3 => 'test',
+                ],
+                'postgresValue' => '{this,is,a,test}',
+            ],
+            'strings with special characters' => [
+                'phpValue' => [
+                    0 => 'this has "quotes"',
+                    1 => 'this has \\\backslashes\\\\',
+                ],
+                'postgresValue' => '{"this has \\"quotes\\"","this has \\\\\\\\backslashes\\\\\\\\"}',
+            ],
+            'strings with backslashes' => [
+                'phpValue' => ['path\to\file', 'C:\Windows\System32'],
+                'postgresValue' => '{"path\\\\to\\\\file","C:\\\\Windows\\\\System32"}',
+            ],
+            'strings with unicode characters' => [
+                'phpValue' => ['Hello 世界', '🌍 Earth'],
+                'postgresValue' => '{"Hello 世界","🌍 Earth"}',
+            ],
+            'unquoted strings' => [
+                'phpValue' => ['unquoted', 'strings'],
+                'postgresValue' => '{unquoted,strings}',
+            ],
+            'mixed quoted and unquoted strings' => [
+                'phpValue' => ['quoted', 'unquoted'],
+                'postgresValue' => '{quoted,unquoted}',
+            ],
+            'with only backslashes' => [
+                'phpValue' => ['\\'],
+                'postgresValue' => '{"\\\\"}',
+            ],
+            'with only double quotes' => [
+                'phpValue' => ['"'],
+                'postgresValue' => '{"\\""}',
+            ],
+            'with empty quoted strings' => [
+                'phpValue' => ['', ''],
+                'postgresValue' => '{"",""}',
+            ],
+            'github #351 regression #1: string with special characters and backslash' => [
+                'phpValue' => ['⥀!@#$%^&*()_+=-}{[]|":;\'\?><,./'],
+                'postgresValue' => '{"⥀!@#$%^&*()_+=-}{[]|\\":;\'\\\\?><,./"}',
+            ],
+            'github #351 regression #2: string with special characters, backslash and additional element' => [
+                'phpValue' => ['⥀!@#$%^&*()_+=-}{[]|":;\'\?><,./', 'text'],
+                'postgresValue' => '{"⥀!@#$%^&*()_+=-}{[]|\\":;\'\\\\?><,./",text}',
+            ],
+            'backslash before backslash' => [
+                'phpValue' => ['a\b'],
+                'postgresValue' => '{"a\\\\b"}',
+            ],
+            'single backslash before non-escape char' => [
+                'phpValue' => ['a\$b'],
+                'postgresValue' => '{"a\\\\$b"}',
+            ],
+            'element with curly braces and comma' => [
+                'phpValue' => ['{foo,bar}'],
+                'postgresValue' => '{"{foo,bar}"}',
+            ],
+            'element with whitespace' => [
+                'phpValue' => ['  foo  '],
+                'postgresValue' => '{"  foo  "}',
+            ],
+            'element carrying the nested-array marker' => [
+                'phpValue' => ['a},{b', '{x}'],
+                'postgresValue' => '{"a},{b","{x}"}',
+            ],
+            'github #424 regression: numeric strings should be preserved as strings when unquoted' => [
+                'phpValue' => ['1', 'test', 'true'],
+                'postgresValue' => '{1,test,true}',
+            ],
+            'simple array' => [
+                'phpValue' => ['hello', 'world'],
+                'postgresValue' => '{hello,world}',
+            ],
+            'empty array' => [
+                'phpValue' => [],
+                'postgresValue' => '{}',
+            ],
+            'single empty string' => [
+                'phpValue' => [''],
+                'postgresValue' => '{""}',
+            ],
+            'quotes and backslashes' => [
+                'phpValue' => ['"quoted"', 'back\\slash'],
+                'postgresValue' => '{"\\"quoted\\"","back\\\\slash"}',
+            ],
+            'windows paths' => [
+                'phpValue' => ['C:\\Windows\\System32'],
+                'postgresValue' => '{"C:\\\\Windows\\\\System32"}',
+            ],
+            'escaped quotes' => [
+                'phpValue' => ['\\"escaped\\"'],
+                'postgresValue' => '{"\\\\\\"escaped\\\\\\""}',
+            ],
+            'double backslashes' => [
+                'phpValue' => ['\\\\double\\\\'],
+                'postgresValue' => '{"\\\\\\\\double\\\\\\\\"}',
+            ],
+            'special chars' => [
+                'phpValue' => ['!@#$%^&*()_+=-}{[]|":;\'?><,./'],
+                'postgresValue' => '{"!@#$%^&*()_+=-}{[]|\\":;\'?><,./"}',
+            ],
+            'spaces' => [
+                'phpValue' => ['  spaces  '],
+                'postgresValue' => '{"  spaces  "}',
+            ],
+            'trailing backslash' => [
+                'phpValue' => ['trailing\\'],
+                'postgresValue' => '{"trailing\\\\"}',
+            ],
+            'leading backslash' => [
+                'phpValue' => ['\\leading'],
+                'postgresValue' => '{"\\\\leading"}',
+            ],
+            'mixed' => [
+                'phpValue' => ['simple', '"quoted"', 'back\\slash', ''],
+                'postgresValue' => '{simple,"\\"quoted\\"","back\\\\slash",""}',
+            ],
         ];
     }
 
-    #[DataProvider('provideInvalidArrayFormats')]
+    #[DataProvider('provideAcceptedLiterals')]
     #[Test]
-    public function invalid_array_formats_throw_exceptions(array $testCase): void
+    public function parses_literal_like_postgres(string $postgresValue): void
     {
-        $this->expectException(InvalidArrayFormatException::class);
-        PostgresArrayToPHPArrayTransformer::transformPostgresArrayToPHPArray($testCase['input']); // @phpstan-ignore-line
+        // Dollar quoting keeps the statement lexer out of it.
+        // What comes back is array_in's own reading rather than anything standard_conforming_strings decides.
+        $sql = \sprintf('SELECT (%s::text[])[1] AS element', '$$'.$postgresValue.'$$');
+
+        $this->assertSame(
+            $this->connection->executeQuery($sql)->fetchOne(),
+            PostgresArrayToPHPArrayTransformer::transformPostgresArrayToPHPArray($postgresValue, true)[0]
+        );
     }
 
     /**
-     * @return array<int, array{0: array{description: string, input: string}}>
+     * Literals array_in reads, and array_out never writes, which is why they carry no value to pair with.
+     * The expectation for them comes from the database itself.
+     *
+     * @return array<string, array{string}>
      */
-    public static function provideInvalidArrayFormats(): array
+    public static function provideAcceptedLiterals(): array
     {
         return [
-            [['description' => 'Multi-dimensional', 'input' => '{{1,2},{3,4}}']],
-            [['description' => 'Unclosed quote', 'input' => '{1,2,"unclosed']],
-            [['description' => 'Invalid format', 'input' => '{invalid"format}']],
-            [['description' => 'Malformed nesting', 'input' => '{1,{2,3},4}']],
+            'backslash before an ordinary character' => ['{"a\xb"}'],
+            'backslash before a dollar sign' => ['{"a\$b"}'],
+            'backslash before a question mark' => ['{"a\?b"}'],
+            'backslash before a digit' => ['{"a\1b"}'],
+            'escaped backslash' => ['{"a\\\\b"}'],
+            'escaped quote' => ['{"a\"b"}'],
+            'unquoted element' => ['{abc}'],
+        ];
+    }
+
+    #[DataProvider('provideInvalidPostgresArrays')]
+    #[Test]
+    public function throws_exception_for_invalid_postgres_arrays(string $postgresArray): void
+    {
+        $this->expectException(InvalidArrayFormatException::class);
+
+        PostgresArrayToPHPArrayTransformer::transformPostgresArrayToPHPArray($postgresArray);
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function provideInvalidPostgresArrays(): array
+    {
+        return [
+            'multi-dimensional' => ['{{1,2},{3,4}}'],
+            'unclosed quote' => ['{1,2,"unclosed'],
+            'quote inside an unquoted element' => ['{invalid"format}'],
+            'nested array among the elements' => ['{1,{2,3},4}'],
         ];
     }
 
@@ -108,29 +260,6 @@ final class PostgresArrayToPHPArrayTransformerTest extends TestCase
         return $transform($row['test_array']);
     }
 
-    /**
-     * @return array<int, string>
-     */
-    private function retrieveArray(int $id): array
-    {
-        $row = $this->connection->executeQuery(
-            \sprintf('SELECT test_array FROM %s WHERE id = :id', self::TABLE_NAME),
-            ['id' => $id]
-        )->fetchAssociative();
-
-        if ($row === false || !isset($row['test_array'])) {
-            throw new \RuntimeException(\sprintf('Failed to retrieve array data for ID %d', $id));
-        }
-
-        if (!\is_string($row['test_array'])) {
-            throw new \RuntimeException(\sprintf('Expected string for test_array, got %s', \gettype($row['test_array'])));
-        }
-
-        $postgresArray = $row['test_array'];
-
-        return PostgresArrayToPHPArrayTransformer::transformPostgresArrayToPHPArray($postgresArray); // @phpstan-ignore-line
-    }
-
     private function retrieveArrayAsText(int $id): string
     {
         /** @var string $result */
@@ -144,7 +273,7 @@ final class PostgresArrayToPHPArrayTransformerTest extends TestCase
     }
 
     /**
-     * @param array<int, string> $arrayData
+     * @param array<array-key, string> $arrayData
      */
     private function insertArray(array $arrayData): int
     {
@@ -160,26 +289,5 @@ final class PostgresArrayToPHPArrayTransformerTest extends TestCase
         }
 
         return (int) $row['id'];
-    }
-
-    /**
-     * @param array<int, string> $expected
-     */
-    private function assertArrayRoundTrip(int $id, array $expected, string $description): void
-    {
-        $retrieved = $this->retrieveArray($id);
-        $this->assertEquals(
-            $expected,
-            $retrieved,
-            \sprintf('Direct retrieval failed for %s', $description)
-        );
-
-        $postgresText = $this->retrieveArrayAsText($id);
-        $parsed = PostgresArrayToPHPArrayTransformer::transformPostgresArrayToPHPArray($postgresText);
-        $this->assertEquals(
-            $expected,
-            $parsed,
-            \sprintf('Text representation parsing failed for %s', $description)
-        );
     }
 }

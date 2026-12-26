@@ -17,7 +17,7 @@ final class ReverseWordSimilarityDistanceTest extends TestCase
     }
 
     #[Test]
-    public function calculates_distance_from_strings(): void
+    public function returns_the_distance_from_text_literals(): void
     {
         $dql = "SELECT REVERSE_WORD_SIMILARITY_DISTANCE('xyz', 'word') as result
                 FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t
@@ -27,12 +27,12 @@ final class ReverseWordSimilarityDistanceTest extends TestCase
     }
 
     #[Test]
-    public function calculates_distance_from_text_fields(): void
+    public function returns_the_distance_from_entity_fields(): void
     {
         $dql = 'SELECT REVERSE_WORD_SIMILARITY_DISTANCE(t.text2, t.text1) as result
                 FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsTexts t
                 WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql);
-        $this->assertEqualsWithDelta(0.4, $result[0]['result'], 0.0001);
+        $this->assertEquals(0.39999998, $result[0]['result']);
     }
 }

@@ -28,11 +28,19 @@ class BooleanArray extends BaseArray
             $phpArray = $platform->convertBooleansToDatabaseValue($phpArray);
         }
 
-        /*
-         * $phpArray type will be checked by parent class
-         * @phpstan-ignore-next-line
-         */
+        // @phpstan-ignore argument.type ($phpArray type will be checked by parent class)
         return parent::convertToDatabaseValue($phpArray, $platform);
+    }
+
+    protected function transformArrayItemForPostgres(mixed $item): string
+    {
+        if ($item === null) {
+            return 'NULL';
+        }
+
+        \assert(\is_scalar($item));
+
+        return (string) $item;
     }
 
     public function convertToPHPValue($postgresArray, AbstractPlatform $platform): ?array
@@ -42,6 +50,9 @@ class BooleanArray extends BaseArray
             return null;
         }
 
-        return \array_map($platform->convertFromBoolean(...), $phpArray);
+        return \array_map(
+            static fn (mixed $item): ?bool => $item === null ? null : $platform->convertFromBoolean($item),
+            $phpArray
+        );
     }
 }

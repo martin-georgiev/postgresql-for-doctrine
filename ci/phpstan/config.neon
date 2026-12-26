@@ -4,11 +4,111 @@ includes:
     - ../../vendor/phpstan/phpstan-doctrine/extension.neon
     - ../../vendor/phpstan/phpstan-phpunit/extension.neon
     - ./baselines/deprecated-methods.neon
+    - ./baselines/doctrine-version-variations.neon
     - ./baselines/lexer-variations.neon
     - ./baselines/phpstan-identifiers.neon
-    - ./baselines/range-baseline.neon
+
+services:
+    -
+        class: Ci\MartinGeorgiev\PHPStan\ClassDocBlockRule
+        tags:
+            - phpstan.rules.rule
+        arguments:
+            requirementsByNamespacePrefix:
+                'MartinGeorgiev\Doctrine\DBAL\Types\': ['description', 'see', 'since', 'author']
+                'MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\': ['since', 'author']
+                'MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\': ['description', 'see', 'since', 'author']
+                'MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Exceptions\': ['description', 'since', 'author']
+                'MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\': ['description', 'see', 'since', 'author', 'implementationFirstLine']
+                'MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Exception\': ['since', 'author']
+                'MartinGeorgiev\Utils\Exception\': ['since', 'author']
+    -
+        class: Ci\MartinGeorgiev\PHPStan\DataProviderDatasetKeyRule
+        tags:
+            - phpstan.rules.rule
+    -
+        class: Ci\MartinGeorgiev\PHPStan\DataProviderNamingRule
+        tags:
+            - phpstan.rules.rule
+    -
+        class: Ci\MartinGeorgiev\PHPStan\DataProviderReturnTypeRule
+        tags:
+            - phpstan.rules.rule
+    -
+        class: Ci\MartinGeorgiev\PHPStan\ConversionMethodDocBlockRule
+        tags:
+            - phpstan.rules.rule
+    -
+        class: Ci\MartinGeorgiev\PHPStan\ExceptionFamilyByConversionMethodRule
+        tags:
+            - phpstan.rules.rule
+    -
+        class: Ci\MartinGeorgiev\PHPStan\ValueObjectImmutabilityRule
+        tags:
+            - phpstan.rules.rule
+    -
+        class: Ci\MartinGeorgiev\PHPStan\ValueObjectRequiredMethodsRule
+        tags:
+            - phpstan.rules.rule
+    -
+        class: Ci\MartinGeorgiev\PHPStan\ValueObjectExceptionNamingRule
+        tags:
+            - phpstan.rules.rule
+    -
+        class: Ci\MartinGeorgiev\PHPStan\FunctionNumericArgumentNodeMappingRule
+        tags:
+            - phpstan.rules.rule
+    -
+        class: Ci\MartinGeorgiev\PHPStan\VariadicFunctionBooleanArgumentNodeMappingRule
+        tags:
+            - phpstan.rules.rule
+    -
+        class: Ci\MartinGeorgiev\PHPStan\VariadicFunctionHomogeneousNodeMappingRule
+        tags:
+            - phpstan.rules.rule
+    -
+        class: Ci\MartinGeorgiev\PHPStan\VariadicFunctionNodeMappingPatternOrderRule
+        tags:
+            - phpstan.rules.rule
 
 parameters:
+    # Re-lists every node the extension bans by default, because supplying an Expr_FuncCall
+    # entry replaces the shipped one (BannedNodesRule keys the list by node type).
+    # Only gettype and get_debug_type are new — see .ai-tools/rules/exceptions.md § Message Formatting.
+    banned_code:
+        nodes:
+            -
+                type: Stmt_Echo
+                functions: null
+            -
+                type: Expr_Eval
+                functions: null
+            -
+                type: Expr_Exit
+                functions: null
+            -
+                type: Expr_FuncCall
+                functions:
+                    - dd
+                    - debug_backtrace
+                    - dump
+                    - exec
+                    - get_debug_type
+                    - gettype
+                    - passthru
+                    - phpinfo
+                    - print_r
+                    - proc_open
+                    - shell_exec
+                    - system
+                    - var_dump
+            -
+                type: Expr_Print
+                functions: null
+            -
+                type: Expr_ShellExec
+                functions: null
+
     level: max
     paths:
         - ../../ci
@@ -22,5 +122,5 @@ parameters:
         maximumNumberOfProcesses: 4
 
     errorFormat: table
-    reportUnmatchedIgnoredErrors: false
+    reportUnmatchedIgnoredErrors: true
     treatPhpDocTypesAsCertain: false

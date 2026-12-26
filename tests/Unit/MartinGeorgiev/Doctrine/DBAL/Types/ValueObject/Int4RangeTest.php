@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\MartinGeorgiev\Doctrine\DBAL\Types\ValueObject;
 
-use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidRangeForPHPException;
+use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Exceptions\InvalidRangeException;
 use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Int4Range;
 use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Range;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -86,6 +86,14 @@ final class Int4RangeTest extends BaseRangeTestCase
                 'range' => new Int4Range(5, 5, true, true),
                 'expectedEmpty' => false,
             ],
+            'adjacent exclusive bounds should be empty' => [
+                'range' => new Int4Range(1, 2, false, false),
+                'expectedEmpty' => true,
+            ],
+            'exclusive bounds two apart should not be empty' => [
+                'range' => new Int4Range(1, 3, false, false),
+                'expectedEmpty' => false,
+            ],
         ];
     }
 
@@ -120,11 +128,32 @@ final class Int4RangeTest extends BaseRangeTestCase
         yield 'empty' => ['empty', Int4Range::empty()];
     }
 
+    #[DataProvider('provideNonIntegerBounds')]
+    #[Test]
+    public function throws_for_non_integer_bound_from_string(string $input): void
+    {
+        $this->expectException(InvalidRangeException::class);
+        $this->expectExceptionMessage('Range bound must be an integer');
+
+        Int4Range::fromString($input);
+    }
+
+    /**
+     * @return \Generator<string, array{string}>
+     */
+    public static function provideNonIntegerBounds(): \Generator
+    {
+        yield 'non-numeric lower bound' => ['[abc,10)'];
+        yield 'non-numeric upper bound' => ['[1,abc)'];
+        yield 'decimal lower bound' => ['[1.5,10)'];
+        yield 'trailing characters' => ['[10abc,20)'];
+    }
+
     #[Test]
     public function validates_int4_bounds_for_lower(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Lower bound -2147483649 is outside INT4 range');
+        $this->expectException(InvalidRangeException::class);
+        $this->expectExceptionMessage('Lower bound must be within [-2147483648, 2147483647], -2147483649 given');
 
         new Int4Range(-2147483649, 100);
     }
@@ -132,8 +161,8 @@ final class Int4RangeTest extends BaseRangeTestCase
     #[Test]
     public function validates_int4_bounds_for_upper(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Upper bound 2147483648 is outside INT4 range');
+        $this->expectException(InvalidRangeException::class);
+        $this->expectExceptionMessage('Upper bound must be within [-2147483648, 2147483647], 2147483648 given');
 
         new Int4Range(100, 2147483648);
     }
@@ -157,12 +186,15 @@ final class Int4RangeTest extends BaseRangeTestCase
         bool $isLowerBoundedInfinity,
         bool $isUpperBoundedInfinity,
     ): void {
-        $this->expectException(InvalidRangeForPHPException::class);
+        $this->expectException(InvalidRangeException::class);
         $this->expectExceptionMessage('Integer ranges do not have a concept of infinity');
 
         new Int4Range($lower, $upper, $isLowerBracketInclusive, $isUpperBracketInclusive, $isExplicitlyEmpty, $isLowerBoundedInfinity, $isUpperBoundedInfinity);
     }
 
+    /**
+     * @return \Generator<string, array{int|null, int|null, bool, bool, bool, bool, bool}>
+     */
     public static function provideBoundedInfinityConstructorCases(): \Generator
     {
         yield 'lower bounded infinity' => [null, 100, true, false, false, true, false];
@@ -174,12 +206,15 @@ final class Int4RangeTest extends BaseRangeTestCase
     #[Test]
     public function throws_for_unsupported_bounded_infinity_from_string(string $input): void
     {
-        $this->expectException(InvalidRangeForPHPException::class);
+        $this->expectException(InvalidRangeException::class);
         $this->expectExceptionMessage('Integer ranges do not have a concept of infinity');
 
         Int4Range::fromString($input);
     }
 
+    /**
+     * @return \Generator<string, array{string}>
+     */
     public static function provideBoundedInfinityStringCases(): \Generator
     {
         yield 'lower bounded infinity' => ['[-infinity,100)'];
@@ -189,5 +224,25 @@ final class Int4RangeTest extends BaseRangeTestCase
         yield 'upper bounded infinity uppercase' => ['[0,INFINITY)'];
         yield 'lower bounded infinity mixed case' => ['[-Infinity,100)'];
         yield 'upper bounded infinity mixed case' => ['[0,Infinity)'];
+    }
+
+    #[DataProvider('provideNumericInfinityAbbreviationCases')]
+    #[Test]
+    public function throws_for_numeric_infinity_abbreviation_from_string(string $input): void
+    {
+        $this->expectException(InvalidRangeException::class);
+        $this->expectExceptionMessage('Range bound must be an integer');
+
+        Int4Range::fromString($input);
+    }
+
+    /**
+     * @return \Generator<string, array{string}>
+     */
+    public static function provideNumericInfinityAbbreviationCases(): \Generator
+    {
+        yield 'lower bounded abbreviated infinity' => ['[-inf,100)'];
+        yield 'upper bounded abbreviated infinity' => ['[0,inf)'];
+        yield 'upper bounded abbreviated infinity uppercase' => ['[0,INF)'];
     }
 }

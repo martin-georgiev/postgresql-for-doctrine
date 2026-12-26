@@ -2,6 +2,7 @@
 /.augment           export-ignore
 /.claude            export-ignore
 /.cursor            export-ignore
+/.envrc             export-ignore
 /.windsurf          export-ignore
 /.github            export-ignore
 /ci                 export-ignore
@@ -12,5 +13,8 @@
 .gitattributes      export-ignore
 .gitignore          export-ignore
 .scrutinizer.yml    export-ignore
+AGENTS.md           export-ignore
+CLAUDE.md           export-ignore
+devenv.*            export-ignore
 docker-compose.yml  export-ignore
 README.md           export-ignore

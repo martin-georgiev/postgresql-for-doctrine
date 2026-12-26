@@ -57,7 +57,11 @@
         "vector-search",
         "embeddings"
     ],
+    "homepage": "https://postgresql-for-doctrine.dev",
     "license": "MIT",
+    "support": {
+        "docs": "https://postgresql-for-doctrine.dev"
+    },
     "authors": [
         {
             "name": "Martin Georgiev",
@@ -73,6 +77,12 @@
     },
     "autoload-dev": {
         "psr-4": {
+            "App\\Dto\\": "ci/docs/Dto/",
+            "App\\Entity\\": "ci/docs/Entity/",
+            "Ci\\MartinGeorgiev\\Docs\\": "ci/docs/",
+            "Ci\\MartinGeorgiev\\PHPStan\\": "ci/phpstan/rules/",
+            "Ci\\MartinGeorgiev\\Shared\\": "ci/shared/",
+            "Ci\\MartinGeorgiev\\TestSuite\\": "ci/test-suite/",
             "Fixtures\\MartinGeorgiev\\": "fixtures/MartinGeorgiev/",
             "Tests\\Integration\\MartinGeorgiev\\": "tests/Integration/MartinGeorgiev/",
             "Tests\\Unit\\MartinGeorgiev\\": "tests/Unit/MartinGeorgiev/"
@@ -80,7 +90,7 @@
     },
 
     "require": {
-        "php": "^8.2 <8.6",
+        "php": "^8.3 <8.7",
         "ext-ctype": "*",
         "ext-json": "*",
         "ext-mbstring": "*",
@@ -88,21 +98,23 @@
     },
     "require-dev": {
         "brianium/paratest": "^7.0",
-        "deptrac/deptrac": "^4.0",
+        "deptrac/deptrac": "^4.7.1",
         "doctrine/orm": "~2.14||~3.0",
         "ekino/phpstan-banned-code": "^3.2.0",
-        "friendsofphp/php-cs-fixer": "^3.95.2",
-        "phpstan/phpstan": "^2.1.55",
+        "friendsofphp/php-cs-fixer": "^3.95.15",
+        "league/commonmark": "^2.10.8",
+        "nikic/php-parser": "^5.9.0",
+        "phpstan/phpstan": "^2.2.8",
         "phpstan/phpstan-deprecation-rules": "^2.0.4",
-        "phpstan/phpstan-doctrine": "^2.0.22",
-        "phpstan/phpstan-phpunit": "^2.0.16",
-        "phpunit/phpunit": "^10.5.63||^11.5",
-        "rector/rector": "^2.4.4",
+        "phpstan/phpstan-doctrine": "^2.0.28",
+        "phpstan/phpstan-phpunit": "^2.0.18",
+        "phpunit/phpunit": "^10.5.63||^11.5.56",
+        "rector/rector": "^2.6.1",
         "symfony/cache": "^6.4||^7.4||^8.0",
-        "symfony/var-exporter": "^6.4||^7.4"
+        "symfony/var-exporter": "^6.4||^7.4||^8.0"
     },
     "suggest": {
-        "php": "^8.4",
+        "php": "^8.6",
         "doctrine/orm": "~2.14||~3.0"
     },
 
@@ -110,11 +122,17 @@
         "deptrac": [
             "deptrac analyze --config-file=./ci/deptrac/config.yml --cache-file=./ci/deptrac/.cache --no-interaction --no-progress"
         ],
+        "docs:dql-examples": [
+            "Ci\\MartinGeorgiev\\Docs\\DqlExampleChecker::run"
+        ],
+        "docs:registrations": [
+            "Ci\\MartinGeorgiev\\Docs\\SetupGuideChecker::run"
+        ],
         "php-cs-fixer": [
             "php-cs-fixer fix --config=./ci/php-cs-fixer/config.php --allow-unsupported-php-version=yes --show-progress=none --no-interaction --diff -v"
         ],
         "phpstan": [
-            "phpstan analyse --configuration=./ci/phpstan/config.neon"
+            "phpstan analyse --configuration=./ci/phpstan/config.neon --memory-limit=256M"
         ],
         "phpunit:unit": [
             "phpunit --configuration=./ci/phpunit/config-unit.xml"
@@ -131,6 +149,9 @@
         "rector": [
             "rector --config=./ci/rector/config.php --ansi --no-progress-bar"
         ],
+        "test-suite:registrations": [
+            "Ci\\MartinGeorgiev\\TestSuite\\IntegrationTestRegistrationChecker::run"
+        ],
 
         "check-code-style": [
             "@php-cs-fixer --dry-run",
@@ -139,6 +160,13 @@
         "fix-code-style": [
             "@rector",
             "@php-cs-fixer"
+        ],
+        "check-docs": [
+            "@docs:dql-examples",
+            "@docs:registrations"
+        ],
+        "check-test-suite": [
+            "@test-suite:registrations"
         ],
         "run-static-analysis": [
             "@phpstan",

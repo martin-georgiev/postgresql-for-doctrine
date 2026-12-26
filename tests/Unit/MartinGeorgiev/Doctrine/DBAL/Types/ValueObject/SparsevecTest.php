@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Unit\MartinGeorgiev\Doctrine\DBAL\Types\ValueObject;
 
-use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidSparsevecForPHPException;
 use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Exceptions\InvalidSparsevecException;
 use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Sparsevec;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -54,6 +53,10 @@ final class SparsevecTest extends TestCase
                 'sparsevec' => new Sparsevec([], 3),
                 'expected' => '{}/3',
             ],
+            'element needing more than 14 significant digits' => [
+                'sparsevec' => new Sparsevec([1 => 0.30000000000000004], 2),
+                'expected' => '{1:0.30000000000000004}/2',
+            ],
         ];
     }
 
@@ -99,7 +102,7 @@ final class SparsevecTest extends TestCase
     #[Test]
     public function throws_exception_for_invalid_format(string $input): void
     {
-        $this->expectException(InvalidSparsevecForPHPException::class);
+        $this->expectException(InvalidSparsevecException::class);
         Sparsevec::fromString($input);
     }
 
@@ -117,6 +120,10 @@ final class SparsevecTest extends TestCase
             'zero dimensions' => ['{1:1.5}/0'],
             'index below range' => ['{0:1.5}/3'],
             'index above range' => ['{4:1.5}/3'],
+            'pair missing colon' => ['{1}/3'],
+            'pair missing index' => ['{:5}/3'],
+            'pair missing value' => ['{1:}/3'],
+            'trailing comma leaves an empty pair' => ['{1:1.5,}/3'],
         ];
     }
 
@@ -157,5 +164,12 @@ final class SparsevecTest extends TestCase
         $original = '{1:1.5,3:2}/5';
         $sparsevec = Sparsevec::fromString($original);
         $this->assertSame($original, (string) $sparsevec);
+    }
+
+    #[Test]
+    public function roundtrips_integer_elements_through_from_string(): void
+    {
+        $sparsevec = new Sparsevec([1 => 1, 2 => 9007199254740993], 5);
+        $this->assertSame($sparsevec->getElements(), Sparsevec::fromString((string) $sparsevec)->getElements());
     }
 }

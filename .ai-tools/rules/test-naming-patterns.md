@@ -1,5 +1,5 @@
 ---
-description: "Test naming: PHPUnit attribute order, method verbs, provider conventions, class structure"
+description: "Test naming: method verbs, provider conventions, test class structure"
 alwaysApply: true
 trigger: always_on
 applyTo: "**"
@@ -8,23 +8,11 @@ type: always_apply
 
 # Test Naming Patterns
 
-## Class Declaration
-
-All test classes are `final class`, not just `class`.
-
-## PHPUnit Attribute Order
-
-`#[DataProvider]` always comes **before** `#[Test]`, each on its own line:
-
-```php
-#[DataProvider('provideValidTransformations')]
-#[Test]
-public function converts_to_database_value(...): void
-```
+`final` test classes, `#[DataProvider]` before `#[Test]`, snake_case method names and `public static` providers are not documented here — `composer check-code-style` fixes all four.
 
 ## Method Naming
 
-All test methods use **snake_case**. The verb expresses what the test verifies:
+The verb expresses what the test verifies:
 
 | Verb prefix | When to use |
 |-------------|-------------|
@@ -49,15 +37,15 @@ All test methods use **snake_case**. The verb expresses what the test verifies:
 final class FooTest extends TestCase
 {
     /**
-     * @var AbstractPlatform&MockObject
+     * @var AbstractPlatform&Stub
      */
-    private MockObject $platform;
+    private Stub $platform;
 
     private Foo $fixture;
 
     protected function setUp(): void
     {
-        $this->platform = $this->createMock(AbstractPlatform::class);
+        $this->platform = $this->createStub(AbstractPlatform::class);
         $this->fixture = new Foo();
     }
 
@@ -89,10 +77,6 @@ final class FooTest extends TestCase
 }
 ```
 
-**Exception convention for scalar types**:
-- `throws_exception_for_invalid_database_value_inputs` → tests `convertToDatabaseValue` with bad PHP input
-- `throws_exception_for_invalid_php_value_inputs` → tests `convertToPHPValue` with bad DB string
-
 ## Integration Test Structure: Scalar DBAL Types
 
 All extend `ScalarTypeTestCase` (which provides `roundtrips_null_value()`):
@@ -117,7 +101,7 @@ final class FooTypeTest extends ScalarTypeTestCase
     #[Test]
     public function rejects_empty_string(): void
     {
-        $this->expectException(InvalidFooForPHPException::class);
+        $this->expectException(InvalidFooForDatabaseException::class);
         $typeName = $this->getTypeName();
         $columnType = $this->getPostgresTypeName();
         $this->runDbalBindingRoundTrip($typeName, $columnType, '');
@@ -128,7 +112,7 @@ final class FooTypeTest extends ScalarTypeTestCase
     #[Test]
     public function rejects_invalid_value(mixed $value): void
     {
-        $this->expectException(InvalidFooForPHPException::class);
+        $this->expectException(InvalidFooForDatabaseException::class);
         $typeName = $this->getTypeName();
         $columnType = $this->getPostgresTypeName();
         $this->runDbalBindingRoundTrip($typeName, $columnType, $value);
@@ -171,40 +155,42 @@ final class FooArrayTypeTest extends ArrayTypeTestCase
 
 ### Core methods — all array types
 
-These exact method and provider names are required on every array type unit test:
-
 | Method | Provider | Exception | Tests |
 |--------|----------|-----------|-------|
 | `has_name` | — | — | `assertSame('foo[]', $this->fixture->getName())` |
 | `converts_to_database_value` | `provideValidTransformations` | — | round-trip including null and empty array cases |
 | `converts_to_php_value` | `provideValidTransformations` | — | same provider as above |
 | `throws_exception_for_invalid_type_inputs` | `provideInvalidTypeInputs` | `ForPHPException` | non-array scalar passed to `convertToDatabaseValue` — provider: `['string instead of array' => ['not-an-array']]` |
-| `throws_exception_for_invalid_database_value_inputs` | `provideInvalidDatabaseValueInputs` | `ForDatabaseException` | arrays whose items fail validation — passed to `convertToDatabaseValue` |
 | `validates_valid_array_item_for_database` | `provideValidArrayItemsForDatabase` | — | `assertTrue($this->fixture->isValidArrayItemForDatabase($value))` |
-| `validates_invalid_array_item_for_database` | `provideInvalidArrayItemsForDatabase` | — | `assertFalse($this->fixture->isValidArrayItemForDatabase($value))` |
 | `converts_null_item_to_php_value` | — | — | `assertNull($this->fixture->transformArrayItemForPHP(null))` |
-| `throws_exception_for_non_string_item_from_database` | — | `ForPHPException` | direct call: `$this->fixture->transformArrayItemForPHP(123)` |
 
-`provideValidTransformations` **must** include `'null'` (phpValue=null, postgresValue=null) and `'empty array'` (phpValue=[], postgresValue='{}') cases alongside real data.
+A `'null'` row reads phpValue=null, postgresValue=null; an `'empty array'` row reads phpValue=[], postgresValue='{}'.
 
-**`provideValidArrayItemsForDatabase`**:
-- For **primitive/string item types** (e.g., `MoneyArray`, `TextArray`): include `null` plus valid string items.
-- For **value-object item types** (e.g., `PointArray`, `LineArray`): include only valid VO instances — **no null**.
+**`provideValidArrayItemsForDatabase`**: `null` plus the valid items, whether those are strings or value objects. `CubeArray` is the one type rejecting a NULL element, so it lists it as invalid instead.
 
-### Additional methods for value-object item types
-
-Array types whose items are value objects require these additional tests:
+### Additional methods when the type overrides `isValidArrayItemForDatabase()`
 
 | Method | Provider | Exception | Tests |
 |--------|----------|-----------|-------|
-| `throws_exception_for_invalid_php_value_inputs` | `provideInvalidPHPValueInputs` | `ForPHPException` | malformed postgres strings passed to `convertToPHPValue` |
-| `throws_exception_for_non_string_inputs_to_database_conversion` | `provideInvalidPHPValueTypes` | `ForPHPException` | int, object, bool passed to `convertToDatabaseValue` |
+| `validates_invalid_array_item_for_database` | `provideInvalidArrayItemsForDatabase` | — | `assertFalse($this->fixture->isValidArrayItemForDatabase($value))` |
+| `throws_exception_for_invalid_database_value_inputs` | `provideInvalidDatabaseValueInputs` | `ForDatabaseException` | arrays whose items fail validation — passed to `convertToDatabaseValue` |
+
+### Additional method when `transformArrayItemForPHP()` throws for a non-string item
+
+| Method | Provider | Exception | Tests |
+|--------|----------|-----------|-------|
+| `throws_exception_for_non_string_item_from_database` | — | `ForPHPException` | direct call: `$this->fixture->transformArrayItemForPHP(123)` |
+
+### Additional methods for value-object item types
+
+| Method | Provider | Exception | Tests |
+|--------|----------|-----------|-------|
+| `throws_exception_for_invalid_php_value_inputs` | `provideInvalidPHPValueInputs` | `ForPHPException` | malformed postgres literals passed to `convertToPHPValue` — a malformed item (`'{invalid}'`) throws, it does not yield `[]` |
 | `throws_exception_when_invalid_{type}_format_provided` | — | `ForPHPException` | direct call: `transformArrayItemForPHP('(invalid,string)')` |
-| `throws_exception_for_malformed_{type}_strings_in_database` | — | `ForPHPException` | `convertToPHPValue` with a malformed embedded item |
-| `throws_exception_for_invalid_{type}_array_items` | `provideInvalid{Type}ArrayItems` | `ForDatabaseException` | arrays of invalid items passed to `convertToDatabaseValue` |
-| `returns_empty_array_for_malformed_input` | — | — | `convertToPHPValue('{}')`, `convertToPHPValue('{invalid}')`, `convertToPHPValue('{""}')` all return `[]` |
 
 `{type}` is replaced by the type name (e.g., `line`, `point`).
+
+A non-array PHP value, a rejected item and a malformed literal each meet a single guard in `BaseArray`, so a new input class is a row in the provider that already drives that guard — never a method of its own.
 
 ### PHPStan ignore lines on array type tests
 
@@ -240,45 +226,68 @@ The guard inside `transformArrayItemForPostgres` (see `dbal-types.md` § BaseArr
 - Type-name check: `has_name()`
 - One unique boundary condition: `converts_null_to_database_value()`, `roundtrips_null_value()`, `roundtrips_empty_array()`
 - Unique behavior that doesn't vary by input: `throws_exception_for_non_string_item_from_database()` (always `transformArrayItemForPHP(123)`)
-- Multiple assertions that test one cohesive scenario: `returns_empty_array_for_malformed_input()` (tests 3 bad strings, all expecting `[]`)
+- Multiple assertions about a **single** input: `returns_correct_coordinates_via_getters()` (one `Point`, asserts `getX()` and `getY()`)
 
-**Exception — single-case provider is still correct** when the method belongs to a family of provider-driven methods for consistency. Example: `provideInvalidTypeInputs` always contains exactly one entry (`'string instead of array'`) but uses provider form because all sibling exception-test methods also use providers.
+Several distinct inputs asserting the same outcome is a provider case, not a cohesive scenario — `throws_exception_for_malformed_array_literal()` takes `provideMalformedInputs` for exactly this reason.
+
+**Exception — single-case provider is still correct** when the method belongs to a family of provider-driven methods for consistency. Example: `provideInvalidTypeInputs` often holds a single entry (`'string instead of array'`) but uses provider form because all sibling exception-test methods also use providers.
 
 ## Data Provider Conventions
 
-- Naming: `provide*` prefix, e.g., `provideValidTransformations`, `provideInvalidDatabaseValueInputs`
-- Visibility: always `public static function`
-- Return type: `array`, `\Generator`, or `iterable` (document with PHPDoc `@return`)
-- **Always use named string keys** for each dataset entry:
+### One Dataset, Both Directions
+
+A `phpValue`/`postgresValue` row feeds the write test and the read test. Don't add a second method for the other direction.
 
 ```php
-/** @return array<string, array{phpValue: string|null, postgresValue: string|null}> */
+// ✓ fold the new case into the dataset that already drives both
+'valid array' => ['phpValue' => ['addr', null], 'postgresValue' => '{"addr",NULL}'],
+
+// ❌ a standalone test per direction, each with one hardcoded literal
+public function converts_array_with_a_null_to_php_value(): void
+```
+
+### Providers in Abstract Test Cases
+
+Shared rows go in a **concrete** base provider; subclasses merge their own on top.
+
+```php
+// ✓ base
 public static function provideValidTransformations(): array
 {
-    return [
-        'null' => ['phpValue' => null, 'postgresValue' => null],
-        'IPv4 address' => ['phpValue' => '192.168.1.1', 'postgresValue' => '192.168.1.1'],
-    ];
+    return ['nothing but nulls' => ['phpValue' => [null, null], 'postgresValue' => '{NULL,NULL}']];
 }
+
+// ✓ family
+return \array_merge(parent::provideValidTransformations(), [
+    'null between two values' => ['phpValue' => [1, null, 3], 'postgresValue' => '{1,NULL,3}'],
+]);
+
+// ❌ abstract provider, re-implemented per family
+abstract public static function provideValidTransformations(): array;
 ```
 
-Use `yield` form for generators:
+Merging widens the item type — annotate the family provider with the base's.
+
+### Item-Level vs Array-Level Providers
+
+Array types carry both. They drive different methods and never merge into each other.
 
 ```php
-/** @return \Generator<string, array{string, Range}> */
-public static function provideFromStringTestCases(): \Generator
-{
-    yield 'simple range' => ['[1,10)', $expectedRange];
-}
+// array-level — whole array ↔ whole literal. provideValidTransformations
+// Drives convertToDatabaseValue() / convertToPHPValue()
+'null element' => ['phpValue' => [1, null, 3], 'postgresValue' => '{1,NULL,3}'],
+
+// item-level, read — one token → one item. provideValidItemTransformationsToPHP
+// Drives transformArrayItemForPHP()
+'positive' => ['postgresValue' => '42', 'expectedValue' => 42],
+
+// item-level, write — one item. provideValidArrayItemsForDatabase
+// Drives isValidArrayItemForDatabase()
+'null' => [null],
 ```
 
-## MockObject Declaration
+`null` is an item-level row only on the write side. The item hook never sees the `NULL` token — the parser resolves it — so `['postgresValue' => 'NULL', 'expectedValue' => null]` would throw. Reading it is the standalone `converts_null_item_to_php_value`.
 
-```php
-/**
- * @var AbstractPlatform&MockObject
- */
-private MockObject $platform;
-```
+A literal the write side spells differently is a row in the read-only provider — `provideValidItemTransformationsToPHP` for items, `provideValidPostgresArraysForPHP` for arrays — never a standalone test.
 
-Use the multiline docblock with intersection type `PlatformClass&MockObject`. Most types use `AbstractPlatform`; use a concrete platform (e.g., `PostgreSQLPlatform`) when the DBAL type requires platform-specific SQL.
+Before naming any provider, grep for the name: the repo already has one for nearly every shape.

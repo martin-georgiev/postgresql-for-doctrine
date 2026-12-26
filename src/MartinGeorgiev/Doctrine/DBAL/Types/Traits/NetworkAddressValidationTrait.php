@@ -7,6 +7,8 @@ namespace MartinGeorgiev\Doctrine\DBAL\Types\Traits;
 /**
  * Common validation logic for IP addresses and CIDR notation.
  *
+ * @internal
+ *
  * @since 3.0
  */
 trait NetworkAddressValidationTrait
@@ -42,6 +44,13 @@ trait NetworkAddressValidationTrait
 
     private function isValidIpv4(string $value): bool
     {
+        // The pattern below tries every split of a run of zeros that ends in a letter. Stripping zeros removes only
+        // digits, so a value holding anything else fails filter_var() anyway and can be turned away first.
+        $holdsOnlyDigitsAndDots = \strspn($value, '0123456789.') === \strlen($value);
+        if (!$holdsOnlyDigitsAndDots) {
+            return false;
+        }
+
         // First remove any leading zeros from octets
         // IPv4 addresses with leading zeros (like '192.168.001.001') are valid according to PostgreSQL's INET type specification
         $normalized = \preg_replace('/\b0+(\d+)\b/', '$1', $value);
@@ -56,13 +65,15 @@ trait NetworkAddressValidationTrait
 
     private function hasValidCidrFormat(string $value): bool
     {
-        if (!\str_contains($value, '/')) {
+        if (\substr_count($value, '/') !== 1) {
             return false;
         }
 
-        [$ip, $netmask] = \explode('/', $value);
+        [, $netmask] = \explode('/', $value);
 
-        return \is_numeric($netmask);
+        // PostgreSQL's netmask is a plain non-negative integer: no sign, decimal point,
+        // exponent, or surrounding whitespace.
+        return \preg_match('/^\d+\z/', $netmask) === 1;
     }
 
     private function isValidIpv4Netmask(int $netmask): bool

@@ -25,6 +25,7 @@ final class NumRangeTypeTest extends RangeTypeTestCase
             'numrange with inclusive bounds' => [new NumRangeValueObject(5.5, 15.7, true, true)],
             'numrange with negative values' => [new NumRangeValueObject(-100.5, 100.7, false, false)],
             'numrange with high precision' => [new NumRangeValueObject(1.123456789, 10.987654321, false, false)],
+            'numrange with integers beyond float precision' => [new NumRangeValueObject(9007199254740993, 9007199254740995)],
         ];
     }
 
@@ -52,6 +53,83 @@ final class NumRangeTypeTest extends RangeTypeTestCase
             'php inf constant lower' => [new NumRangeValueObject(-INF, 100)],
             'php inf constant both' => [new NumRangeValueObject(-INF, INF)],
             'empty range' => [new NumRangeValueObject(10.5, 5.7, false, false)],
+        ];
+    }
+
+    #[DataProvider('provideInfiniteBoundsOfEitherSign')]
+    #[Test]
+    public function preserves_the_sign_of_an_infinite_bound_emitted_by_postgres(string $postgresLiteral): void
+    {
+        $typeName = $this->getTypeName();
+        $columnType = $this->getPostgresTypeName();
+
+        $result = $this->fetchConvertedValueForPostgresLiteral($typeName, $columnType, $postgresLiteral);
+
+        $this->assertInstanceOf(NumRangeValueObject::class, $result);
+        $this->assertSame($postgresLiteral, (string) $result);
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function provideInfiniteBoundsOfEitherSign(): array
+    {
+        return [
+            'positive infinity lower bound' => ['[Infinity,)'],
+            'negative infinity upper bound' => ['(,-Infinity]'],
+        ];
+    }
+
+    #[DataProvider('provideBoundsBeyondFloatPrecision')]
+    #[Test]
+    public function preserves_the_precision_of_a_bound_emitted_by_postgres(string $postgresLiteral): void
+    {
+        $typeName = $this->getTypeName();
+        $columnType = $this->getPostgresTypeName();
+
+        $result = $this->fetchConvertedValueForPostgresLiteral($typeName, $columnType, $postgresLiteral);
+
+        $this->assertInstanceOf(NumRangeValueObject::class, $result);
+        $this->assertSame($postgresLiteral, (string) $result);
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function provideBoundsBeyondFloatPrecision(): array
+    {
+        return [
+            'decimals a float cannot tell apart' => ['[12345678901234567890.1,12345678901234567890.2)'],
+            'integers a float cannot tell apart' => ['[9007199254740992,9007199254740993)'],
+            'decimal a float rounds' => ['[0.1000000000000000055511151231257827,1)'],
+            'integer beyond the PHP integer range a float cannot hold' => ['[1,99999999999999999999)'],
+        ];
+    }
+
+    /**
+     * PostgreSQL orders NaN above every other numeric value, so it bounds a range rather than opening it.
+     */
+    #[DataProvider('provideNotANumberCases')]
+    #[Test]
+    public function roundtrips_not_a_number_bound(NumRangeValueObject $numRangeValueObject): void
+    {
+        $typeName = $this->getTypeName();
+        $columnType = $this->getPostgresTypeName();
+
+        $this->runDbalBindingRoundTrip($typeName, $columnType, $numRangeValueObject);
+    }
+
+    /**
+     * @return array<string, array{NumRangeValueObject}>
+     */
+    public static function provideNotANumberCases(): array
+    {
+        return [
+            'exclusive NaN upper bound' => [new NumRangeValueObject(1, NAN)],
+            'inclusive NaN upper bound' => [new NumRangeValueObject(1, NAN, true, true)],
+            'NaN lower bound with an open upper end' => [new NumRangeValueObject(NAN, null)],
+            'a single NaN' => [new NumRangeValueObject(NAN, NAN, true, true)],
+            'two exclusive NaN bounds are empty' => [new NumRangeValueObject(NAN, NAN)],
         ];
     }
 
