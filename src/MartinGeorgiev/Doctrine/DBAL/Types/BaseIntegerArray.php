@@ -15,7 +15,7 @@ use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidIntegerArrayItemForPHPE
  */
 abstract class BaseIntegerArray extends BaseArray
 {
-    private const string INTEGER_REGEX = '/^-?\d+$/';
+    private const string INTEGER_REGEX = '/^-?\d+\z/';
 
     abstract protected function getMinValue(): int;
 
