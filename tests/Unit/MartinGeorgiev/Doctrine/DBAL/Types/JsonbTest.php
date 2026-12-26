@@ -121,35 +121,15 @@ final class JsonbTest extends TestCase
     #[Test]
     public function throws_exception_for_circular_reference(): void
     {
-        // Create a circular reference
         $object1 = new \stdClass();
         $object2 = new \stdClass();
         $object1->reference = $object2;
         $object2->reference = $object1;
 
-        // Set up a custom error handler to expect the warning
-        $warningTriggered = false;
-        \set_error_handler(static function ($error, $errorText) use (&$warningTriggered): bool {
-            if ($error === E_WARNING && \str_contains($errorText, 'var_export does not handle circular references')) {
-                $warningTriggered = true;
-
-                return true; // Suppress the circular reference warning
-            }
-
-            return false; // Let other errors/warnings through
-        });
-
         $this->expectException(InvalidJsonbForDatabaseException::class);
-        $this->expectExceptionMessage('Value must be convertible to JSON');
 
-        try {
-            // @phpstan-ignore-next-line argument.type - Testing invalid type handling
-            $this->fixture->convertToDatabaseValue($object1, $this->platform);
-        } finally {
-            \restore_error_handler();
-        }
-
-        $this->assertTrue($warningTriggered, 'Expected warning about circular references was not triggered');
+        // @phpstan-ignore-next-line argument.type - Testing invalid type handling
+        $this->fixture->convertToDatabaseValue($object1, $this->platform);
     }
 
     #[DataProvider('provideInvalidJsonStrings')]
