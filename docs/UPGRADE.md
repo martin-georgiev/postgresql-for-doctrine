@@ -1,5 +1,23 @@
 # <picture><source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg"><img src="assets/logo.svg" alt="" width="32" height="32" align="absmiddle"></picture> Upgrade instructions
 
+## How to upgrade to version 5.0
+
+### `text[]` and `varchar[]` no longer store class names
+
+Before 5.0 an object without a `__toString()` method was saved as the name of its class, and a resource as `(resource)`, without an error. Now:
+
+- a backed enum is saved as its value;
+- any other object without `__toString()`, such as a date, and any resource throw `InvalidTextArrayItemForDatabaseException`;
+- a nested array throws the same exception, a `ConversionException`, instead of `InvalidArrayFormatException`, an `\InvalidArgumentException`.
+
+Turn such objects into strings before you save them:
+
+```php
+$entity->setTags([$date->format(\DATE_ATOM)]);
+```
+
+Rows that already hold a class name are not repaired, and the original value cannot be recovered from them.
+
 ## How to upgrade to version 4.9
 
 This release corrects the exceptions in two places. The value object ones are internal construction details, never part of the documented surface; the `Invalid{Type}For{PHP|Database}Exception` family is. Both ship as a minor - this library treats exception changes as backwards compatible.
