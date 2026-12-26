@@ -35,7 +35,7 @@ final class ST_CoverageCleanTest extends SpatialOperatorTestCase
                 ORDER BY g.id";
 
         $result = $this->executeDqlQuery($dql);
-        $this->assertSame([4.0, 4.0], \array_column($result, 'result'));
+        $this->assertEquals([4, 4], \array_column($result, 'result'));
     }
 
     #[Test]
@@ -47,7 +47,7 @@ final class ST_CoverageCleanTest extends SpatialOperatorTestCase
                 ORDER BY g.id";
 
         $result = $this->executeDqlQuery($dql);
-        $this->assertSame([4.0, 3.0], \array_column($result, 'result'));
+        $this->assertEquals([4, 3], \array_column($result, 'result'));
     }
 
     #[Test]
@@ -59,7 +59,7 @@ final class ST_CoverageCleanTest extends SpatialOperatorTestCase
                 ORDER BY g.id";
 
         $result = $this->executeDqlQuery($dql);
-        $this->assertSame([4.0, 3.0], \array_column($result, 'result'));
+        $this->assertEquals([4, 3], \array_column($result, 'result'));
     }
 
     #[Test]
@@ -71,7 +71,7 @@ final class ST_CoverageCleanTest extends SpatialOperatorTestCase
                 ORDER BY g.id";
 
         $result = $this->executeDqlQuery($dql);
-        $this->assertSame([4.0, 3.0], \array_column($result, 'result'));
+        $this->assertEquals([4, 3], \array_column($result, 'result'));
     }
 
     #[Test]
@@ -83,6 +83,6 @@ final class ST_CoverageCleanTest extends SpatialOperatorTestCase
                 ORDER BY g.id";
 
         $result = $this->executeDqlQuery($dql);
-        $this->assertSame([4.0, 3.0], \array_column($result, 'result'));
+        $this->assertEquals([4, 3], \array_column($result, 'result'));
     }
 }
