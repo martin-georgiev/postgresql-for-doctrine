@@ -31,6 +31,7 @@ abstract class BaseIntegerArrayTestCase extends BaseNumericArrayTestCase
             'scientific notation' => ['1e2'],
             'hex notation' => ['0xFF'],
             'alphanumeric' => ['123abc'],
+            'trailing newline' => ["42\n"],
         ]);
     }
 
@@ -44,6 +45,7 @@ abstract class BaseIntegerArrayTestCase extends BaseNumericArrayTestCase
             'scientific notation' => ['1e2'],
             'hex notation' => ['0xFF'],
             'alphanumeric' => ['123abc'],
+            'trailing newline' => ["42\n"],
         ]);
     }
 
