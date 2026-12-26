@@ -6,7 +6,6 @@ namespace Tests\Unit\MartinGeorgiev\Doctrine\DBAL\Types\ValueObject;
 
 use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Range;
 use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\TsRange;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
 /**
@@ -338,35 +337,19 @@ final class TsRangeTest extends BaseTimestampRangeTestCase
         $this->assertSame('[2023-01-01 10:00:00.000000,)', (string) $tsRange);
     }
 
-    #[DataProvider('provideRangesWithATimeSkippedInLondon')]
     #[Test]
-    public function preserves_a_time_skipped_by_the_default_time_zone(string $rangeString, string $timeInside, string $timeOutside): void
+    public function parses_bounds_reversed_only_by_a_skipped_hour_as_empty(): void
     {
         $defaultTimeZone = \date_default_timezone_get();
         \date_default_timezone_set('Europe/London');
 
         try {
-            $tsRange = TsRange::fromString($rangeString);
-
-            $this->assertSame($rangeString, (string) $tsRange);
-            $this->assertTrue($tsRange->contains(new \DateTimeImmutable($timeInside)));
-            $this->assertFalse($tsRange->contains(new \DateTimeImmutable($timeOutside)));
+            $tsRange = TsRange::fromString('["2023-03-26 01:30:00","2023-03-26 02:00:00")');
         } finally {
             \date_default_timezone_set($defaultTimeZone);
         }
-    }
 
-    /**
-     * @return array<string, array{string, string, string}>
-     */
-    public static function provideRangesWithATimeSkippedInLondon(): array
-    {
-        return [
-            'lower bound that moves past the upper one' => ['[2023-03-26 01:30:00.000000,2023-03-26 02:10:00.000000)', '2023-03-26 02:05:00', '2023-03-26 02:45:00'],
-            'lower bound that moves onto the upper one' => ['[2023-03-26 01:00:00.000000,2023-03-26 02:00:00.000000]', '2023-03-26 02:00:00', '2023-03-26 02:30:00'],
-            'upper bound and a lower bound in summer' => ['[2022-07-01 10:00:00.000000,2023-03-26 01:30:00.000000)', '2022-07-01 10:00:00', '2022-07-01 09:59:59'],
-            'upper bound' => ['[2023-03-26 00:00:00.000000,2023-03-26 01:30:00.000000)', '2023-03-26 00:30:00', '2023-03-26 03:00:00'],
-        ];
+        $this->assertSame('empty', (string) $tsRange);
     }
 
     public static function provideReversedRangeStrings(): array

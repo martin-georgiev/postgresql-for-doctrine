@@ -26,10 +26,6 @@ Before 5.0 any object, resource, nested array, non-zero number or numeric string
 
 `new Int4Range(10, 1)` was saved as `empty`, which lost both bounds. It now throws `InvalidRangeException`, just as PostgreSQL rejects `'[10,1)'::int4range`. This applies to every range type, also inside a multirange. Where the bounds come from user input, check their order first. For a range that holds nothing, use `Int4Range::empty()`.
 
-### 4. A `tsrange` keeps a time that PHP's time zone skips
-
-Clocks skip an hour in spring: in `Europe/London` there was no 01:30 on 26 March 2023. A `tsrange` bound in such an hour was read an hour late, and the range could become `empty`. It now keeps the time PostgreSQL holds, and `getLower()` or `getUpper()` returns that bound with a fixed offset, here `01:30+00:00`, instead of your time zone.
-
 ## How to upgrade to version 4.9
 
 This release corrects the exceptions in two places. The value object ones are internal construction details, never part of the documented surface; the `Invalid{Type}For{PHP|Database}Exception` family is. Both ship as a minor - this library treats exception changes as backwards compatible.
