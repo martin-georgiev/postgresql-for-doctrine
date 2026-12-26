@@ -292,4 +292,14 @@ final class TstzRangeTest extends BaseTimestampRangeTestCase
 
         $this->assertSame('[2023-01-01 10:00:00.000000+02:00,2023-01-01 18:00:00.000000-05:00)', (string) $tstzRange);
     }
+
+    public static function provideReversedRangeStrings(): array
+    {
+        return [
+            'bounds a microsecond apart' => ['[2023-01-01 10:00:00.000001+00:00,2023-01-01 10:00:00+00:00]'],
+            'infinite bounds' => ['[infinity,-infinity]'],
+            'infinite lower bound' => ['[infinity,2023-01-01 10:00:00+00:00]'],
+            'instants in reverse order whatever their wall clocks' => ['[2023-01-01 09:00:00+00:00,2023-01-01 10:00:00+02:00)'],
+        ];
+    }
 }

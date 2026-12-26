@@ -171,6 +171,10 @@ $muted-text-color: $search-result-preview-color;
       grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
     }
 
+    .announcements__body p:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+
     .hero__setup {
       margin-left: auto;
     }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\MartinGeorgiev\Doctrine\DBAL\Types\ValueObject;
 
+use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Exceptions\InvalidRangeException;
 use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Range;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -86,6 +87,20 @@ abstract class BaseRangeTestCase extends TestCase
      * @return \Generator<string, array{string, Range<R>}>
      */
     abstract public static function provideFromStringTestCases(): \Generator;
+
+    #[DataProvider('provideReversedRangeStrings')]
+    #[Test]
+    public function throws_exception_for_reversed_bounds(string $reversedRange): void
+    {
+        $this->expectException(InvalidRangeException::class);
+
+        $this->parseFromString($reversedRange);
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    abstract public static function provideReversedRangeStrings(): array;
 
     #[Test]
     public function supports_boundary_conditions(): void
@@ -365,16 +380,5 @@ abstract class BaseRangeTestCase extends TestCase
 
         $exclusiveInclusive = $rangeFactory($value, $value, false, true);
         $this->assertTrue($exclusiveInclusive->isEmpty(), 'Equal bounds with mixed brackets should be empty');
-    }
-
-    /**
-     * Test that a range correctly handles reverse bounds (lower > upper).
-     *
-     * @param callable(mixed, mixed, bool, bool): Range<R> $rangeFactory Function that creates a range
-     */
-    protected function assertReverseBoundsHandling(callable $rangeFactory, mixed $lower, mixed $upper): void
-    {
-        $reverseRange = $rangeFactory($lower, $upper, true, false);
-        $this->assertTrue($reverseRange->isEmpty(), 'Range with lower > upper should be empty');
     }
 }

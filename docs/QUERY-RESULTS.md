@@ -178,7 +178,7 @@ A `jsonb` column returns whatever JSON it holds - not always an array. If a row 
 
 What you save is not always what you load after `$entityManager->clear()`:
 
-- `text[]` stores non-strings as text: `[1, true, 1.5]` reads back as `['1', 'true', '1.5']`.
+- `text[]` stores non-strings as text: `[1, true, 1.5]` reads back as `['1', 'true', '1.5']`. `varchar[]` does the same. Both store a backed enum as its value and reject any other object without a `__toString()` method.
 - `jsonb` drops a zero fraction: `['weight' => 1.0]` reads back as `['weight' => 1]`.
 - `int4range` and `int8range` [are normalised by PostgreSQL](https://www.postgresql.org/docs/18/rangetypes.html#RANGETYPES-DISCRETE): `[1,5]` reads back as `[1,6)`.
 - `numrange` bounds lose trailing zeros: `[1.50,9.99)` reads back as `[1.5,9.99)`. Select `CAST(… AS TEXT)` when the digits matter.

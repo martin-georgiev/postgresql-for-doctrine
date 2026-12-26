@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Unit\MartinGeorgiev\Doctrine\DBAL\Types;
 
 use Doctrine\DBAL\Platforms\AbstractPlatform;
+use Fixtures\MartinGeorgiev\Doctrine\TrickyLabels;
+use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidTextArrayItemForDatabaseException;
 use MartinGeorgiev\Doctrine\DBAL\Types\TextArray;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -193,5 +195,31 @@ final class TextArrayTest extends TestCase
         foreach ($result as $value) {
             $this->assertIsString($value, \sprintf('All values in text[] should be strings, but %s is not', $value));
         }
+    }
+
+    #[Test]
+    public function converts_backed_enums_to_database_value(): void
+    {
+        $this->assertSame('{"with,comma"}', $this->fixture->convertToDatabaseValue([TrickyLabels::WITH_COMMA], $this->platform));
+    }
+
+    #[DataProvider('provideInvalidDatabaseValueInputs')]
+    #[Test]
+    public function throws_exception_for_invalid_database_value_inputs(array $phpValue): void
+    {
+        $this->expectException(InvalidTextArrayItemForDatabaseException::class);
+
+        $this->fixture->convertToDatabaseValue($phpValue, $this->platform);
+    }
+
+    /**
+     * @return array<string, array{array<int, mixed>}>
+     */
+    public static function provideInvalidDatabaseValueInputs(): array
+    {
+        return [
+            'date' => [[new \DateTimeImmutable('2026-01-02')]],
+            'nested array' => [[['nested']]],
+        ];
     }
 }

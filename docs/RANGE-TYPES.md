@@ -106,6 +106,8 @@ if ($range->isEmpty()) {
 }
 ```
 
+A lower bound above the upper one is not an empty range: `new NumericRange(10, 1)` throws `InvalidRangeException`.
+
 ## Numeric ranges (NUMRANGE)
 
 PostgreSQL keeps a `numeric` bound to any precision. PHP reads it back as an `int` when it is a whole number an `int` can hold, as a `float` when a float holds it exactly, and as the numeric string PostgreSQL wrote otherwise: `[0.12345678901234567890,1)` reads as `['0.12345678901234567890', 1]`. A numeric string is also accepted as a bound, and bounds compare exactly, whatever their type.

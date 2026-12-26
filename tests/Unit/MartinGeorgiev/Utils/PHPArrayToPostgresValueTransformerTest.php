@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Unit\MartinGeorgiev\Utils;
 
+use Fixtures\MartinGeorgiev\Doctrine\IntegerBackedEnum;
+use Fixtures\MartinGeorgiev\Doctrine\TrickyLabels;
+use Fixtures\MartinGeorgiev\Doctrine\UnbackedEnum;
 use MartinGeorgiev\Utils\Exception\InvalidArrayFormatException;
 use MartinGeorgiev\Utils\PHPArrayToPostgresValueTransformer;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -127,6 +130,14 @@ final class PHPArrayToPostgresValueTransformerTest extends TestCase
                 'phpValue' => [true, false, true],
                 'postgresValue' => '{true,false,true}',
             ],
+            'string-backed enums are written as their values' => [
+                'phpValue' => [TrickyLabels::WITH_COMMA, TrickyLabels::EMPTY_LABEL, TrickyLabels::UPPERCASE_NULL],
+                'postgresValue' => '{"with,comma","","NULL"}',
+            ],
+            'integer-backed enums are written as their values' => [
+                'phpValue' => [IntegerBackedEnum::ZERO, IntegerBackedEnum::POSITIVE],
+                'postgresValue' => '{0,5}',
+            ],
             'with empty empty strings' => [
                 'phpValue' => ['', ''],
                 'postgresValue' => '{"",""}',
@@ -175,34 +186,6 @@ final class PHPArrayToPostgresValueTransformerTest extends TestCase
         };
 
         $this->assertSame('{"object string representation"}', PHPArrayToPostgresValueTransformer::transformToPostgresTextArray([$object]));
-    }
-
-    #[Test]
-    public function converts_object_without_to_string_method(): void
-    {
-        $object = new class {};
-
-        // Should contain the class name
-        $this->assertStringContainsString('class@anonymous', PHPArrayToPostgresValueTransformer::transformToPostgresTextArray([$object]));
-    }
-
-    #[Test]
-    public function converts_closed_resource(): void
-    {
-        $resource = \fopen('php://temp', 'r');
-        \assert(\is_resource($resource));
-        \fclose($resource);
-
-        $this->assertSame('{"resource (closed)"}', PHPArrayToPostgresValueTransformer::transformToPostgresTextArray([$resource]));
-    }
-
-    #[Test]
-    public function converts_open_resource(): void
-    {
-        $resource = \fopen('php://temp', 'r');
-        \assert(\is_resource($resource));
-
-        $this->assertSame('{"(resource)"}', PHPArrayToPostgresValueTransformer::transformToPostgresTextArray([$resource]));
     }
 
     #[Test]
@@ -265,15 +248,47 @@ final class PHPArrayToPostgresValueTransformerTest extends TestCase
         ];
     }
 
+    #[DataProvider('provideInvalidDatabaseValueInputs')]
     #[Test]
-    public function converts_array_with_gd_resource(): void
+    public function throws_exception_for_invalid_database_value_inputs(mixed $item): void
     {
-        if (!\function_exists('imagecreatetruecolor')) {
-            $this->markTestSkipped('GD extension not available');
-        }
+        $this->expectException(InvalidArrayFormatException::class);
+        PHPArrayToPostgresValueTransformer::transformToPostgresTextArray(['valid', $item]);
+    }
 
-        $resource = \imagecreatetruecolor(1, 1);
-        $result = PHPArrayToPostgresValueTransformer::transformToPostgresTextArray([$resource]);
-        $this->assertStringContainsString('GdImage', $result);
+    /**
+     * @return array<string, array{mixed}>
+     */
+    public static function provideInvalidDatabaseValueInputs(): array
+    {
+        $closedResource = \fopen('php://temp', 'r');
+        \assert(\is_resource($closedResource));
+        \fclose($closedResource);
+
+        return [
+            'object without a string form' => [new \stdClass()],
+            'enum without a backing value' => [UnbackedEnum::ANY],
+            'date' => [new \DateTimeImmutable('2026-01-02')],
+            'open resource' => [\fopen('php://temp', 'r')],
+            'closed resource' => [$closedResource],
+        ];
+    }
+
+    #[Test]
+    public function throws_exception_that_names_only_the_class_of_the_rejected_object(): void
+    {
+        $item = new \stdClass();
+        $item->password = 'secret';
+        $item->itself = $item;
+
+        try {
+            PHPArrayToPostgresValueTransformer::transformToPostgresTextArray([$item]);
+            $this->fail('The item was not rejected');
+        } catch (InvalidArrayFormatException $invalidArrayFormatException) {
+            $this->assertSame(
+                'Array items must be scalars, nulls, backed enums or \Stringable objects, stdClass given',
+                $invalidArrayFormatException->getMessage()
+            );
+        }
     }
 }

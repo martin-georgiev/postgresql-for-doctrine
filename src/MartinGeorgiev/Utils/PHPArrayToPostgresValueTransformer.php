@@ -24,7 +24,7 @@ class PHPArrayToPostgresValueTransformer
      * This method supports only single-dimensioned PHP arrays.
      * This method relays on the default escaping strategy in PostgreSQL (double quotes).
      *
-     * @throws InvalidArrayFormatException when the input is a multi-dimensional array or has invalid format
+     * @throws InvalidArrayFormatException when the input is a multi-dimensional array or holds an item with no text form
      */
     public static function transformToPostgresTextArray(array $phpArray): string
     {
@@ -50,6 +50,10 @@ class PHPArrayToPostgresValueTransformer
      */
     private static function formatValue(mixed $value): string
     {
+        if ($value instanceof \BackedEnum) {
+            $value = $value->value;
+        }
+
         if ($value === null) {
             return 'NULL';
         }
@@ -66,30 +70,14 @@ class PHPArrayToPostgresValueTransformer
             return $value ? 'true' : 'false';
         }
 
-        if (\is_object($value)) {
-            if (\method_exists($value, '__toString')) {
-                $stringValue = $value->__toString();
-            } else {
-                // For objects without __toString, use a default representation
-                $stringValue = $value::class;
-            }
-        } elseif (\is_resource($value)) {
-            $stringValue = '(resource)';
-        } elseif (\is_string($value)) {
-            $stringValue = $value;
-        } elseif (\is_array($value)) {
-            $stringValue = 'array';
-        } else {
-            // is_resource() reports false once a handle is closed, so a closed resource only reaches here
-            $stringValue = 'resource (closed)';
+        if ($value instanceof \Stringable) {
+            $value = (string) $value;
         }
 
-        \assert(\is_string($stringValue));
-
-        if ($stringValue === '') {
-            return '""';
+        if (!\is_string($value)) {
+            throw InvalidArrayFormatException::forUnsupportedItemType($value);
         }
 
-        return '"'.PostgresBackslashEscaper::escape($stringValue).'"';
+        return '"'.PostgresBackslashEscaper::escape($value).'"';
     }
 }

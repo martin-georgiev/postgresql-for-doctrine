@@ -70,10 +70,6 @@ final class NumericRangeTest extends BaseRangeTestCase
     protected function getComparisonTestCases(): array
     {
         return [
-            'reverse range should be empty' => [
-                'range' => new NumericRange(10.5, 5.0),
-                'expectedEmpty' => true,
-            ],
             'normal range should not be empty' => [
                 'range' => new NumericRange(5.0, 10.5),
                 'expectedEmpty' => false,
@@ -93,10 +89,6 @@ final class NumericRangeTest extends BaseRangeTestCase
             'integer bounds a float cannot tell apart should not be empty' => [
                 'range' => new NumericRange(9007199254740992, 9007199254740993),
                 'expectedEmpty' => false,
-            ],
-            'reversed negative decimal bounds a float cannot tell apart should be empty' => [
-                'range' => new NumericRange('-12345678901234567890.1', '-12345678901234567890.2'),
-                'expectedEmpty' => true,
             ],
             'equal infinite bounds exclusive should be empty' => [
                 'range' => NumericRange::fromString('[Infinity,Infinity)'),
@@ -247,9 +239,6 @@ final class NumericRangeTest extends BaseRangeTestCase
     #[Test]
     public function compares_mixed_numeric_types_via_is_empty(): void
     {
-        $reverseRange = new NumericRange(5.1, 5.0);
-        $this->assertTrue($reverseRange->isEmpty());
-
         $normalRange = new NumericRange(5.0, 5.1);
         $this->assertFalse($normalRange->isEmpty());
 
@@ -526,6 +515,17 @@ final class NumericRangeTest extends BaseRangeTestCase
             'negative infinity upper bound' => ['(,-Infinity]'],
             'both bounds positive infinity' => ['[Infinity,Infinity]'],
             'both bounds negative infinity' => ['[-Infinity,-Infinity]'],
+        ];
+    }
+
+    public static function provideReversedRangeStrings(): array
+    {
+        return [
+            'integer and decimal bounds' => ['[5.1,5)'],
+            'negative decimal bounds a float cannot tell apart' => ['[-12345678901234567890.1,-12345678901234567890.2)'],
+            'infinite bounds' => ['[Infinity,-Infinity]'],
+            'infinite lower bound' => ['[Infinity,5]'],
+            'NaN lower bound' => ['[NaN,5]'],
         ];
     }
 }

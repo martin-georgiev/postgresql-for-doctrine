@@ -70,10 +70,6 @@ final class Int8RangeTest extends BaseRangeTestCase
     protected function getComparisonTestCases(): array
     {
         return [
-            'reverse range should be empty' => [
-                'range' => new Int8Range(10, 5),
-                'expectedEmpty' => true,
-            ],
             'normal range should not be empty' => [
                 'range' => new Int8Range(5, 10),
                 'expectedEmpty' => false,
@@ -207,5 +203,15 @@ final class Int8RangeTest extends BaseRangeTestCase
         yield 'lower bounded abbreviated infinity' => ['[-inf,100)'];
         yield 'upper bounded abbreviated infinity' => ['[0,inf)'];
         yield 'upper bounded abbreviated infinity uppercase' => ['[0,INF)'];
+    }
+
+    public static function provideReversedRangeStrings(): array
+    {
+        return [
+            'inclusive lower bound' => ['[10,5)'],
+            'inclusive bounds' => ['[10,5]'],
+            'exclusive bounds' => ['(10,5)'],
+            'bounds one apart' => ['[6,5]'],
+        ];
     }
 }

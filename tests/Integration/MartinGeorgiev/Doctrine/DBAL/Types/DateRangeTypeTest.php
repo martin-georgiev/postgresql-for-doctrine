@@ -76,12 +76,7 @@ final class DateRangeTypeTest extends RangeTypeTestCase
             'lower bounded infinity' => [new DateRangeValueObject(null, new \DateTimeImmutable('2024-12-31'), true, false, false, true, false)],
             'upper bounded infinity' => [new DateRangeValueObject(new \DateTimeImmutable('2024-01-01'), null, true, false, false, false, true)],
             'both bounds infinity' => [new DateRangeValueObject(null, null, true, false, false, true, true)],
-            'empty range' => [new DateRangeValueObject(
-                new \DateTimeImmutable('2023-12-31'),
-                new \DateTimeImmutable('2023-01-01'),
-                false,
-                false
-            )],
+            'empty range' => [DateRangeValueObject::empty()],
         ];
     }
 

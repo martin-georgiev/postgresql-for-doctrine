@@ -43,8 +43,7 @@ final class Int4RangeTypeTest extends RangeTypeTestCase
         $typeName = $this->getTypeName();
         $columnType = $this->getPostgresTypeName();
 
-        // lower > upper shall result in an empty range
-        $int4Range = new Int4RangeValueObject(10, 5, false, false);
+        $int4Range = Int4RangeValueObject::empty();
         $this->runDbalBindingRoundTrip($typeName, $columnType, $int4Range);
     }
 
