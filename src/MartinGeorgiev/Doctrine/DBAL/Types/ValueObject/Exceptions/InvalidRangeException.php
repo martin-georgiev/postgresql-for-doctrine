@@ -73,6 +73,11 @@ final class InvalidRangeException extends \InvalidArgumentException
         );
     }
 
+    public static function forInvalidMonth(int $month): self
+    {
+        return self::create('Month must be between 1 and 12, %s given', $month);
+    }
+
     public static function forUnsupportedBoundedInfinity(string $rangeType): self
     {
         return self::create(

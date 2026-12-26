@@ -107,7 +107,7 @@ final class DateRange extends Range
 
     public static function year(int $year): self
     {
-        $startOfYear = new \DateTimeImmutable(\sprintf('%d-01-01', $year));
+        $startOfYear = (new \DateTimeImmutable('midnight'))->setDate($year, 1, 1);
         $endOfYear = $startOfYear->modify('+1 year');
 
         return new self($startOfYear, $endOfYear, true, false);
@@ -115,7 +115,11 @@ final class DateRange extends Range
 
     public static function month(int $year, int $month): self
     {
-        $startOfMonth = new \DateTimeImmutable(\sprintf('%d-%02d-01', $year, $month));
+        if ($month < 1 || $month > 12) {
+            throw InvalidRangeException::forInvalidMonth($month);
+        }
+
+        $startOfMonth = (new \DateTimeImmutable('midnight'))->setDate($year, $month, 1);
         $endOfMonth = $startOfMonth->modify('+1 month');
 
         return new self($startOfMonth, $endOfMonth, true, false);
