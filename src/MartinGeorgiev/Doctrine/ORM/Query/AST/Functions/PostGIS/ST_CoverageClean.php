@@ -10,7 +10,7 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\WindowFunction;
 /**
  * Implementation of PostGIS ST_CoverageClean().
  *
- * Returns each polygon of a coverage with the gaps and overlaps between the polygons repaired.
+ * Returns each polygon of a coverage with the overlaps between the polygons repaired, and the gaps up to the given width closed (none by default).
  *
  * @see https://postgis.net/docs/ST_CoverageClean.html
  * @since 5.0

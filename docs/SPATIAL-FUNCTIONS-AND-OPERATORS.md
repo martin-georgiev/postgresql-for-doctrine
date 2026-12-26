@@ -214,12 +214,12 @@ These functions exist only inside [`OVER`](WINDOW-FUNCTIONS.md): each reads the 
 | ST_ClusterIntersectingWin | ST_CLUSTERINTERSECTINGWIN | geometry | Returns the number of the cluster of connected geometries a geometry falls in | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_ClusterIntersectingWin` |
 | ST_ClusterKMeans | ST_CLUSTERKMEANS | geometry, number of clusters [, maximum radius] | Returns the number of the k-means cluster a geometry falls in | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_ClusterKMeans` |
 | ST_ClusterWithinWin | ST_CLUSTERWITHINWIN | geometry, distance | Returns the number of the cluster a geometry falls in, chaining geometries within the distance of each other | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_ClusterWithinWin` |
-| ST_CoverageClean | ST_COVERAGECLEAN | geometry [, gap width [, snapping distance [, overlap merge strategy]]] | Returns a polygon with its gaps and overlaps with the others repaired (PostGIS 3.6) | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_CoverageClean` |
+| ST_CoverageClean | ST_COVERAGECLEAN | geometry [, gap width [, snapping distance [, overlap merge strategy]]] | Returns a polygon with its overlaps with the others repaired, and the gaps up to the given width closed, none by default (PostGIS 3.6) | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_CoverageClean` |
 | ST_CoverageInvalidEdges | ST_COVERAGEINVALIDEDGES | geometry [, tolerance] | Returns the edges that make a polygon break the coverage, or NULL when there are none | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_CoverageInvalidEdges` |
 | ST_CoverageSimplify | ST_COVERAGESIMPLIFY | geometry, tolerance [, simplify the outer boundary: `'true'` or `'false'`] | Returns a polygon with its edges simplified, keeping the edges it shares with the others identical | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_CoverageSimplify` |
 
-- Cluster numbers start at 0 within each partition.
-- In `ST_CLUSTERDBSCAN` and `ST_CLUSTERWITHINWIN` the distance is in the units of the geometry's SRID: degrees for 4326. Wrap the geometry in `ST_TRANSFORM` to use meters.
+- Cluster numbers start at 0 within each partition. For a NULL or empty geometry `ST_CLUSTERKMEANS` returns -1, not NULL.
+- Distances, radiuses, widths and tolerances are in the units of the geometry's SRID: degrees for 4326. To use meters, wrap the geometry in `ST_TRANSFORM` with a meter-based SRID.
 
 ## PostGIS binary and GeoHash output functions
 

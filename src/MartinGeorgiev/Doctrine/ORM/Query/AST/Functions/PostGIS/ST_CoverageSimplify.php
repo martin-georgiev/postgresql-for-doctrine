@@ -18,7 +18,7 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\WindowFunction;
  * @author Martin Georgiev <martin.georgiev@gmail.com>
  *
  * @example Using it in DQL: "SELECT OVER(ST_COVERAGESIMPLIFY(g.geometry, 10)) FROM Entity g"
- * @example Using it in DQL with boundary simplification: "SELECT OVER(ST_COVERAGESIMPLIFY(g.geometry, 10, 'false')) FROM Entity g"
+ * @example Using it in DQL without boundary simplification: "SELECT OVER(ST_COVERAGESIMPLIFY(g.geometry, 10, 'false')) FROM Entity g"
  */
 class ST_CoverageSimplify extends BaseVariadicFunctionWithOptionalBooleanLastArgument implements WindowFunction
 {
