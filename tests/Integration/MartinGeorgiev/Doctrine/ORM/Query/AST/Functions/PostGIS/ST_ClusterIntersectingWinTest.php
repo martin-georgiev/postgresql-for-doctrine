@@ -1,0 +1,44 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS;
+
+use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Over;
+use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_ClusterIntersectingWin;
+use PHPUnit\Framework\Attributes\Test;
+
+final class ST_ClusterIntersectingWinTest extends SpatialOperatorTestCase
+{
+    protected function getStringFunctions(): array
+    {
+        return [
+            'OVER' => Over::class,
+            'ST_CLUSTERINTERSECTINGWIN' => ST_ClusterIntersectingWin::class,
+        ];
+    }
+
+    #[Test]
+    public function returns_the_cluster_from_a_wkt_literal(): void
+    {
+        $dql = "SELECT OVER(ST_CLUSTERINTERSECTINGWIN('POINT(0 0)'), PARTITION BY g.id) as result
+                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g
+                WHERE g.id IN (4, 13)
+                ORDER BY g.id";
+
+        $result = $this->executeDqlQuery($dql);
+        $this->assertSame([0, 0], \array_column($result, 'result'));
+    }
+
+    #[Test]
+    public function returns_the_cluster_from_an_entity_field(): void
+    {
+        $dql = "SELECT OVER(ST_CLUSTERINTERSECTINGWIN(g.geometry1)) as result
+                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g
+                WHERE g.id IN (4, 13)
+                ORDER BY g.id";
+
+        $result = $this->executeDqlQuery($dql);
+        $this->assertSame([0, 0], \array_column($result, 'result'));
+    }
+}

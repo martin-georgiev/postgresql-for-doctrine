@@ -27,6 +27,7 @@ In SQL, `OVER (...)` follows the function's closing parenthesis. DQL cannot pars
 - DQL's own `AVG`, `COUNT`, `MAX`, `MIN` and `SUM`.
 - Any aggregate from this library, such as `ARRAY_AGG`, `STRING_AGG` or `BOOL_AND`, and a `FILTER(...)` around one.
 - A window-only function: the [ranking functions](#ranking-functions) `ROW_NUMBER`, `RANK`, `DENSE_RANK`, `PERCENT_RANK`, `CUME_DIST` and `NTILE`, the [value functions](#value-functions) `LAG`, `LEAD`, `FIRST_VALUE`, `LAST_VALUE` and `NTH_VALUE`, or any other function implementing `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\WindowFunction`. Implement it, or `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\AggregateFunction` for an aggregate, on a function of your own to window that one too.
+- The [PostGIS window functions](SPATIAL-FUNCTIONS-AND-OPERATORS.md#postgis-window-functions), such as `ST_CLUSTERDBSCAN` and `ST_COVERAGESIMPLIFY`.
 
 Anything else, including a scalar function or a nested `OVER`, throws a `ParserException`, as PostgreSQL would reject it.
 

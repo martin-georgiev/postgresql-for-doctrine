@@ -204,6 +204,23 @@ These functions read and write the OGC Well-Known Text (WKT) representation and 
 
 `ST_EXTENT` returns a string such as `BOX(0 0,1 1)`, without an SRID. To read one edge, wrap it: `ST_XMIN(ST_EXTENT(e.geometry))`. The box is 2D, so `ST_ZMIN` and `ST_ZMAX` mean nothing on it.
 
+## PostGIS window functions
+
+These functions exist only inside [`OVER`](WINDOW-FUNCTIONS.md): each reads the geometries of the whole window and returns one value per row.
+
+| PostgreSQL functions | Register for DQL as | Arguments | Description | Implemented by |
+|---|---|---|---|---|
+| ST_ClusterDBSCAN | ST_CLUSTERDBSCAN | geometry, distance, minimum number of geometries | Returns the number of the density-based cluster a geometry falls in, or NULL when it falls in none | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_ClusterDBSCAN` |
+| ST_ClusterIntersectingWin | ST_CLUSTERINTERSECTINGWIN | geometry | Returns the number of the cluster of connected geometries a geometry falls in | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_ClusterIntersectingWin` |
+| ST_ClusterKMeans | ST_CLUSTERKMEANS | geometry, number of clusters [, maximum radius] | Returns the number of the k-means cluster a geometry falls in | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_ClusterKMeans` |
+| ST_ClusterWithinWin | ST_CLUSTERWITHINWIN | geometry, distance | Returns the number of the cluster a geometry falls in, chaining geometries within the distance of each other | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_ClusterWithinWin` |
+| ST_CoverageClean | ST_COVERAGECLEAN | geometry [, gap width [, snapping distance [, overlap merge strategy]]] | Returns a polygon with its gaps and overlaps with the others repaired (PostGIS 3.6) | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_CoverageClean` |
+| ST_CoverageInvalidEdges | ST_COVERAGEINVALIDEDGES | geometry [, tolerance] | Returns the edges that make a polygon break the coverage, or NULL when there are none | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_CoverageInvalidEdges` |
+| ST_CoverageSimplify | ST_COVERAGESIMPLIFY | geometry, tolerance [, simplify the outer boundary: `'true'` or `'false'`] | Returns a polygon with its edges simplified, keeping the edges it shares with the others identical | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_CoverageSimplify` |
+
+- Cluster numbers start at 0 within each partition.
+- In `ST_CLUSTERDBSCAN` and `ST_CLUSTERWITHINWIN` the distance is in the units of the geometry's SRID: degrees for 4326. Wrap the geometry in `ST_TRANSFORM` to use meters.
+
 ## PostGIS binary and GeoHash output functions
 
 | PostgreSQL functions | Register for DQL as | Description | Implemented by |
@@ -325,6 +342,11 @@ WHERE ST_Contains(e.polygon, ST_GeomFromEWKT('SRID=4326;POINT(1 2)')) = TRUE
 -- ST_Extent is an aggregate; wrap it to read one edge of the box
 SELECT ST_Extent(e.geometry) as extent, ST_XMin(ST_Extent(e.geometry)) as west FROM Entity e
 -- → ['extent' => 'BOX(-3 0,700 1.123456)', 'west' => -3.0]
+
+-- Number the clusters of geometries that lie within 50 units of each other
+SELECT e.id, OVER(ST_ClusterDBSCAN(e.geometry, 50, 1)) as cluster FROM Entity e
+-- → ['id' => 1, 'cluster' => 0]
+--   ['id' => 2, 'cluster' => 1]
 
 -- Parameters bind inside spatial functions as usual
 SELECT e FROM Entity e

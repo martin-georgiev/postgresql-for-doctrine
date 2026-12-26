@@ -271,7 +271,7 @@ SELECT ARRAY_AGG(CAST(s.amount * 2 AS NUMERIC)) AS doubled FROM App\Entity\Sale 
 
 ### What FILTER and OVER accept
 
-`FILTER` takes an aggregate: DQL's own `AVG`, `COUNT`, `MAX`, `MIN` and `SUM`, `DISTINCT` included, or a function implementing `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\AggregateFunction`, which every aggregate of this library does. `OVER` takes the same, a `FILTER(...)`, or a function implementing `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\WindowFunction`, which the ranking and value functions do. Implement the interface on a function of your own to wrap that one too.
+`FILTER` takes an aggregate: DQL's own `AVG`, `COUNT`, `MAX`, `MIN` and `SUM`, `DISTINCT` included, or a function implementing `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\AggregateFunction`, which every aggregate of this library does. `OVER` takes the same, a `FILTER(...)`, or a function implementing `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\WindowFunction`, which the ranking, value and PostGIS window functions do. Implement the interface on a function of your own to wrap that one too.
 
 Anything else, including a nested `FILTER` or `OVER`, throws a `ParserException` while the query is parsed, since PostgreSQL would reject it anyway:
 
