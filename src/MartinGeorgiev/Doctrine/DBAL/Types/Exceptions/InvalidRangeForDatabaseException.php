@@ -21,7 +21,7 @@ final class InvalidRangeForDatabaseException extends ConversionException
 
     public static function forInvalidType(mixed $value): self
     {
-        return self::create('Database value must be the Range object for this column type, %s given', $value);
+        return self::create('Database value must be a Range object, %s given', $value);
     }
 
     public static function forInvalidFormat(string $value): self

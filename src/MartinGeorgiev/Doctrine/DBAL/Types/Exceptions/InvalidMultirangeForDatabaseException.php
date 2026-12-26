@@ -21,6 +21,6 @@ class InvalidMultirangeForDatabaseException extends ConversionException
 
     public static function forInvalidType(mixed $value): self
     {
-        return self::create('Invalid PHP value type for multirange conversion. Expected the Multirange instance for this column type, %s given', $value);
+        return self::create('Invalid PHP value type for multirange conversion. Expected Multirange instance, %s given', $value);
     }
 }
