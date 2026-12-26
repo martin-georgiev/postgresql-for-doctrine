@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace MartinGeorgiev\Doctrine\DBAL\Types\Exceptions;
 
 use Doctrine\DBAL\Types\ConversionException;
+use MartinGeorgiev\Utils\OffendingValue;
 
 /**
  * @since 5.0
@@ -13,10 +14,13 @@ use Doctrine\DBAL\Types\ConversionException;
  */
 final class InvalidBooleanArrayItemForDatabaseException extends ConversionException
 {
+    private static function create(string $message, mixed $value): self
+    {
+        return new self(\sprintf($message, OffendingValue::describe($value)));
+    }
+
     public static function forInvalidType(mixed $value): self
     {
-        $type = \is_object($value) ? $value::class : (\is_scalar($value) ? \var_export($value, true) : 'a nested array or a resource');
-
-        return new self(\sprintf('Array items must be booleans, nulls, 0, 1 or boolean strings, %s given', $type));
+        return self::create('Array items must be booleans, nulls, 0, 1 or boolean strings, %s given', $value);
     }
 }
