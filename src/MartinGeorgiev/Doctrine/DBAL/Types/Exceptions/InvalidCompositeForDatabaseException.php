@@ -29,16 +29,13 @@ class InvalidCompositeForDatabaseException extends ConversionException
         return new self('Composite value must define every declared field, missing: '.$missingFieldNames);
     }
 
-    /**
-     * @param list<array-key> $unknownFieldNames
-     */
-    public static function forUnknownFields(array $unknownFieldNames): self
+    public static function forUnknownFields(string $unknownFieldNames): self
     {
-        return self::create('Composite value must not contain undeclared fields, unknown: %s', $unknownFieldNames);
+        return new self('Composite value must not contain undeclared fields, unknown: '.$unknownFieldNames);
     }
 
     public static function forUnsupportedFieldValue(string $fieldName, mixed $value): self
     {
-        return new self(\sprintf('Field %s must convert to a scalar, %s given', $fieldName, OffendingValue::describe($value)));
+        return self::create('Field '.$fieldName.' must convert to a scalar, %s given', $value);
     }
 }

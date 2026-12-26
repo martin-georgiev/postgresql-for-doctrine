@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Exceptions;
 
-use MartinGeorgiev\Utils\OffendingValue;
-
 /**
  * Exception thrown when creating or manipulating Cube value objects with invalid data.
  *
@@ -17,7 +15,7 @@ final class InvalidCubeException extends \InvalidArgumentException
 {
     private static function create(string $message, mixed $value): self
     {
-        return new self(\sprintf($message, OffendingValue::describe($value)));
+        return new self(\sprintf($message, \var_export($value, true)));
     }
 
     public static function forInvalidFormat(string $value): self

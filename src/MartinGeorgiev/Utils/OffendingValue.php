@@ -50,29 +50,12 @@ final class OffendingValue
         // PHP puts a NUL byte and the file path after the name of an anonymous class
         $className = \explode("\0", $value::class)[0];
 
-        try {
-            $content = match (true) {
-                $value instanceof \DateTimeInterface => $value->format('Y-m-d H:i:s.u e'),
-                $value instanceof \DateInterval => self::formatInterval($value),
-                $value instanceof \DateTimeZone => $value->getName(),
-                default => null,
-            };
-
-            return $content === null ? $className : \sprintf('%s(%s)', $className, self::describeString($content));
-        } catch (\Throwable) {
-            // A subclass can fail here, and its error would replace the exception being built
-            return $className;
-        }
-    }
-
-    private static function formatInterval(\DateInterval $dateInterval): string
-    {
-        $formatted = $dateInterval->format('%rP%yY%mM%dDT%hH%iM%s.%FS');
-
-        // format() reads a relative interval such as "next weekday" as zero, and only the cast exposes the original text
-        $relativeInterval = ((array) $dateInterval)['date_string'] ?? null;
-
-        return \is_string($relativeInterval) ? $relativeInterval : $formatted;
+        return match (true) {
+            $value instanceof \DateTimeInterface => \sprintf("%s('%s')", $className, $value->format('Y-m-d H:i:s.u e')),
+            $value instanceof \DateInterval => \sprintf("%s('%s')", $className, $value->format('%rP%yY%mM%dDT%hH%iM%s.%FS')),
+            $value instanceof \DateTimeZone => \sprintf("%s('%s')", $className, $value->getName()),
+            default => $className,
+        };
     }
 
     private static function describeString(string $value): string
@@ -109,7 +92,7 @@ final class OffendingValue
             }
 
             $prefix = $isList ? '' : self::describeWithin($remainingLength, $key, $depth).' => ';
-            $description .= $separator.$prefix.self::describeWithin($remainingLength - \strlen($prefix), $item, $depth);
+            $description .= $separator.$prefix.self::describeWithin($remainingLength, $item, $depth);
             $describedItems++;
         }
 

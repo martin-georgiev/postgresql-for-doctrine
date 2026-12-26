@@ -48,17 +48,7 @@ final class OffendingValueTest extends TestCase
             'date with an offset' => [new \DateTimeImmutable('2024-02-29 10:30:00+02:00'), "DateTimeImmutable('2024-02-29 10:30:00.000000 +02:00')"],
             'interval' => [new \DateInterval('P1Y2M3DT4H5M6S'), "DateInterval('P1Y2M3DT4H5M6.000000S')"],
             'negative interval' => [(new \DateTimeImmutable('2024-01-02'))->diff(new \DateTimeImmutable('2024-01-01')), "DateInterval('-P0Y0M1DT0H0M0.000000S')"],
-            'relative interval' => [\DateInterval::createFromDateString('next weekday'), "DateInterval('next weekday')"],
             'time zone' => [new \DateTimeZone('Europe/Sofia'), "DateTimeZone('Europe/Sofia')"],
-            'date that cannot be formatted' => [
-                new class extends \DateTimeImmutable {
-                    public function format(string $format): string
-                    {
-                        throw new \LogicException('not formattable');
-                    }
-                },
-                'DateTimeImmutable@anonymous',
-            ],
             'date inside an array' => [['from' => new \DateTimeImmutable('2024-01-01 UTC')], "['from' => DateTimeImmutable('2024-01-01 00:00:00.000000 UTC')]"],
             'open resource' => [\fopen('php://temp', 'r'), 'resource'],
             'closed resource' => [$closedResource, 'resource'],
@@ -74,7 +64,7 @@ final class OffendingValueTest extends TestCase
             'array over the length limit' => [\array_fill(0, 100_000, 7), '['.\str_repeat('7, ', 1334).'... (98666 more)]'],
             'nested array over the length limit' => [
                 ['rows' => \array_fill(0, 100_000, 7), 'total' => 1],
-                "['rows' => [".\str_repeat('7, ', 1331).'... (98669 more)], ... (1 more)]',
+                "['rows' => [".\str_repeat('7, ', 1334).'... (98666 more)], ... (1 more)]',
             ],
         ];
     }

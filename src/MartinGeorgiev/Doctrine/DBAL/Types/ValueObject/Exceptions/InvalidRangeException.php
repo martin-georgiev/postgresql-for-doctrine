@@ -26,7 +26,7 @@ final class InvalidRangeException extends \InvalidArgumentException
 
     private static function create(string $message, mixed $value): self
     {
-        return new self(\sprintf($message, OffendingValue::describe($value)));
+        return new self(\sprintf($message, \var_export($value, true)));
     }
 
     public static function forInvalidFormat(mixed $value): self
@@ -49,7 +49,7 @@ final class InvalidRangeException extends \InvalidArgumentException
         return new self(\sprintf(
             '%s bound must be a number a PHP float can hold, %s given',
             $bound ?? self::ANY_BOUND,
-            OffendingValue::describe($value)
+            \var_export($value, true)
         ));
     }
 
@@ -60,14 +60,14 @@ final class InvalidRangeException extends \InvalidArgumentException
             $bound ?? self::ANY_BOUND,
             $minimum,
             $maximum,
-            OffendingValue::describe($value)
+            \var_export($value, true)
         ));
     }
 
     public static function forUnparsableBound(mixed $value, \Throwable $throwable): self
     {
         return new self(
-            \sprintf('Cannot parse range bound: %s', OffendingValue::describe($value)),
+            \sprintf('Cannot parse range bound: %s. Error: %s', \var_export($value, true), $throwable->getMessage()),
             0,
             $throwable
         );

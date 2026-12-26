@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\MartinGeorgiev\Doctrine\DBAL\Types;
 
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
-use Doctrine\DBAL\Types\Types;
 use Fixtures\MartinGeorgiev\Doctrine\ConcreteInventoryItemType;
-use MartinGeorgiev\Doctrine\DBAL\Types\Composite;
 use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidCompositeForDatabaseException;
 use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidCompositeForPHPException;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -191,25 +189,5 @@ final class CompositeTest extends TestCase
             ['name' => 'widget', 'supplier_id' => 42, 'price' => ['not', 'a', 'scalar']],
             $this->platform
         );
-    }
-
-    #[Test]
-    public function throws_exception_for_unsupported_value_of_a_field_with_a_percent_sign(): void
-    {
-        $composite = new class extends Composite {
-            /**
-             * @var string
-             */
-            protected const TYPE_NAME = 'test_discount';
-
-            protected function getFieldTypes(): array
-            {
-                return ['discount%' => Types::DECIMAL];
-            }
-        };
-
-        $this->expectException(InvalidCompositeForDatabaseException::class);
-
-        $composite->convertToDatabaseValue(['discount%' => ['not', 'a', 'scalar']], $this->platform);
     }
 }

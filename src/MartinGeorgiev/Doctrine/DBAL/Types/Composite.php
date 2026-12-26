@@ -136,7 +136,7 @@ abstract class Composite extends BaseType
 
         $unknown = \array_diff(\array_keys($value), \array_keys($fieldTypes));
         if ($unknown !== []) {
-            throw InvalidCompositeForDatabaseException::forUnknownFields(\array_values($unknown));
+            throw InvalidCompositeForDatabaseException::forUnknownFields(\implode(', ', \array_map(\strval(...), $unknown)));
         }
     }
 
