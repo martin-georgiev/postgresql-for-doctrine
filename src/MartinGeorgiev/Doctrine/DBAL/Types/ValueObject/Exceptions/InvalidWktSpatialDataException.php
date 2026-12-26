@@ -52,7 +52,7 @@ final class InvalidWktSpatialDataException extends \InvalidArgumentException
 
         return new self(\sprintf(
             'Unsupported geometry type: %s. Supported types: %s',
-            \var_export($type, true),
+            OffendingValue::describe($type),
             \implode(', ', $supportedTypes)
         ));
     }

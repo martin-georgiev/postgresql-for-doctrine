@@ -31,11 +31,11 @@ class InvalidCompositeForDatabaseException extends ConversionException
 
     public static function forUnknownFields(string $unknownFieldNames): self
     {
-        return new self('Composite value must not contain undeclared fields, unknown: '.$unknownFieldNames);
+        return self::create('Composite value must not contain undeclared fields, unknown: %s', $unknownFieldNames);
     }
 
     public static function forUnsupportedFieldValue(string $fieldName, mixed $value): self
     {
-        return self::create('Field '.$fieldName.' must convert to a scalar, %s given', $value);
+        return new self(\sprintf('Field %s must convert to a scalar, %s given', $fieldName, OffendingValue::describe($value)));
     }
 }

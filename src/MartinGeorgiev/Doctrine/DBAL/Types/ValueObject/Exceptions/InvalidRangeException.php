@@ -67,7 +67,7 @@ final class InvalidRangeException extends \InvalidArgumentException
     public static function forUnparsableBound(mixed $value, \Throwable $throwable): self
     {
         return new self(
-            \sprintf('Cannot parse range bound: %s. Error: %s', OffendingValue::describe($value), $throwable->getMessage()),
+            \sprintf('Cannot parse range bound: %s', OffendingValue::describe($value)),
             0,
             $throwable
         );

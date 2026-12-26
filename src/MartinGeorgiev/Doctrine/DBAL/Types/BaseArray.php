@@ -173,7 +173,7 @@ abstract class BaseArray extends BaseType
     protected function throwInvalidArrayFormatException(string $postgresArray): never
     {
         throw new ConversionException(
-            \sprintf('Given PostgreSQL array value is not in a valid format. Instead it is "%s".', $postgresArray)
+            \sprintf('Given PostgreSQL array value is not in a valid format. Instead it is %s.', OffendingValue::describe($postgresArray))
         );
     }
 
