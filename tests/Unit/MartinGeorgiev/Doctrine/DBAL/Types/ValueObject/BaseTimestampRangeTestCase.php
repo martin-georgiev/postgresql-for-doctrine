@@ -47,10 +47,6 @@ abstract class BaseTimestampRangeTestCase extends BaseRangeTestCase
     protected function getComparisonTestCases(): array
     {
         return [
-            'reverse range should be empty' => [
-                'range' => $this->createRangeWithTimes($this->getTestEndTime(), $this->getTestStartTime()),
-                'expectedEmpty' => true,
-            ],
             'normal range should not be empty' => [
                 'range' => $this->createRangeWithTimes($this->getTestStartTime(), $this->getTestEndTime()),
                 'expectedEmpty' => false,

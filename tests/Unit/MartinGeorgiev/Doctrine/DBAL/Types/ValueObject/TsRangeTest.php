@@ -135,13 +135,6 @@ final class TsRangeTest extends BaseTimestampRangeTestCase
     protected function getComparisonTestCases(): array
     {
         return [
-            'reverse range should be empty' => [
-                'range' => new TsRange(
-                    new \DateTimeImmutable('2023-01-01 18:00:00'),
-                    new \DateTimeImmutable('2023-01-01 10:00:00')
-                ),
-                'expectedEmpty' => true,
-            ],
             'normal range should not be empty' => [
                 'range' => new TsRange(
                     new \DateTimeImmutable('2023-01-01 10:00:00'),
@@ -164,13 +157,6 @@ final class TsRangeTest extends BaseTimestampRangeTestCase
                     new \DateTimeImmutable('2023-01-01 09:00:00+02:00')
                 ),
                 'expectedEmpty' => false,
-            ],
-            'wall clocks in reverse order are empty whatever their instants' => [
-                'range' => new TsRange(
-                    new \DateTimeImmutable('2023-01-01 10:00:00+02:00'),
-                    new \DateTimeImmutable('2023-01-01 09:00:00+00:00')
-                ),
-                'expectedEmpty' => true,
             ],
             'equal bounds inclusive should not be empty' => [
                 'range' => new TsRange(
@@ -349,5 +335,15 @@ final class TsRangeTest extends BaseTimestampRangeTestCase
 
         // The timestamp should be formatted as-is without timezone conversion
         $this->assertSame('[2023-01-01 10:00:00.000000,)', (string) $tsRange);
+    }
+
+    public static function provideReversedRangeStrings(): array
+    {
+        return [
+            'bounds a microsecond apart' => ['[2023-01-01 10:00:00.000001,2023-01-01 10:00:00]'],
+            'infinite bounds' => ['[infinity,-infinity]'],
+            'infinite lower bound' => ['[infinity,2023-01-01 10:00:00]'],
+            'wall clocks in reverse order whatever their instants' => ['[2023-01-01 10:00:00+02:00,2023-01-01 09:00:00+00:00)'],
+        ];
     }
 }

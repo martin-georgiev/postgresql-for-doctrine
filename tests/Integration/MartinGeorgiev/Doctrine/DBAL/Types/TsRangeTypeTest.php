@@ -22,7 +22,7 @@ final class TsRangeTypeTest extends RangeTypeTestCase
     {
         return [
             'tsrange with a five-digit year' => [new TsRangeValueObject(new \DateTimeImmutable('+10000-01-01 10:00:00'), new \DateTimeImmutable('+10000-01-02 00:00:00'))],
-            'tsrange whose wall clocks run backwards across time zones' => [new TsRangeValueObject(new \DateTimeImmutable('2023-01-01 10:00:00+02:00'), new \DateTimeImmutable('2023-01-01 09:00:00+00:00'))],
+            'tsrange whose instants run backwards across time zones' => [new TsRangeValueObject(new \DateTimeImmutable('2023-01-01 09:00:00+00:00'), new \DateTimeImmutable('2023-01-01 10:00:00+02:00'))],
             'tsrange with a BC era' => [new TsRangeValueObject(new \DateTimeImmutable('-0043-03-15 10:00:00'), new \DateTimeImmutable('-0043-03-16 00:00:00'))],
             'simple tsrange' => [new TsRangeValueObject(
                 new \DateTimeImmutable('2023-01-01 10:00:00'),
@@ -73,12 +73,7 @@ final class TsRangeTypeTest extends RangeTypeTestCase
             'lower bounded infinity' => [new TsRangeValueObject(null, new \DateTimeImmutable('2024-12-31 23:59:59'), true, false, false, true, false)],
             'upper bounded infinity' => [new TsRangeValueObject(new \DateTimeImmutable('2024-01-01 00:00:00'), null, true, false, false, false, true)],
             'both bounds infinity' => [new TsRangeValueObject(null, null, true, false, false, true, true)],
-            'empty range' => [new TsRangeValueObject(
-                new \DateTimeImmutable('2023-01-01 18:00:00'),
-                new \DateTimeImmutable('2023-01-01 10:00:00'),
-                false,
-                false
-            )],
+            'empty range' => [TsRangeValueObject::empty()],
         ];
     }
 

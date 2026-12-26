@@ -62,6 +62,11 @@ final class InvalidRangeException extends \InvalidArgumentException
         ));
     }
 
+    public static function forReversedBounds(string $range): self
+    {
+        return self::create('Range lower bound must be less than or equal to its upper bound, %s given', $range);
+    }
+
     public static function forUnparsableBound(mixed $value, \Throwable $throwable): self
     {
         return new self(

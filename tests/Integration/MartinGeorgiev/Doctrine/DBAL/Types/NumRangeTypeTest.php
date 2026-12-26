@@ -52,7 +52,7 @@ final class NumRangeTypeTest extends RangeTypeTestCase
             'php inf constant upper' => [new NumRangeValueObject(0, INF)],
             'php inf constant lower' => [new NumRangeValueObject(-INF, 100)],
             'php inf constant both' => [new NumRangeValueObject(-INF, INF)],
-            'empty range' => [new NumRangeValueObject(10.5, 5.7, false, false)],
+            'empty range' => [NumRangeValueObject::empty()],
         ];
     }
 

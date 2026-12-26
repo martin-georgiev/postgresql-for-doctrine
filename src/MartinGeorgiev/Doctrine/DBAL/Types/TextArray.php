@@ -6,6 +6,8 @@ namespace MartinGeorgiev\Doctrine\DBAL\Types;
 
 use Doctrine\DBAL\Platforms\AbstractPlatform;
 use MartinGeorgiev\Doctrine\DBAL\Type;
+use MartinGeorgiev\Doctrine\DBAL\Types\Exceptions\InvalidTextArrayItemForDatabaseException;
+use MartinGeorgiev\Utils\Exception\InvalidArrayFormatException;
 use MartinGeorgiev\Utils\PHPArrayToPostgresValueTransformer;
 use MartinGeorgiev\Utils\PostgresArrayToPHPArrayTransformer;
 
@@ -42,7 +44,11 @@ class TextArray extends BaseType
             return '{}';
         }
 
-        return PHPArrayToPostgresValueTransformer::transformToPostgresTextArray($phpTextArray);
+        try {
+            return PHPArrayToPostgresValueTransformer::transformToPostgresTextArray($phpTextArray);
+        } catch (InvalidArrayFormatException $invalidArrayFormatException) {
+            throw InvalidTextArrayItemForDatabaseException::forInvalidFormat($invalidArrayFormatException);
+        }
     }
 
     /**

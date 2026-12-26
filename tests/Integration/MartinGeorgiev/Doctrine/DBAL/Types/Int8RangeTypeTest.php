@@ -43,8 +43,7 @@ final class Int8RangeTypeTest extends RangeTypeTestCase
         $typeName = $this->getTypeName();
         $columnType = $this->getPostgresTypeName();
 
-        // lower > upper shall result in an empty range
-        $int8Range = new Int8RangeValueObject(10, 5, false, false);
+        $int8Range = Int8RangeValueObject::empty();
         $this->runDbalBindingRoundTrip($typeName, $columnType, $int8Range);
     }
 

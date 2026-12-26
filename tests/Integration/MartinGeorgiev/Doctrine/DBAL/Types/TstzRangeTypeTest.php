@@ -66,12 +66,7 @@ final class TstzRangeTypeTest extends RangeTypeTestCase
             'lower bounded infinity' => [new TstzRangeValueObject(null, new \DateTimeImmutable('2024-12-31 23:59:59+00:00'), true, false, false, true, false)],
             'upper bounded infinity' => [new TstzRangeValueObject(new \DateTimeImmutable('2024-01-01 00:00:00+00:00'), null, true, false, false, false, true)],
             'both bounds infinity' => [new TstzRangeValueObject(null, null, true, false, false, true, true)],
-            'empty range' => [new TstzRangeValueObject(
-                new \DateTimeImmutable('2023-01-01 18:00:00+00:00'),
-                new \DateTimeImmutable('2023-01-01 10:00:00+00:00'),
-                false,
-                false
-            )],
+            'empty range' => [TstzRangeValueObject::empty()],
         ];
     }
 
