@@ -34,4 +34,9 @@ final class InvalidMultirangeException extends \InvalidArgumentException
     {
         return self::create('Invalid multirange format, its brackets are unbalanced: %s', $value);
     }
+
+    public static function forInvalidRangeType(mixed $value): self
+    {
+        return self::create('A multirange must hold only ranges of its own type, %s given', $value);
+    }
 }

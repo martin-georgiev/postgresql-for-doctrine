@@ -16,8 +16,8 @@ namespace MartinGeorgiev\Doctrine\DBAL\Types\ValueObject;
  */
 final class Int4Multirange extends Multirange
 {
-    protected static function parseRange(string $rangeString): Int4Range
+    protected static function getRangeClass(): string
     {
-        return Int4Range::fromString($rangeString);
+        return Int4Range::class;
     }
 }
