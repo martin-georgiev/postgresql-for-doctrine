@@ -40,6 +40,9 @@ final class DateRange extends Range
             throw InvalidRangeException::forInvalidBoundType(\DateTimeInterface::class, $upper, InvalidRangeException::UPPER_BOUND);
         }
 
+        $lower = !$lower instanceof \DateTimeInterface || $lower instanceof \DateTimeImmutable ? $lower : \DateTimeImmutable::createFromInterface($lower);
+        $upper = !$upper instanceof \DateTimeInterface || $upper instanceof \DateTimeImmutable ? $upper : \DateTimeImmutable::createFromInterface($upper);
+
         parent::__construct($lower, $upper, $isLowerBracketInclusive, $isUpperBracketInclusive, $isExplicitlyEmpty, $isLowerBoundedInfinity, $isUpperBoundedInfinity, $isLowerInfinityNegative, $isUpperInfinityNegative);
     }
 
