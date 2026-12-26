@@ -101,13 +101,6 @@ final class DateRangeTest extends BaseRangeTestCase
     protected function getComparisonTestCases(): array
     {
         return [
-            'reverse range should be empty' => [
-                'range' => new DateRange(
-                    new \DateTimeImmutable('2023-12-31'),
-                    new \DateTimeImmutable('2023-01-01')
-                ),
-                'expectedEmpty' => true,
-            ],
             'normal range should not be empty' => [
                 'range' => new DateRange(
                     new \DateTimeImmutable('2023-01-01'),
@@ -430,9 +423,9 @@ final class DateRangeTest extends BaseRangeTestCase
         $date2 = new \DateTimeImmutable('2023-06-15 20:00:00');
 
         // Test comparison logic through isEmpty() - more natural than reflection
-        // When lower > upper, range should be empty
-        $reverseRange = new DateRange($date2, $date1); // 20:00 to 10:00
-        $this->assertTrue($reverseRange->isEmpty());
+        // The time of day is not part of a date, so these bounds are equal rather than reversed
+        $laterTimeFirst = new DateRange($date2, $date1); // 20:00 to 10:00
+        $this->assertTrue($laterTimeFirst->isEmpty());
 
         // Both times fall on one date, and PostgreSQL stores [2023-06-15,2023-06-15), which holds no date
         $sameDayRange = new DateRange($date1, $date2); // 10:00 to 20:00
@@ -518,6 +511,15 @@ final class DateRangeTest extends BaseRangeTestCase
             'negative infinity upper bound' => ['(,-infinity]'],
             'both bounds positive infinity' => ['[infinity,infinity]'],
             'both bounds negative infinity' => ['[-infinity,-infinity]'],
+        ];
+    }
+
+    public static function provideReversedRangeStrings(): array
+    {
+        return [
+            'finite bounds' => ['[2023-12-31,2023-01-01)'],
+            'infinite bounds' => ['[infinity,-infinity]'],
+            'infinite lower bound' => ['[infinity,2023-01-01]'],
         ];
     }
 }

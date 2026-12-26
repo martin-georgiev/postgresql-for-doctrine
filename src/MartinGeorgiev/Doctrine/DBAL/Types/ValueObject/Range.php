@@ -61,7 +61,12 @@ abstract class Range implements \Stringable
         protected readonly bool $isUpperBoundedInfinity = false,
         protected readonly bool $isLowerInfinityNegative = true,
         protected readonly bool $isUpperInfinityNegative = false,
-    ) {}
+    ) {
+        $isReversed = !$this->isExplicitlyEmpty && $this->isBoundedOnBothSides() && $this->compareLowerWithUpper() > 0;
+        if ($isReversed) {
+            throw InvalidRangeException::forReversedBounds($this->formatWithBounds());
+        }
+    }
 
     public function __toString(): string
     {
@@ -69,6 +74,11 @@ abstract class Range implements \Stringable
             return self::EMPTY_RANGE_STRING;
         }
 
+        return $this->formatWithBounds();
+    }
+
+    private function formatWithBounds(): string
+    {
         $lowerBracket = $this->isLowerBracketInclusive ? self::BRACKET_LOWER_INCLUSIVE : self::BRACKET_LOWER_EXCLUSIVE;
         $upperBracket = $this->isUpperBracketInclusive ? self::BRACKET_UPPER_INCLUSIVE : self::BRACKET_UPPER_EXCLUSIVE;
 
@@ -86,7 +96,7 @@ abstract class Range implements \Stringable
     /**
      * Following PostgreSQL's design philosophy, a range can be empty in two ways:
      * 1. Explicitly marked as empty (isExplicitlyEmpty flag = true)
-     * 2. Mathematically empty due to bounds (lower > upper, or equal bounds with exclusive brackets)
+     * 2. Mathematically empty due to bounds (equal bounds with exclusive brackets, or neighbours of a discrete type)
      */
     public function isEmpty(): bool
     {
@@ -94,18 +104,11 @@ abstract class Range implements \Stringable
             return true;
         }
 
-        $isLowerUnbounded = $this->lower === null && !$this->isLowerBoundedInfinity;
-        $isUpperUnbounded = $this->upper === null && !$this->isUpperBoundedInfinity;
-        if ($isLowerUnbounded || $isUpperUnbounded) {
+        if (!$this->isBoundedOnBothSides()) {
             return false;
         }
 
-        $comparison = $this->compareLowerWithUpper();
-        if ($comparison > 0) {
-            return true;
-        }
-
-        if ($comparison === 0) {
+        if ($this->compareLowerWithUpper() === 0) {
             return !$this->isLowerBracketInclusive || !$this->isUpperBracketInclusive;
         }
 
@@ -113,6 +116,14 @@ abstract class Range implements \Stringable
         $areBothBoundsFinite = !$this->isLowerBoundedInfinity && !$this->isUpperBoundedInfinity;
 
         return $areBothBoundsExclusive && $areBothBoundsFinite && $this->hasNoValueBetween($this->lower, $this->upper);
+    }
+
+    private function isBoundedOnBothSides(): bool
+    {
+        $isLowerUnbounded = $this->lower === null && !$this->isLowerBoundedInfinity;
+        $isUpperUnbounded = $this->upper === null && !$this->isUpperBoundedInfinity;
+
+        return !$isLowerUnbounded && !$isUpperUnbounded;
     }
 
     /**

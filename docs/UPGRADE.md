@@ -2,11 +2,11 @@
 
 ## How to upgrade to version 5.0
 
-### `text[]` and `varchar[]` no longer store class names
+### 1. `text[]` and `varchar[]` no longer store class names
 
 Before 5.0 an object without a `__toString()` method was saved as the name of its class, and a resource as `(resource)`, without an error. Now:
 
-- a backed enum is saved as its value;
+- a backed enum is saved as its value, and [reads back as a string unless you set `enumType`](ENUM-TYPE.md#enums-in-a-text-column);
 - any other object without `__toString()`, such as a date, and any resource throw `InvalidTextArrayItemForDatabaseException`;
 - a nested array throws the same exception, a `ConversionException`, instead of `InvalidArrayFormatException`, an `\InvalidArgumentException`.
 
@@ -17,6 +17,14 @@ $entity->setTags([$date->format(\DATE_ATOM)]);
 ```
 
 Rows that already hold a class name are not repaired, and the original value cannot be recovered from them.
+
+### 2. `bool[]` takes only booleans
+
+Before 5.0 any object, resource, nested array or non-zero number in a `bool[]` was saved as `true`. Now an item is a boolean, `null`, `0`, `1` or a string such as `'true'`, `'f'`, `'yes'` or `'off'`. Anything else throws `InvalidBooleanArrayItemForDatabaseException`; before, an unknown string threw PHP's `\UnexpectedValueException`.
+
+### 3. A range rejects reversed bounds
+
+`new Int4Range(10, 1)` was saved as `empty`, which lost both bounds. It now throws `InvalidRangeException`, just as PostgreSQL rejects `'[10,1)'::int4range`. This applies to every range type, also inside a multirange. Where the bounds come from user input, check their order first. For a range that holds nothing, use `Int4Range::empty()`.
 
 ## How to upgrade to version 4.9
 
