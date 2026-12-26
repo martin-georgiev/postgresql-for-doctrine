@@ -6,7 +6,7 @@ namespace MartinGeorgiev\Utils;
 
 /**
  * Describes a rejected value for an exception message.
- * An object is named by its class only: dumping an entity walks its whole object graph, which can expose credentials,
+ * An object is named by its class, and only a date, an interval or a time zone also shows its value: dumping an entity walks its whole object graph, which can expose credentials,
  * load lazy objects or run out of memory.
  *
  * @internal
@@ -48,7 +48,14 @@ final class OffendingValue
     private static function describeObject(object $value): string
     {
         // PHP puts a NUL byte and the file path after the name of an anonymous class
-        return \explode("\0", $value::class)[0];
+        $className = \explode("\0", $value::class)[0];
+
+        return match (true) {
+            $value instanceof \DateTimeInterface => \sprintf("%s('%s')", $className, $value->format('Y-m-d H:i:s.u e')),
+            $value instanceof \DateInterval => \sprintf("%s('%s')", $className, $value->format('%rP%yY%mM%dDT%hH%iM%s.%FS')),
+            $value instanceof \DateTimeZone => \sprintf("%s('%s')", $className, $value->getName()),
+            default => $className,
+        };
     }
 
     private static function describeString(string $value): string
