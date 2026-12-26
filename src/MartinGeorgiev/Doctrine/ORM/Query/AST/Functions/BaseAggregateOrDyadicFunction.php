@@ -13,7 +13,7 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Exception\InvalidArgumentFor
 use MartinGeorgiev\Utils\DoctrineOrm;
 
 /**
- * Parses a function that PostgreSQL overloads: an aggregate with one argument, a plain function with two.
+ * Parses a function that PostgreSQL overloads: an aggregate with a single value, a plain function with two.
  *
  * @since 5.0
  *

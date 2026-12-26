@@ -324,7 +324,7 @@ SELECT e FROM Entity e
 WHERE ST_Contains(e.polygon, ST_GeomFromEWKT('SRID=4326;POINT(1 2)')) = TRUE
 -- → Entity {id: 1}
 
--- With one argument ST_MakeLine and ST_Union read all rows
+-- With a single geometry ST_MakeLine and ST_Union read all rows
 SELECT ST_AsText(ST_MakeLine(e.geometry ORDER BY e.id)) as path, ST_Area(ST_Union(e.geometry2)) as area FROM Entity e
 -- → ['path' => 'LINESTRING(-3 1.123456,700 0)', 'area' => 16.0]
 
