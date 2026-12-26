@@ -23,9 +23,4 @@ class InvalidJsonItemForPHPException extends ConversionException
     {
         return self::create('Postgres value must be single, valid JSON object, %s given', $value);
     }
-
-    public static function forInvalidFormat(mixed $value): self
-    {
-        return self::create('Invalid JSON format: %s', $value);
-    }
 }

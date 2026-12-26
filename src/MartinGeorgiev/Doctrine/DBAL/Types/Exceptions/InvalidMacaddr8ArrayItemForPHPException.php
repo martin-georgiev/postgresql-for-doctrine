@@ -28,9 +28,4 @@ class InvalidMacaddr8ArrayItemForPHPException extends ConversionException
     {
         return self::create('Invalid EUI-64 MAC address format in array: %s', $value);
     }
-
-    public static function forInvalidArrayType(mixed $value): self
-    {
-        return self::create('Value must be an array, %s given', $value);
-    }
 }

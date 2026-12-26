@@ -28,9 +28,4 @@ class InvalidCidrArrayItemForPHPException extends ConversionException
     {
         return self::create('Invalid CIDR address format in array: %s', $value);
     }
-
-    public static function forInvalidArrayType(mixed $value): self
-    {
-        return self::create('Value must be an array, %s given', $value);
-    }
 }

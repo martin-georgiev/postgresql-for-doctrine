@@ -49,6 +49,10 @@ protected function getValueObjectClass(): string
 
 Before 5.0 a range kept the `\DateTime` object you gave it, so changing that object later also changed the range. Now the range keeps a copy, and `getLower()` and `getUpper()` return a `\DateTimeImmutable`. To change a bound, create a new range.
 
+### 6. `WktSpatialData::fromWkt()` is removed
+
+Call `WktSpatialData::fromString()` instead. It takes the same text and returns the same value.
+
 ## How to upgrade to version 4.9
 
 This release corrects the exceptions in two places. The value object ones are internal construction details, never part of the documented surface; the `Invalid{Type}For{PHP|Database}Exception` family is. Both ship as a minor - this library treats exception changes as backwards compatible.
