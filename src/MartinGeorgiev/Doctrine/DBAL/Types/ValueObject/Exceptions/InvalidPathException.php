@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Exceptions;
 
+use MartinGeorgiev\Utils\OffendingValue;
+
 /**
  * Exception thrown when creating or manipulating Path value objects with invalid data.
  *
@@ -18,7 +20,7 @@ final class InvalidPathException extends \InvalidArgumentException
         return new self(\sprintf(
             'Invalid path format. Expected format matching %s, got: %s',
             \var_export($expectedPattern, true),
-            \var_export($value, true)
+            OffendingValue::describe($value)
         ));
     }
 }

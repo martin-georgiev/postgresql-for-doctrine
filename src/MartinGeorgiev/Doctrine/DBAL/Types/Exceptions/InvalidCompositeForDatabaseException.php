@@ -29,9 +29,12 @@ class InvalidCompositeForDatabaseException extends ConversionException
         return new self('Composite value must define every declared field, missing: '.$missingFieldNames);
     }
 
-    public static function forUnknownFields(string $unknownFieldNames): self
+    /**
+     * @param list<array-key> $unknownFieldNames
+     */
+    public static function forUnknownFields(array $unknownFieldNames): self
     {
-        return new self('Composite value must not contain undeclared fields, unknown: '.$unknownFieldNames);
+        return self::create('Composite value must not contain undeclared fields, unknown: %s', $unknownFieldNames);
     }
 
     public static function forUnsupportedFieldValue(string $fieldName, mixed $value): self
