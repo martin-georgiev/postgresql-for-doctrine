@@ -275,7 +275,7 @@ final class PHPArrayToPostgresValueTransformerTest extends TestCase
     }
 
     #[Test]
-    public function throws_exception_that_does_not_reveal_the_content_of_the_rejected_object(): void
+    public function throws_exception_that_names_only_the_class_of_the_rejected_object(): void
     {
         $item = new \stdClass();
         $item->password = 'secret';
@@ -285,7 +285,10 @@ final class PHPArrayToPostgresValueTransformerTest extends TestCase
             PHPArrayToPostgresValueTransformer::transformToPostgresTextArray([$item]);
             $this->fail('The item was not rejected');
         } catch (InvalidArrayFormatException $invalidArrayFormatException) {
-            $this->assertStringNotContainsString('secret', $invalidArrayFormatException->getMessage());
+            $this->assertSame(
+                'Array items must be scalars, nulls, backed enums or \Stringable objects, stdClass given',
+                $invalidArrayFormatException->getMessage()
+            );
         }
     }
 }
