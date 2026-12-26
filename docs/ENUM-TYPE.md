@@ -217,7 +217,7 @@ Where you already have the strings, convert them yourself: `\array_map(SaleStatu
 Keep in mind:
 
 - **Without `enumType`, the property changes type.** It holds enums until the entity is loaded again and strings after that, so a comparison such as `\in_array(SaleStatus::PENDING, $statuses, true)` stops matching.
-- **Removing or renaming a case breaks old rows.** With `enumType`, loading a value that no longer has a case throws an exception. Update the stored values first.
+- **Removing a case or changing its value breaks old rows.** With `enumType`, loading a value that no longer has a case throws an exception. Update the stored values first. Renaming a case is safe while its value stays the same.
 - **`enumType` does not take `null` items.** `[SaleStatus::PENDING, null]` fails with a `TypeError`.
 - **PostgreSQL does not check the values.** Any string fits in a `text[]`. If the database should reject unknown values, use a PostgreSQL enum with [`EnumArray`](#arrays-of-enum-values).
 
