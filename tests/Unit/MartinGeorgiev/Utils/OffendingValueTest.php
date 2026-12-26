@@ -51,6 +51,14 @@ final class OffendingValueTest extends TestCase
             'nested arrays' => [['tags' => ['a', 'b'], 'size' => ['width' => 1.5]], "['tags' => ['a', 'b'], 'size' => ['width' => 1.5]]"],
             'object deep inside an array' => [['user' => [1, $objectReferencingItself]], "['user' => [1, stdClass]]"],
             'array that holds itself' => [$arrayHoldingItself, \str_repeat('[', 10).'[...]'.\str_repeat(']', 10)],
+            'string at the length limit' => [\str_repeat('a', 500), "'".\str_repeat('a', 500)."'"],
+            'string over the length limit' => [\str_repeat('a', 501), "'".\str_repeat('a', 500)."'... (501 bytes)"],
+            'string cut inside a character' => ['a'.\str_repeat('é', 300), "'a".\str_repeat('é', 249)."'... (601 bytes)"],
+            'array over the length limit' => [\array_fill(0, 100_000, 7), '['.\str_repeat('7, ', 1334).'... (98666 more)]'],
+            'nested array over the length limit' => [
+                ['rows' => \array_fill(0, 100_000, 7), 'total' => 1],
+                "['rows' => [".\str_repeat('7, ', 1334).'... (98666 more)], ... (1 more)]',
+            ],
         ];
     }
 }

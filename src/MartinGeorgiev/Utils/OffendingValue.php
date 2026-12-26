@@ -22,37 +22,67 @@ final class OffendingValue
      */
     private const int MAXIMUM_ARRAY_DEPTH = 10;
 
+    /**
+     * Checked before each array item, so the last item may run past it.
+     */
+    private const int MAXIMUM_ARRAY_LENGTH = 4000;
+
+    private const int MAXIMUM_STRING_LENGTH = 500;
+
     public static function describe(mixed $value): string
     {
-        return self::describeAtDepth($value, 0);
+        return self::describeWithin(self::MAXIMUM_ARRAY_LENGTH, $value, 0);
     }
 
-    private static function describeAtDepth(mixed $value, int $depth): string
+    private static function describeWithin(int $maximumLength, mixed $value, int $depth): string
     {
         return match (true) {
+            \is_string($value) => self::describeString($value),
             $value === null, \is_scalar($value), $value instanceof \UnitEnum => \var_export($value, true),
             \is_object($value) => $value::class,
-            \is_array($value) => self::describeArray($value, $depth + 1),
+            \is_array($value) => self::describeArray($maximumLength, $value, $depth + 1),
             default => 'resource',
         };
+    }
+
+    private static function describeString(string $value): string
+    {
+        if (\strlen($value) <= self::MAXIMUM_STRING_LENGTH) {
+            return \var_export($value, true);
+        }
+
+        $start = \substr($value, 0, self::MAXIMUM_STRING_LENGTH);
+        $startWithoutASplitCharacter = \preg_replace('/[\xC0-\xFF][\x80-\xBF]*\z/', '', $start);
+
+        return \sprintf('%s... (%d bytes)', \var_export($startWithoutASplitCharacter, true), \strlen($value));
     }
 
     /**
      * @param array<array-key, mixed> $items
      */
-    private static function describeArray(array $items, int $depth): string
+    private static function describeArray(int $maximumLength, array $items, int $depth): string
     {
         if ($depth > self::MAXIMUM_ARRAY_DEPTH) {
             return '[...]';
         }
 
         $isList = \array_is_list($items);
-        $descriptions = [];
+        $description = '';
+        $describedItems = 0;
         foreach ($items as $key => $item) {
-            $description = self::describeAtDepth($item, $depth);
-            $descriptions[] = $isList ? $description : \var_export($key, true).' => '.$description;
+            $separator = $describedItems === 0 ? '' : ', ';
+            $remainingLength = $maximumLength - \strlen($description);
+            if ($remainingLength <= 0) {
+                $description .= \sprintf('%s... (%d more)', $separator, \count($items) - $describedItems);
+
+                break;
+            }
+
+            $prefix = $isList ? '' : self::describeWithin($remainingLength, $key, $depth).' => ';
+            $description .= $separator.$prefix.self::describeWithin($remainingLength, $item, $depth);
+            $describedItems++;
         }
 
-        return '['.\implode(', ', $descriptions).']';
+        return '['.$description.']';
     }
 }
