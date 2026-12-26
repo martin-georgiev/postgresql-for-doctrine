@@ -192,4 +192,26 @@ final class BooleanArrayTest extends TestCase
     {
         $this->assertSame('{1,0,0,1,0}', $this->fixture->convertToDatabaseValue(['true', 'off', ' 0 ', 1, 0], $this->platform));
     }
+
+    #[DataProvider('provideReferencedItems')]
+    #[Test]
+    public function preserves_a_referenced_item(bool|string $item): void
+    {
+        $originalItem = $item;
+
+        $this->fixture->convertToDatabaseValue([&$item], $this->platform);
+
+        $this->assertSame($originalItem, $item);
+    }
+
+    /**
+     * @return array<string, array{bool|string}>
+     */
+    public static function provideReferencedItems(): array
+    {
+        return [
+            'boolean' => [true],
+            'padded string' => [' 0 '],
+        ];
+    }
 }

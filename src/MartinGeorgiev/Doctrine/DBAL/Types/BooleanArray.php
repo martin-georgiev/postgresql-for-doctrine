@@ -31,16 +31,17 @@ class BooleanArray extends BaseArray
     public function convertToDatabaseValue($phpArray, AbstractPlatform $platform): ?string
     {
         if (\is_array($phpArray)) {
+            $items = [];
             foreach ($phpArray as $key => $item) {
                 if (!$this->isValidArrayItemForDatabase($item)) {
                     $this->throwInvalidItemException($item);
                 }
 
                 // Doctrine reads a padded '0' as true
-                $phpArray[$key] = \is_string($item) ? \trim($item) : $item;
+                $items[$key] = \is_string($item) ? \trim($item) : $item;
             }
 
-            $phpArray = $platform->convertBooleansToDatabaseValue($phpArray);
+            $phpArray = $platform->convertBooleansToDatabaseValue($items);
         }
 
         // @phpstan-ignore argument.type ($phpArray type will be checked by parent class)
