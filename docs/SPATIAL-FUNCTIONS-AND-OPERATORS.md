@@ -202,9 +202,9 @@ These functions read and write the OGC Well-Known Text (WKT) representation and 
 |---|---|---|---|
 | ST_Extent | ST_EXTENT | Aggregates geometries into their 2D bounding box | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Extent` |
 
-`ST_EXTENT` returns a string such as `BOX(0 0,1 1)`, without an SRID. To read one edge, wrap it: `ST_XMIN(ST_EXTENT(e.geometry))`. The box is 2D, so `ST_ZMIN` and `ST_ZMAX` mean nothing on it.
+`ST_COVERAGEUNION` is an aggregate too, as are `ST_COLLECT`, `ST_MAKELINE` and `ST_UNION` when they take a single geometry. All of them accept `DISTINCT` and `ORDER BY`, and work inside [`FILTER`](ARRAY-AND-JSON-FUNCTIONS.md#filter-wraps-the-aggregate-in-dql) and [`OVER`](WINDOW-FUNCTIONS.md). Give `ST_MAKELINE` an `ORDER BY`: without one, the order of the points is not guaranteed.
 
-`ST_COVERAGEUNION` is an aggregate too, and so are `ST_COLLECT`, `ST_MAKELINE` and `ST_UNION` when they take a single geometry. All of them accept `DISTINCT` and `ORDER BY`, and work inside [`FILTER`](ARRAY-AND-JSON-FUNCTIONS.md#filter-wraps-the-aggregate-in-dql) and [`OVER`](WINDOW-FUNCTIONS.md). Give `ST_MAKELINE` an `ORDER BY`: without one, the order of the points is not guaranteed.
+`ST_EXTENT` returns a string such as `BOX(0 0,1 1)`, without an SRID. To read one edge, wrap it: `ST_XMIN(ST_EXTENT(e.geometry))`. The box is 2D, so `ST_ZMIN` and `ST_ZMAX` mean nothing on it.
 
 ## PostGIS binary and GeoHash output functions
 
@@ -324,13 +324,13 @@ SELECT e FROM Entity e
 WHERE ST_Contains(e.polygon, ST_GeomFromEWKT('SRID=4326;POINT(1 2)')) = TRUE
 -- → Entity {id: 1}
 
--- ST_Extent is an aggregate; wrap it to read one edge of the box
-SELECT ST_Extent(e.geometry) as extent, ST_XMin(ST_Extent(e.geometry)) as west FROM Entity e
--- → ['extent' => 'BOX(-3 0,700 1.123456)', 'west' => -3.0]
-
 -- With one argument ST_MakeLine and ST_Union read all rows
 SELECT ST_AsText(ST_MakeLine(e.geometry ORDER BY e.id)) as path, ST_Area(ST_Union(e.geometry2)) as area FROM Entity e
 -- → ['path' => 'LINESTRING(-3 1.123456,700 0)', 'area' => 16.0]
+
+-- ST_Extent is an aggregate; wrap it to read one edge of the box
+SELECT ST_Extent(e.geometry) as extent, ST_XMin(ST_Extent(e.geometry)) as west FROM Entity e
+-- → ['extent' => 'BOX(-3 0,700 1.123456)', 'west' => -3.0]
 
 -- Parameters bind inside spatial functions as usual
 SELECT e FROM Entity e

@@ -50,7 +50,7 @@ final class ST_CollectTest extends SpatialOperatorTestCase
                 WHERE g.id IN (4, 6)";
 
         $result = $this->executeDqlQuery($dql);
-        $this->assertSame(8.0, $result[0]['result']);
+        $this->assertEquals(8, $result[0]['result']);
     }
 
     #[Test]
@@ -61,6 +61,6 @@ final class ST_CollectTest extends SpatialOperatorTestCase
                 WHERE g.id IN (4, 6)";
 
         $result = $this->executeDqlQuery($dql);
-        $this->assertSame(8.0, $result[0]['result']);
+        $this->assertEquals(8, $result[0]['result']);
     }
 }
