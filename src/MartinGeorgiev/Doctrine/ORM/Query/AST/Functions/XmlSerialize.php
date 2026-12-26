@@ -32,15 +32,9 @@ class XmlSerialize extends FunctionNode
 {
     use KeywordIdentifierTrait;
 
-    /**
-     * @var array
-     */
-    private const OPTIONS = ['DOCUMENT', 'CONTENT'];
+    private const array OPTIONS = ['DOCUMENT', 'CONTENT'];
 
-    /**
-     * @var array
-     */
-    private const TARGET_TYPES = ['TEXT', 'VARCHAR'];
+    private const array TARGET_TYPES = ['TEXT', 'VARCHAR'];
 
     public string $option;
 
