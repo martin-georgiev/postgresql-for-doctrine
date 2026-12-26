@@ -92,7 +92,7 @@ final class InvalidUuidArrayItemForDatabaseException extends ConversionException
 {
     private static function create(string $message, mixed $value): self
     {
-        return new self(\sprintf($message, \var_export($value, true)));
+        return new self(\sprintf($message, OffendingValue::describe($value)));
     }
 
     public static function forInvalidType(mixed $value): self
@@ -121,12 +121,12 @@ public static function forInvalidType(mixed $value): self
 
 **Required**:
 - Use the `create()` helper when the message interpolates offending values only. Build inline when it also carries a pattern, a description or a list of accepted values, or when the factory takes a previous throwable — `InvalidCircleException::forInvalidFormat()`, `InvalidLtreeException::forInvalidNodeFormat()` and `InvalidWktSpatialDataException::forUnsupportedGeometryType()` are the standing examples. The clause is per factory, not per class: a class can owe the helper for one message and build another inline.
-- Format the offending value with `\var_export($value, true)` (delivered via `create()`).
+- Format the offending value with `OffendingValue::describe($value)` (delivered via `create()`). Never pass a `mixed` value to `\var_export()`: it dumps an object with everything it references, credentials included.
 - Message shape: `"<What it must be>, %s given"` for type errors, `"Invalid <thing> format: %s"` for format errors.
 
 ```php
 // ❌ Wrong — bypasses create()
-return new self(\sprintf('Value must be a Ltree, %s given', \var_export($value, true)));
+return new self(\sprintf('Value must be a Ltree, %s given', OffendingValue::describe($value)));
 
 // ✓ Correct
 return self::create('Value must be a Ltree, %s given', $value);
