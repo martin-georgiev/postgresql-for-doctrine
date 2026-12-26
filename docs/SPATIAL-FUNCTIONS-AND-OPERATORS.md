@@ -202,7 +202,7 @@ These functions read and write the OGC Well-Known Text (WKT) representation and 
 |---|---|---|---|
 | ST_Extent | ST_EXTENT | Aggregates geometries into their 2D bounding box | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Extent` |
 
-`ST_COVERAGEUNION` is an aggregate too, as are `ST_COLLECT`, `ST_MAKELINE` and `ST_UNION` when they take a single geometry. All of them accept `DISTINCT` and `ORDER BY`, and work inside [`FILTER`](ARRAY-AND-JSON-FUNCTIONS.md#filter-wraps-the-aggregate-in-dql) and [`OVER`](WINDOW-FUNCTIONS.md). Give `ST_MAKELINE` an `ORDER BY`: without one, the order of the points is not guaranteed.
+`ST_COVERAGEUNION` is an aggregate too, as are `ST_COLLECT`, `ST_MAKELINE` and `ST_UNION` when they take a single geometry. All of them accept `DISTINCT` and `ORDER BY`, and work inside [`FILTER`](ARRAY-AND-JSON-FUNCTIONS.md#filter-wraps-the-aggregate-in-dql) and [`OVER`](WINDOW-FUNCTIONS.md). Give `ST_MAKELINE` an `ORDER BY`: without one, the order of the points is not guaranteed. Inside `OVER`, order the window instead: PostgreSQL accepts neither `DISTINCT` nor `ORDER BY` in the aggregate there.
 
 `ST_EXTENT` returns a string such as `BOX(0 0,1 1)`, without an SRID. To read one edge, wrap it: `ST_XMIN(ST_EXTENT(e.geometry))`. The box is 2D, so `ST_ZMIN` and `ST_ZMAX` mean nothing on it.
 
