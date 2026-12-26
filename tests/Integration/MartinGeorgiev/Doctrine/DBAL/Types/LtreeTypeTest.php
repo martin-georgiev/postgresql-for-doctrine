@@ -83,6 +83,64 @@ final class LtreeTypeTest extends TestCase
         ];
     }
 
+    #[DataProvider('providePairsOfPaths')]
+    #[Test]
+    public function returns_the_same_relations_as_postgres(string $path, string $otherPath): void
+    {
+        $row = $this->connection->fetchAssociative(
+            'SELECT
+                a, b,
+                a @> b AND a <> b AS is_ancestor,
+                a <@ b AND a <> b AS is_descendant,
+                a @> b AND nlevel(b) = nlevel(a) + 1 AS is_parent,
+                a <@ b AND nlevel(a) = nlevel(b) + 1 AS is_child,
+                a <> b AND nlevel(a) = nlevel(b) AND subpath(a, 0, -1) = subpath(b, 0, -1) AS is_sibling
+            FROM (SELECT CAST(? AS ltree) AS a, CAST(? AS ltree) AS b) AS paths',
+            [$path, $otherPath]
+        );
+        $this->assertIsArray($row);
+
+        $ltree = $this->connection->convertToPHPValue($row['a'], $this->getTypeName());
+        $otherLtree = $this->connection->convertToPHPValue($row['b'], $this->getTypeName());
+        $this->assertInstanceOf(LtreeValueObject::class, $ltree);
+        $this->assertInstanceOf(LtreeValueObject::class, $otherLtree);
+
+        $this->assertSame($row['is_ancestor'], $ltree->isAncestorOf($otherLtree));
+        $this->assertSame($row['is_descendant'], $ltree->isDescendantOf($otherLtree));
+        $this->assertSame($row['is_parent'], $ltree->isParentOf($otherLtree));
+        $this->assertSame($row['is_child'], $ltree->isChildOf($otherLtree));
+        $this->assertSame($row['is_sibling'], $ltree->isSiblingOf($otherLtree));
+    }
+
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public static function providePairsOfPaths(): array
+    {
+        return [
+            'parent and child' => ['root.child', 'root.child.leaf'],
+            'child and parent' => ['root.child.leaf', 'root.child'],
+            'grandparent and grandchild' => ['root', 'root.child.leaf'],
+            'siblings' => ['root.left', 'root.right'],
+            'equal paths' => ['root.child', 'root.child'],
+            'label that is a prefix of another label' => ['root.a', 'root.ab.c'],
+            'empty path and a root' => ['', 'root'],
+            'root and an empty path' => ['root', ''],
+        ];
+    }
+
+    #[Test]
+    public function returns_the_same_parent_and_leaf_as_postgres(): void
+    {
+        $row = $this->connection->fetchAssociative("SELECT subpath(path, 0, -1) AS parent, path || 'leaf' AS with_leaf FROM (SELECT CAST('root.child' AS ltree) AS path) AS paths");
+        $this->assertIsArray($row);
+
+        $ltreeValueObject = LtreeValueObject::fromString('root.child');
+
+        $this->assertSame($row['parent'], (string) $ltreeValueObject->getParent());
+        $this->assertSame($row['with_leaf'], (string) $ltreeValueObject->withLeaf('leaf'));
+    }
+
     #[DataProvider('provideInvalidValues')]
     #[Test]
     public function rejects_invalid_value(mixed $value): void
