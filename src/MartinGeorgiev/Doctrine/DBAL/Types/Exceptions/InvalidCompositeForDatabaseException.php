@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace MartinGeorgiev\Doctrine\DBAL\Types\Exceptions;
 
 use Doctrine\DBAL\Types\ConversionException;
+use MartinGeorgiev\Utils\OffendingValue;
 
 /**
  * @since 4.8
@@ -35,6 +36,6 @@ class InvalidCompositeForDatabaseException extends ConversionException
 
     public static function forUnsupportedFieldValue(string $fieldName, mixed $value): self
     {
-        return self::create('Field '.$fieldName.' must convert to a scalar, %s given', $value);
+        return new self(\sprintf('Field %s must convert to a scalar, %s given', $fieldName, OffendingValue::describe($value)));
     }
 }
