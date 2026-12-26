@@ -1,5 +1,19 @@
 # Changelog
 
+## [5.0.0](https://github.com/martin-georgiev/postgresql-for-doctrine/compare/v4.12.0...v5.0.0) (2026-12-26)
+
+
+### ⚠ BREAKING CHANGES
+
+* modernize the project with PHP 8.3 features ([#903](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/903))
+* drop support for PHP 8.2 ([#904](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/904))
+
+### Features
+
+* Add a helper that describes a rejected value without dumping its contents ([#937](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/937)) ([c4b5246](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/c4b5246ad20330551f6e300d5a42f57f50a7f40c))
+* Drop support for PHP 8.2 ([#904](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/904)) ([cc555ad](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/cc555add77c2afc09f5f8591e332e91851849387))
+* Modernize the project with PHP 8.3 features ([#903](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/903)) ([9c9b9a8](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/9c9b9a81a77075841d52110c5906f83f76e4f4c5))
+
 ## [4.12.0](https://github.com/martin-georgiev/postgresql-for-doctrine/compare/v4.11.0...v4.12.0) (2026-12-22)
 
 
