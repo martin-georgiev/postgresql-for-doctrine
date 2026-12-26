@@ -10,6 +10,7 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Exception\ParserException;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\FirstValue;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Lag;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Over;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
 final class OverTest extends NumericTestCase
@@ -43,6 +44,36 @@ final class OverTest extends NumericTestCase
     public function returns_the_windowed_aggregate_with_a_frame(): void
     {
         $dql = 'SELECT OVER(SUM(n.integer1), PARTITION BY n.integer1 ORDER BY n.integer2 ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) as result FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsNumerics n WHERE n.id = 1';
+        $result = $this->executeDqlQuery($dql);
+        $this->assertSame(10, $result[0]['result']);
+    }
+
+    #[DataProvider('provideFrameExclusions')]
+    #[Test]
+    public function returns_the_windowed_aggregate_with_a_frame_exclusion(string $exclusion, ?int $expected): void
+    {
+        $dql = \sprintf('SELECT OVER(SUM(n.integer1), ORDER BY n.integer2 ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING EXCLUDE %s) as result FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsNumerics n WHERE n.id = 1', $exclusion);
+        $result = $this->executeDqlQuery($dql);
+        $this->assertSame($expected, $result[0]['result']);
+    }
+
+    /**
+     * @return array<string, array{string, int|null}>
+     */
+    public static function provideFrameExclusions(): array
+    {
+        return [
+            'current row' => ['CURRENT ROW', null],
+            'group' => ['GROUP', null],
+            'ties' => ['TIES', 10],
+            'no others' => ['NO OTHERS', 10],
+        ];
+    }
+
+    #[Test]
+    public function returns_the_windowed_aggregate_with_an_offset_frame(): void
+    {
+        $dql = 'SELECT OVER(SUM(n.integer1), PARTITION BY n.integer1, n.integer2 ORDER BY n.id ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING) as result FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsNumerics n WHERE n.id = 1';
         $result = $this->executeDqlQuery($dql);
         $this->assertSame(10, $result[0]['result']);
     }
