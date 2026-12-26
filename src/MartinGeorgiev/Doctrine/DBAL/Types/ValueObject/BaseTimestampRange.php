@@ -29,6 +29,9 @@ abstract class BaseTimestampRange extends Range
         bool $isLowerInfinityNegative = true,
         bool $isUpperInfinityNegative = false,
     ) {
+        $lower = !$lower instanceof \DateTimeInterface || $lower instanceof \DateTimeImmutable ? $lower : \DateTimeImmutable::createFromInterface($lower);
+        $upper = !$upper instanceof \DateTimeInterface || $upper instanceof \DateTimeImmutable ? $upper : \DateTimeImmutable::createFromInterface($upper);
+
         parent::__construct($lower, $upper, $isLowerBracketInclusive, $isUpperBracketInclusive, $isExplicitlyEmpty, $isLowerBoundedInfinity, $isUpperBoundedInfinity, $isLowerInfinityNegative, $isUpperInfinityNegative);
     }
 
