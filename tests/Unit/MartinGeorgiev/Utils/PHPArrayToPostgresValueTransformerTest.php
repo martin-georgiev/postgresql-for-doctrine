@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Unit\MartinGeorgiev\Utils;
 
-use Fixtures\MartinGeorgiev\Doctrine\Directions;
-use Fixtures\MartinGeorgiev\Doctrine\Priorities;
+use Fixtures\MartinGeorgiev\Doctrine\IntegerBackedEnum;
 use Fixtures\MartinGeorgiev\Doctrine\TrickyLabels;
+use Fixtures\MartinGeorgiev\Doctrine\UnbackedEnum;
 use MartinGeorgiev\Utils\Exception\InvalidArrayFormatException;
 use MartinGeorgiev\Utils\PHPArrayToPostgresValueTransformer;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -135,7 +135,7 @@ final class PHPArrayToPostgresValueTransformerTest extends TestCase
                 'postgresValue' => '{"with,comma","","NULL"}',
             ],
             'integer-backed enums are written as their values' => [
-                'phpValue' => [Priorities::LOW, Priorities::HIGH],
+                'phpValue' => [IntegerBackedEnum::ZERO, IntegerBackedEnum::POSITIVE],
                 'postgresValue' => '{0,5}',
             ],
             'with empty empty strings' => [
@@ -267,7 +267,7 @@ final class PHPArrayToPostgresValueTransformerTest extends TestCase
 
         return [
             'object without a string form' => [new \stdClass()],
-            'enum without a backing value' => [Directions::NORTH],
+            'enum without a backing value' => [UnbackedEnum::ANY],
             'date' => [new \DateTimeImmutable('2026-01-02')],
             'open resource' => [\fopen('php://temp', 'r')],
             'closed resource' => [$closedResource],

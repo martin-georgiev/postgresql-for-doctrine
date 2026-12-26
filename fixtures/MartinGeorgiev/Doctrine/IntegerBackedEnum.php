@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Fixtures\MartinGeorgiev\Doctrine;
 
-enum Directions
+enum IntegerBackedEnum: int
 {
-    case NORTH;
+    case ZERO = 0;
+    case POSITIVE = 5;
 }
