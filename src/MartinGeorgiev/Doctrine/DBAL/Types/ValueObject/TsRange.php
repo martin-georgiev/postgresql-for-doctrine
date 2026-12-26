@@ -52,6 +52,10 @@ final class TsRange extends BaseTimestampRange
         }
 
         $offset = $asWritten->getTimestamp() - $parsed->getTimestamp();
+        $offsetADayEarlier = $parsed->setTimestamp($parsed->getTimestamp() - 86400)->getOffset();
+        if ($offset !== $offsetADayEarlier) {
+            return $parsed;
+        }
 
         return $parsed->setTimezone(new \DateTimeZone(($offset < 0 ? '-' : '+').\gmdate('H:i:s', \abs($offset))));
     }
@@ -61,12 +65,32 @@ final class TsRange extends BaseTimestampRange
      */
     public function contains(mixed $target): bool
     {
-        $bound = $this->upper ?? $this->lower;
+        $bound = $this->lower ?? $this->upper;
         if ($target instanceof \DateTimeInterface && $bound instanceof \DateTimeInterface) {
-            $target = \DateTimeImmutable::createFromInterface($target)->setTimezone($bound->getTimezone());
+            $target = \DateTimeImmutable::createFromInterface($target)->setTimezone($this->clockOf($bound));
         }
 
         return parent::contains($target);
+    }
+
+    /**
+     * parseValue() gives a time the default time zone skips an offset of its own, while the other bound stays on the
+     * default clock.
+     */
+    private function clockOf(\DateTimeInterface $bound): \DateTimeZone
+    {
+        $timeZone = $bound->getTimezone();
+        $hasOnlyAnOffset = $timeZone->getLocation() === false;
+        if (!$hasOnlyAnOffset) {
+            return $timeZone;
+        }
+
+        $defaultTimeZone = new \DateTimeZone(\date_default_timezone_get());
+        $onTheDefaultClock = new \DateTimeImmutable(self::signYearForPhpParser($bound->format('Y-m-d H:i:s.u')), $defaultTimeZone);
+
+        $isSkippedOnTheDefaultClock = $onTheDefaultClock->getTimestamp() === $bound->getTimestamp() && $this->wallClock($onTheDefaultClock) !== $this->wallClock($bound);
+
+        return $isSkippedOnTheDefaultClock ? $defaultTimeZone : $timeZone;
     }
 
     /**
