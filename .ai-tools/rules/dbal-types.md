@@ -109,7 +109,7 @@ See `test-naming-patterns.md` § Data Provider Conventions for the full provider
 
 ### Required Methods
 
-All five methods are required on every `BaseArray` subclass. Never remove any:
+Every `BaseArray` subclass needs all five methods, declared or inherited. Never remove any:
 
 ```php
 public function isValidArrayItemForDatabase(mixed $item): bool

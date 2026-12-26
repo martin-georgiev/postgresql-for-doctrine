@@ -443,6 +443,7 @@ return [
         'ANY_ON_RIGHT_EXISTS_ON_LEFT' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\AnyOnTheRightExistsOnTheLeft::class, // ?|
         'RETURNS_VALUE_FOR_JSON_VALUE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\ReturnsValueForJsonValue::class, // @?
         'DELETE_AT_PATH' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\DeleteAtPath::class, // #-
+        'DELETE_KEY' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\DeleteKey::class, // -
 
         # array and string specific functions
         'IN_ARRAY' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\InArray::class,
@@ -486,6 +487,7 @@ return [
         'QUOTE_LITERAL' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\QuoteLiteral::class,
         'QUOTE_NULLABLE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\QuoteNullable::class,
         'REPEAT' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Repeat::class,
+        'REPLACE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Replace::class,
         'REVERSE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Reverse::class,
         'RIGHT' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Right::class,
         'RPAD' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Rpad::class,
@@ -595,11 +597,18 @@ return [
         'DATERANGE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Daterange::class,
         'INT4RANGE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Int4range::class,
         'INT8RANGE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Int8range::class,
+        'IS_ADJACENT_TO' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\IsAdjacentTo::class, // -|-
+        'ISEMPTY' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\IsEmpty::class,
+        'LOWER_INC' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\LowerInc::class,
+        'LOWER_INF' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\LowerInf::class,
         'MULTIRANGE_MINUS_MULTI' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\MultirangeMinusMulti::class,
         'NUMRANGE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Numrange::class,
+        'RANGE_MERGE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\RangeMerge::class,
         'RANGE_MINUS_MULTI' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\RangeMinusMulti::class,
         'TSRANGE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Tsrange::class,
         'TSTZRANGE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Tstzrange::class,
+        'UPPER_INC' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\UpperInc::class,
+        'UPPER_INF' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\UpperInf::class,
         
         # Arithmetic functions
         'CBRT' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Cbrt::class,
@@ -676,9 +685,13 @@ return [
         'DISTANCE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Distance::class,
 
         # vector distance functions
-        'COSINE_DISTANCE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\CosineDistance::class,
+        'COSINE_DISTANCE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\CosineDistance::class, // <=>
+        'HAMMING_DISTANCE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\HammingDistance::class, // <~>
         'INNER_PRODUCT' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\InnerProduct::class,
-        'L2_DISTANCE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\L2Distance::class,
+        'JACCARD_DISTANCE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\JaccardDistance::class, // <%>
+        'L1_DISTANCE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\L1Distance::class, // <+>
+        'L2_DISTANCE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\L2Distance::class, // <->
+        'NEGATIVE_INNER_PRODUCT' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\NegativeInnerProduct::class, // <#>
 
         # ltree functions
         'INDEX' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Ltree\Index::class,
@@ -712,6 +725,7 @@ return [
         'ST_3DLENGTH' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_3DLength::class,
         'ST_3DPERIMETER' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_3DPerimeter::class,
         'ST_AREA' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Area::class,
+        'ST_ASBINARY' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_AsBinary::class,
         'ST_ASEWKT' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_AsEWKT::class,
         'ST_ASGEOJSON' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_AsGeoJSON::class,
         'ST_ASTEXT' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_AsText::class,
@@ -739,10 +753,12 @@ return [
         'ST_DIFFERENCE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Difference::class,
         'ST_DISJOINT' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Disjoint::class,
         'ST_DISTANCE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Distance::class,
+        'ST_DISTANCESPHERE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_DistanceSphere::class,
         'ST_DWITHIN' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_DWithin::class,
         'ST_ENDPOINT' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_EndPoint::class,
         'ST_ENVELOPE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Envelope::class,
         'ST_EQUALS' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Equals::class,
+        'ST_EXTENT' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Extent::class,
         'ST_EXTERIORRING' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_ExteriorRing::class,
         'ST_FLIPCOORDINATES' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_FlipCoordinates::class,
         'ST_FORCE2D' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Force2D::class,
@@ -750,6 +766,7 @@ return [
         'ST_FORCE4D' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Force4D::class,
         'ST_FRECHETDISTANCE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_FrechetDistance::class,
         'ST_GENERATEPOINTS' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_GeneratePoints::class,
+        'ST_GEOHASH' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_GeoHash::class,
         'ST_GEOMETRYN' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_GeometryN::class,
         'ST_GEOMETRYTYPE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_GeometryType::class,
         'ST_GEOMFROMEWKT' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_GeomFromEWKT::class,
@@ -763,6 +780,7 @@ return [
         'ST_INTERSECTS' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Intersects::class,
         'ST_ISCLOSED' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_IsClosed::class,
         'ST_ISEMPTY' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_IsEmpty::class,
+        'ST_ISSIMPLE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_IsSimple::class,
         'ST_ISVALID' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_IsValid::class,
         'ST_ISVALIDREASON' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_IsValidReason::class,
         'ST_LENGTH' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Length::class,
@@ -809,6 +827,7 @@ return [
         'ST_SIMPLIFYPRESERVETOPOLOGY' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_SimplifyPreserveTopology::class,
         'ST_SIMPLIFYVW' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_SimplifyVW::class,
         'ST_SNAP' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Snap::class,
+        'ST_SNAPTOGRID' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_SnapToGrid::class,
         'ST_SPLIT' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Split::class,
         'ST_SRID' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_SRID::class,
         'ST_STARTPOINT' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_StartPoint::class,
@@ -824,8 +843,14 @@ return [
         'ST_VORONOIPOLYGONS' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_VoronoiPolygons::class,
         'ST_WITHIN' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Within::class,
         'ST_X' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_X::class,
+        'ST_XMAX' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_XMax::class,
+        'ST_XMIN' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_XMin::class,
         'ST_Y' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Y::class,
+        'ST_YMAX' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_YMax::class,
+        'ST_YMIN' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_YMin::class,
         'ST_Z' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Z::class,
+        'ST_ZMAX' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_ZMax::class,
+        'ST_ZMIN' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_ZMin::class,
 
         # PostGIS operators
         'BOUNDING_BOX_DISTANCE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\BoundingBoxDistance::class, // <#>
@@ -878,6 +903,8 @@ return [
         'FAMILY' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\Family::class,
         'HOST' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\Host::class,
         'HOSTMASK' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\Hostmask::class,
+        'INET_CONTAINED_BY_OR_EQUALS' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\InetContainedByOrEquals::class, // <<=
+        'INET_CONTAINS_OR_EQUALS' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\InetContainsOrEquals::class, // >>=
         'INET_MERGE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\InetMerge::class,
         'INET_SAME_FAMILY' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\InetSameFamily::class,
         'MASKLEN' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Network\Masklen::class,
@@ -933,7 +960,9 @@ return [
         'XMLAGG' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\XmlAgg::class,
         'XMLCOMMENT' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\XmlComment::class,
         'XMLCONCAT' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\XmlConcat::class,
+        'XMLELEMENT' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\XmlElement::class,
         'XMLEXISTS' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\XmlExists::class,
+        'XMLFOREST' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\XmlForest::class,
         'XMLPI' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\XmlPi::class,
         'XMLSERIALIZE' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\XmlSerialize::class,
         'XMLTEXT' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\XmlText::class,
@@ -971,6 +1000,7 @@ return [
 
         # comparison functions
         'ERROR_ON_NULL' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\ErrorOnNull::class,
+        'NUM_NULLS' => MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\NumNulls::class,
     ],
 
     ...

@@ -100,7 +100,7 @@ jobs:
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        php: ['8.2', '8.3', '8.4', '8.5', '8.6']
+        php: ['8.3', '8.4', '8.5', '8.6']
         doctrine-lexer: ['1.2', '2.1', '3.0', 'latest']
         doctrine-orm: ['2.14', '2.18', '3.0', 'latest']
         include:
@@ -127,7 +127,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up PHP with PECL extension
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
         with:
           php-version: ${{ matrix.php }}
           coverage: ${{ matrix.calculate-code-coverage == true && 'xdebug' || 'none' }}

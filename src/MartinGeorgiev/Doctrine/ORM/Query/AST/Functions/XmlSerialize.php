@@ -10,7 +10,7 @@ use Doctrine\ORM\Query\Lexer;
 use Doctrine\ORM\Query\Parser;
 use Doctrine\ORM\Query\SqlWalker;
 use Doctrine\ORM\Query\TokenType;
-use MartinGeorgiev\Utils\DoctrineLexer;
+use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Traits\KeywordIdentifierTrait;
 use MartinGeorgiev\Utils\DoctrineOrm;
 
 /**
@@ -30,6 +30,8 @@ use MartinGeorgiev\Utils\DoctrineOrm;
  */
 class XmlSerialize extends FunctionNode
 {
+    use KeywordIdentifierTrait;
+
     private const array OPTIONS = ['DOCUMENT', 'CONTENT'];
 
     private const array TARGET_TYPES = ['TEXT', 'VARCHAR'];
@@ -54,30 +56,17 @@ class XmlSerialize extends FunctionNode
         $parser->match($shouldUseLexer ? Lexer::T_AS : TokenType::T_AS);
         $this->targetType = $this->matchOneOfKeywords($parser, self::TARGET_TYPES);
 
-        if ($this->isNextKeyword($parser, 'NO')) {
-            $this->matchOneOfKeywords($parser, ['NO']);
-            $this->matchOneOfKeywords($parser, ['INDENT']);
+        $lexer = $parser->getLexer();
+        if ($this->isKeywordIdentifier($lexer->lookahead, 'NO')) {
+            $this->matchKeywordIdentifier($parser, 'NO');
+            $this->matchKeywordIdentifier($parser, 'INDENT');
             $this->indent = 'NO INDENT';
-        } elseif ($this->isNextKeyword($parser, 'INDENT')) {
-            $this->matchOneOfKeywords($parser, ['INDENT']);
+        } elseif ($this->isKeywordIdentifier($lexer->lookahead, 'INDENT')) {
+            $this->matchKeywordIdentifier($parser, 'INDENT');
             $this->indent = 'INDENT';
         }
 
         $parser->match($shouldUseLexer ? Lexer::T_CLOSE_PARENTHESIS : TokenType::T_CLOSE_PARENTHESIS);
-    }
-
-    /**
-     * DQL does not know any of the XMLSERIALIZE keywords, so the lexer hands them over as identifiers.
-     */
-    private function isNextKeyword(Parser $parser, string $keyword): bool
-    {
-        $lexer = $parser->getLexer();
-        $identifierType = DoctrineOrm::isPre219() ? Lexer::T_IDENTIFIER : TokenType::T_IDENTIFIER;
-        $value = DoctrineLexer::getLookaheadValue($lexer);
-
-        return DoctrineLexer::getLookaheadType($lexer) === $identifierType
-            && \is_string($value)
-            && \strtoupper($value) === $keyword;
     }
 
     /**
@@ -86,7 +75,7 @@ class XmlSerialize extends FunctionNode
     private function matchOneOfKeywords(Parser $parser, array $keywords): string
     {
         foreach ($keywords as $keyword) {
-            if ($this->isNextKeyword($parser, $keyword)) {
+            if ($this->isKeywordIdentifier($parser->getLexer()->lookahead, $keyword)) {
                 $parser->match(DoctrineOrm::isPre219() ? Lexer::T_IDENTIFIER : TokenType::T_IDENTIFIER);
 
                 return $keyword;

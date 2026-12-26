@@ -73,13 +73,16 @@ Three DQL names are also [Doctrine built-ins](https://www.doctrine-project.org/p
 | `?` | `MATCHES_ANY_LQUERY` | [`ltree` matches any `lquery` in the array](https://www.postgresql.org/docs/18/ltree.html#LTREE-OP-TABLE); casts the patterns to `lquery[]` | `Ltree\MatchesAnyLquery` |
 | `<->` | `GEOMETRY_DISTANCE` | [Distance between two geometries](https://postgis.net/docs/geometry_distance_knn.html) | `PostGIS\GeometryDistance` |
 | `<->` | `SIMILARITY_DISTANCE` | pg_trgm: [one minus the similarity of two strings](https://www.postgresql.org/docs/18/pgtrgm.html#PGTRGM-OP-TABLE) | `Trgm\SimilarityDistance` |
+| `<->` | `L2_DISTANCE` | pgvector: [Euclidean distance between two vectors](https://github.com/pgvector/pgvector#querying) | `Vector\L2Distance` |
+| `<#>` | `BOUNDING_BOX_DISTANCE` | [Distance between two geometry bounding boxes](https://postgis.net/docs/geometry_distance_box.html) | `PostGIS\BoundingBoxDistance` |
+| `<#>` | `NEGATIVE_INNER_PRODUCT` | pgvector: [negated inner product of two vectors](https://github.com/pgvector/pgvector#querying) | `Vector\NegativeInnerProduct` |
 
 Except for the _ltree_ casts, names that share an operator render the same SQL, so it is still the operand types that decide what runs: `SPATIAL_CONTAINS(p.name, 'x')` runs a regular expression. Two consequences follow:
 
 - `@>` and `<@` have no geometry variant; for spatial containment use `SPATIAL_CONTAINS` (bounding boxes) or `ST_CONTAINS` (exact shapes).
-- When both operands are bare string literals, PostgreSQL [resolves them as `text`](https://www.postgresql.org/docs/18/typeconv-oper.html#OP-RESOL-BEST-MATCH). `'POLYGON((0 0,2 0,2 2,0 2,0 0))' ~ 'POINT(1 1)'` is a regular-expression match and returns false, while the same call with the polygon cast to `geometry` returns true. Keep a column on one side, or give one literal a type with `CAST(... AS GEOMETRY)`.
+- When both operands are bare string literals, PostgreSQL [resolves them as `text`](https://www.postgresql.org/docs/18/typeconv-oper.html#OP-RESOL-BEST-MATCH). `'POLYGON((0 0,2 0,2 2,0 2,0 0))' ~ 'POINT(1 1)'` is a regular-expression match and returns false, while the same call with the polygon cast to `geometry` returns true. Keep a column on one side, or give one literal a type with `CAST(... AS GEOMETRY)`. With _pg_trgm_ installed, `L2_DISTANCE` on two literals or two parameters is likewise a text distance.
 
-[_pgvector_'s distance operators](https://github.com/pgvector/pgvector#querying) are reached through the functions `L2_DISTANCE`, `COSINE_DISTANCE` and `INNER_PRODUCT` instead. In the SQL Doctrine logs, the `?` operators appear doubled, as `??`: PDO would read a single `?` as a placeholder, and [turns `??` back into `?`](https://www.php.net/manual/en/pdo.prepare.php#refsect1-pdo.prepare-description) before PostgreSQL sees it.
+[_pgvector_'s `<=>`](https://github.com/pgvector/pgvector#querying) is `COSINE_DISTANCE`, `<+>` is `L1_DISTANCE`, `<~>` is `HAMMING_DISTANCE` and `<%>` is `JACCARD_DISTANCE`. `INNER_PRODUCT` calls the function `inner_product()`, not the operator `<#>`, which negates the result. In the SQL Doctrine logs, the `?` operators appear doubled, as `??`: PDO would read a single `?` as a placeholder, and [turns `??` back into `?`](https://www.php.net/manual/en/pdo.prepare.php#refsect1-pdo.prepare-description) before PostgreSQL sees it.
 
 ### Coming from MySQL or DoctrineExtensions
 
@@ -165,17 +168,17 @@ These DQL names return a boolean:
 
 | Family | DQL names |
 |---|---|
-| Arrays, JSON and ranges | `CONTAINS`, `IS_CONTAINED_BY`, `OVERLAPS`, `IN_ARRAY`, `RIGHT_EXISTS_ON_LEFT`, `ANY_ON_RIGHT_EXISTS_ON_LEFT`, `ALL_ON_RIGHT_EXIST_ON_LEFT`, `RETURNS_VALUE_FOR_JSON_VALUE`, `JSONB_EXISTS`, `JSON_EXISTS`, `JSONB_PATH_EXISTS`, `JSONB_PATH_MATCH` |
+| Arrays, JSON and ranges | `CONTAINS`, `IS_CONTAINED_BY`, `OVERLAPS`, `IN_ARRAY`, `RIGHT_EXISTS_ON_LEFT`, `ANY_ON_RIGHT_EXISTS_ON_LEFT`, `ALL_ON_RIGHT_EXIST_ON_LEFT`, `RETURNS_VALUE_FOR_JSON_VALUE`, `JSONB_EXISTS`, `JSON_EXISTS`, `JSONB_PATH_EXISTS`, `JSONB_PATH_MATCH`, `IS_ADJACENT_TO`, `ISEMPTY`, `LOWER_INC`, `UPPER_INC`, `LOWER_INF`, `UPPER_INF` |
 | Dates | `DATE_OVERLAPS`, `ISFINITE` |
 | Text | `ILIKE`, `SIMILAR_TO`, `NOT_SIMILAR_TO`, `REGEXP`, `IREGEXP`, `NOT_REGEXP`, `NOT_IREGEXP`, `REGEXP_LIKE`, `STARTS_WITH`, `TSMATCH` |
 | pg_trgm | `ARE_SIMILAR`, `IS_WORD_SIMILAR_TO`, `CONTAINS_WORD_SIMILAR_TO`, `IS_STRICT_WORD_SIMILAR_TO`, `CONTAINS_STRICT_WORD_SIMILAR_TO` |
 | ltree | `MATCHES_LQUERY`, `MATCHES_ANY_LQUERY`, `MATCHES_LTXTQUERY` |
 | hstore | `HSTORE_DEFINED` |
-| Network | `INET_SAME_FAMILY` |
+| Network | `INET_SAME_FAMILY`, `INET_CONTAINED_BY_OR_EQUALS`, `INET_CONTAINS_OR_EQUALS` |
 | XML | `XMLEXISTS`, `XPATH_EXISTS`, `XML_IS_WELL_FORMED`, `XML_IS_WELL_FORMED_CONTENT`, `XML_IS_WELL_FORMED_DOCUMENT` |
 | PostGIS bounding boxes | `OVERLAPS_LEFT`, `OVERLAPS_RIGHT`, `OVERLAPS_ABOVE`, `OVERLAPS_BELOW`, `STRICTLY_LEFT`, `STRICTLY_RIGHT`, `STRICTLY_ABOVE`, `STRICTLY_BELOW`, `SPATIAL_CONTAINS`, `SPATIAL_CONTAINED_BY`, `SPATIAL_SAME`, `ND_OVERLAPS` |
 | PostGIS relationships | `ST_3DDFULLYWITHIN`, `ST_3DDWITHIN`, `ST_3DINTERSECTS`, `ST_CONTAINS`, `ST_CONTAINSPROPERLY`, `ST_COVEREDBY`, `ST_COVERS`, `ST_CROSSES`, `ST_DFULLYWITHIN`, `ST_DISJOINT`, `ST_DWITHIN`, `ST_EQUALS`, `ST_INTERSECTS`, `ST_ORDERINGEQUALS`, `ST_OVERLAPS`, `ST_POINTINSIDECIRCLE`, `ST_RELATEMATCH`, `ST_TOUCHES`, `ST_WITHIN`, and `ST_RELATE` with three arguments |
-| PostGIS properties | `ST_HASM`, `ST_HASZ`, `ST_ISCLOSED`, `ST_ISEMPTY`, `ST_ISVALID` |
+| PostGIS properties | `ST_HASM`, `ST_HASZ`, `ST_ISCLOSED`, `ST_ISEMPTY`, `ST_ISSIMPLE`, `ST_ISVALID` |
 | Aggregates | `BOOL_AND`, `BOOL_OR`, `EVERY` |
 
 The distance operators and the JSON accessors return values, not booleans; compare them like any other value, as in `GEOMETRY_DISTANCE(...) < 1000`.
@@ -255,12 +258,12 @@ GROUP BY c.name
 
 | Takes | Aggregates |
 |---|---|
-| `DISTINCT` and `ORDER BY` | `ARRAY_AGG`, `STRING_AGG`, `JSON_AGG`, `JSONB_AGG`, `RANGE_AGG`, `RANGE_INTERSECT_AGG`, `BIT_AND`, `BIT_OR`, `BIT_XOR`, `BOOL_AND`, `BOOL_OR`, `EVERY`, `STDDEV`, `STDDEV_POP`, `VARIANCE`, `VAR_POP` |
+| `DISTINCT` and `ORDER BY` | `ARRAY_AGG`, `STRING_AGG`, `JSON_AGG`, `JSONB_AGG`, `RANGE_AGG`, `RANGE_INTERSECT_AGG`, `BIT_AND`, `BIT_OR`, `BIT_XOR`, `BOOL_AND`, `BOOL_OR`, `EVERY`, `STDDEV`, `STDDEV_POP`, `VARIANCE`, `VAR_POP`, `ST_EXTENT` |
 | `ORDER BY` only | `XMLAGG` |
 | Neither | `ANY_VALUE`, `CORR`, `COVAR_POP`, `COVAR_SAMP`, `JSON_OBJECT_AGG`, `JSONB_OBJECT_AGG` |
 | `DISTINCT` only | [DQL's own `AVG`, `COUNT`, `MAX`, `MIN` and `SUM`](https://www.doctrine-project.org/projects/doctrine-orm/en/current/reference/dql-doctrine-query-language.html#aggregate-expressions) |
 
-The sort items are DQL `ORDER BY` items, which [have no `NULLS FIRST` or `NULLS LAST`](https://www.doctrine-project.org/projects/doctrine-orm/en/current/reference/dql-doctrine-query-language.html#items). The aggregated value is a field, a string, a parameter or a function call; arithmetic stops the parser at the operator with an error. To overcome this, wrap it in a function that takes arithmetic, such as `CAST`:
+The sort items are DQL `ORDER BY` items, each with an optional `NULLS FIRST` or `NULLS LAST` at the end, as in `ARRAY_AGG(s.reference ORDER BY s.placedAt DESC NULLS LAST)`. The query's own `ORDER BY` [has neither](https://www.doctrine-project.org/projects/doctrine-orm/en/current/reference/dql-doctrine-query-language.html#items). The aggregated value is a field, a string, a parameter or a function call; arithmetic stops the parser at the operator with an error. To overcome this, wrap it in a function that takes arithmetic, such as `CAST`:
 
 ```dql
 SELECT ARRAY_AGG(CAST(s.amount * 2 AS NUMERIC)) AS doubled FROM App\Entity\Sale s
@@ -277,7 +280,7 @@ Anything else, including a nested `FILTER` or `OVER`, throws a `ParserException`
 SELECT FILTER(UPPER(s.status), WHERE s.status = 'paid') FROM App\Entity\Sale s
 ```
 
-The PostGIS aggregates, `ST_COVERAGEUNION` and the one-argument `ST_MAKELINE`, do not implement `AggregateFunction`, so neither can be wrapped.
+Of the PostGIS aggregates, `ST_COVERAGEUNION` and the one-argument `ST_MAKELINE` do not implement `AggregateFunction`, so neither can be wrapped.
 
 ## Literals and parameters
 
@@ -287,8 +290,9 @@ Each argument of a library function is parsed as one kind of DQL expression, fix
 |---|---|---|
 | [String primary](https://www.doctrine-project.org/projects/doctrine-orm/en/current/reference/dql-doctrine-query-language.html#scalar-and-type-expressions) | Fields, single-quoted strings, parameters, function calls and `CASE`; not numbers, arithmetic, `NULL` or `TRUE` | Most arguments: `CONTAINS`, `ILIKE`, `ARRAY`, `NUMRANGE`, `TSTZRANGE`, `DATE_EXTRACT`, the value of an aggregate |
 | [Arithmetic](https://www.doctrine-project.org/projects/doctrine-orm/en/current/reference/dql-doctrine-query-language.html#arithmetic-expressions) | Fields, numbers, strings, arithmetic, parameters and function calls | `ROUND`, `NTILE`, the fraction of `PERCENTILE_CONT` |
+| [Arithmetic](https://www.doctrine-project.org/projects/doctrine-orm/en/current/reference/dql-doctrine-query-language.html#arithmetic-expressions) or a subquery | Everything arithmetic takes, plus a subquery in parentheses; a bare parameter needs a `CAST` | The content of `XMLELEMENT`; the values of `XMLATTRIBUTES` and `XMLFOREST` |
 | [Input parameter](https://www.doctrine-project.org/projects/doctrine-orm/en/current/reference/dql-doctrine-query-language.html#input-parameter) | A `:name` parameter only | The first argument of `IN_ARRAY` |
-| [New value](https://www.doctrine-project.org/projects/doctrine-orm/en/current/reference/dql-doctrine-query-language.html#items) | Everything arithmetic takes, plus `NULL` | The element of `ARRAY_APPEND`, `ARRAY_PREPEND`, `ARRAY_REMOVE`, `ARRAY_REPLACE`, `ARRAY_POSITION` and `ARRAY_POSITIONS`; the fill value of `ARRAY_FILL`; `TO_JSON`, `TO_JSONB`; the new value of `JSONB_SET_LAX`; the default of `LAG` and `LEAD` |
+| [New value](https://www.doctrine-project.org/projects/doctrine-orm/en/current/reference/dql-doctrine-query-language.html#items) | Everything arithmetic takes, plus `NULL` | The element of `ARRAY_APPEND`, `ARRAY_PREPEND`, `ARRAY_REMOVE`, `ARRAY_REPLACE`, `ARRAY_POSITION` and `ARRAY_POSITIONS`; the fill value of `ARRAY_FILL`; `TO_JSON`, `TO_JSONB`; the new value of `JSONB_SET_LAX`; the default of `LAG` and `LEAD`; `NUM_NULLS` |
 
 ### Strings and numbers
 

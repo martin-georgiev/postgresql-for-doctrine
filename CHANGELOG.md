@@ -1,5 +1,31 @@
 # Changelog
 
+## [4.12.0](https://github.com/martin-georgiev/postgresql-for-doctrine/compare/v4.11.0...v4.12.0) (2026-12-22)
+
+
+### Features
+
+* Add support for `NUM_NULLS()` ([#914](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/914)) ([c9d768f](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/c9d768f2204b247ac54a6064b537acdd94215824))
+* Add support for `RANGE_MERGE()` and the range adjacency operator ([#917](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/917)) ([2777fd7](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/2777fd70605e93e68cbe149a7dfabbb57a5f6b21))
+* Add support for `REPLACE()` ([#919](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/919)) ([cd12a9f](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/cd12a9f5085b420399f204c4cd7c1d83289ac5bf))
+* Add support for `XMLELEMENT()` and `XMLFOREST()` ([#911](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/911)) ([99e251d](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/99e251d0e60245ea5eca9c552c6916fc4211376d))
+* Add support for deleting `jsonb` keys through `DELETE_KEY()` ([#913](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/913)) ([9351dc9](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/9351dc9b4602b2269209c37b095ceb0099fa8534))
+* Add support for more PostGIS functions (`ST_AsBinary`, `ST_DistanceSphere`, `ST_Extent`, `ST_GeoHash`, `ST_IsSimple`, `ST_SnapToGrid`, `ST_XMin` to `ST_ZMax`) ([#920](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/920)) ([9080d85](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/9080d85d594f8cedc8603f708b17e6d19d63ab74))
+* Add support for the `inet` operators `<<=` and `>>=` ([#912](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/912)) ([0b4a0c7](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/0b4a0c7110f06258db56c66a016884906c55b554))
+* Add support for the range tests (`ISEMPTY()`, `LOWER_INC()`, `UPPER_INC()`, `LOWER_INF()`, `UPPER_INF()`) ([#918](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/918)) ([846bd5b](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/846bd5bfeb23e00043ceafab6d4540c684fe2ff5))
+* Add support for the remaining pgvector distances (`NEGATIVE_INNER_PRODUCT()`, `L1_DISTANCE()`, `HAMMING_DISTANCE()`, `JACCARD_DISTANCE()`) ([#910](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/910)) ([ea6dd30](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/ea6dd306ef482d7f8e570a5ce58c12dab6146876))
+* Support `NULLS FIRST` and `NULLS LAST` in the `ORDER BY` of aggregates and window functions ([#909](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/909)) ([84587fa](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/84587fa3fffcea4159ff3aed701eda6f93aaea4a))
+
+
+### Performance Improvements
+
+* Let `ORDER BY` on `COSINE_DISTANCE()` and `L2_DISTANCE()` use a vector index ([#908](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/908)) ([7c8653c](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/7c8653c3ae9acba4ba5cde14681f2fdafe41482a))
+
+
+### Code Refactoring
+
+* Keep in one trait the matching of keywords that DQL does not know ([#907](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/907)) ([87d56d1](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/87d56d1d90cf5af8f4f65eaf2b51d412a8d7bb0f))
+
 ## [4.11.0](https://github.com/martin-georgiev/postgresql-for-doctrine/compare/v4.10.1...v4.11.0) (2026-11-20)
 
 

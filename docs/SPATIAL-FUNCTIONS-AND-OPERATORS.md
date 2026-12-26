@@ -93,6 +93,7 @@ These functions return properties and information about geometries.
 | ST_InteriorRingN | ST_INTERIORRINGN | Returns the Nth interior ring (hole) of a Polygon as a LineString | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_InteriorRingN` |
 | ST_IsClosed | ST_ISCLOSED | Returns true if the start and end points of a LineString are the same | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_IsClosed` |
 | ST_IsEmpty | ST_ISEMPTY | Returns true if the geometry is an empty geometry | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_IsEmpty` |
+| ST_IsSimple | ST_ISSIMPLE | Returns true if the geometry has no anomalous points, such as self-intersection or self-tangency | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_IsSimple` |
 | ST_IsValid | ST_ISVALID | Returns true if the geometry is well-formed and valid | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_IsValid` |
 | ST_IsValidReason | ST_ISVALIDREASON | Returns the reason why a geometry is invalid, or "Valid Geometry" when it is not | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_IsValidReason` |
 | ST_NPoints | ST_NPOINTS | Returns the number of points (vertices) in a geometry | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_NPoints` |
@@ -104,8 +105,16 @@ These functions return properties and information about geometries.
 | ST_SRID | ST_SRID | Returns the spatial reference identifier of a geometry | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_SRID` |
 | ST_StartPoint | ST_STARTPOINT | Returns the first point of a geometry | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_StartPoint` |
 | ST_X | ST_X | Returns the X coordinate of a Point | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_X` |
+| ST_XMax | ST_XMAX | Returns the maximum X coordinate of a geometry or bounding box | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_XMax` |
+| ST_XMin | ST_XMIN | Returns the minimum X coordinate of a geometry or bounding box | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_XMin` |
 | ST_Y | ST_Y | Returns the Y coordinate of a Point | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Y` |
+| ST_YMax | ST_YMAX | Returns the maximum Y coordinate of a geometry or bounding box | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_YMax` |
+| ST_YMin | ST_YMIN | Returns the minimum Y coordinate of a geometry or bounding box | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_YMin` |
 | ST_Z | ST_Z | Returns the Z coordinate of a Point | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Z` |
+| ST_ZMax | ST_ZMAX | Returns the maximum Z coordinate of a geometry or bounding box | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_ZMax` |
+| ST_ZMin | ST_ZMIN | Returns the minimum Z coordinate of a geometry or bounding box | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_ZMin` |
+
+`ST_XMIN` to `ST_ZMAX` read a string literal or a parameter as `BOX3D(...)`, so wrap WKT in `ST_GEOMFROMTEXT`. They do not take `geography`.
 
 ## PostGIS measurement functions
 
@@ -120,6 +129,7 @@ These functions calculate various measurements of geometries including lengths, 
 | ST_Perimeter | ST_PERIMETER | Returns the 2D perimeter of polygon/multi-polygon geometries | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Perimeter` |
 | ST_3DPerimeter | ST_3DPERIMETER | Returns the 3D perimeter of polygon/multi-polygon geometries | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_3DPerimeter` |
 | ST_Distance | ST_DISTANCE | Returns the 2D distance between two geometries | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Distance` |
+| ST_DistanceSphere | ST_DISTANCESPHERE | Returns the distance in meters between two lon/lat geometries on a sphere, with an optional radius | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_DistanceSphere` |
 | ST_3DDistance | ST_3DDISTANCE | Returns the 3D distance between two geometries | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_3DDistance` |
 | ST_Centroid | ST_CENTROID | Returns the geometric center of a geometry | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Centroid` |
 | ST_ClosestPoint | ST_CLOSESTPOINT | Returns the 2D point on geometry A that is closest to geometry B | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_ClosestPoint` |
@@ -186,6 +196,25 @@ These functions read and write the OGC Well-Known Text (WKT) representation and 
 | ST_AsText | ST_ASTEXT | Returns the geometry or geography as WKT, without the SRID | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_AsText` |
 | ST_AsEWKT | ST_ASEWKT | Returns the geometry or geography as EWKT, with the SRID | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_AsEWKT` |
 
+## PostGIS aggregate functions
+
+| PostgreSQL functions | Register for DQL as | Description | Implemented by |
+|---|---|---|---|
+| ST_Extent | ST_EXTENT | Aggregates geometries into their 2D bounding box | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Extent` |
+
+`ST_EXTENT` returns a string such as `BOX(0 0,1 1)`, without an SRID. To read one edge, wrap it: `ST_XMIN(ST_EXTENT(e.geometry))`. The box is 2D, so `ST_ZMIN` and `ST_ZMAX` mean nothing on it.
+
+## PostGIS binary and GeoHash output functions
+
+| PostgreSQL functions | Register for DQL as | Description | Implemented by |
+|---|---|---|---|
+| ST_AsBinary | ST_ASBINARY | Returns the geometry or geography as WKB, without the SRID, with an optional byte order | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_AsBinary` |
+| ST_GeoHash | ST_GEOHASH | Returns the GeoHash of a geometry or geography, with an optional length | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_GeoHash` |
+
+- Both reject a bare string literal as ambiguous between `geometry` and `geography`; wrap it in `ST_GEOMFROMTEXT`.
+- `ST_GEOHASH` needs lon/lat coordinates. Without a length, a line or polygon gets a shorter hash than a point, which can be empty. With one, it gets that many characters for the centre of its bounding box.
+- `ST_ASBINARY` results arrive in PHP as a stream with the `pdo_pgsql` driver.
+
 ## PostGIS geometry processing functions
 
 These functions modify and transform geometries including buffering, simplification, coordinate system changes, and geometric transformations.
@@ -222,6 +251,7 @@ These functions modify and transform geometries including buffering, simplificat
 | ST_SimplifyPreserveTopology | ST_SIMPLIFYPRESERVETOPOLOGY | Simplifies geometry while preserving topology | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_SimplifyPreserveTopology` |
 | ST_SimplifyVW | ST_SIMPLIFYVW | Simplifies geometry using Visvalingam-Whyatt algorithm | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_SimplifyVW` |
 | ST_Snap | ST_SNAP | Snaps the vertices and segments of a geometry to another geometry's vertices | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Snap` |
+| ST_SnapToGrid | ST_SNAPTOGRID | Snaps the points of a geometry to a grid | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_SnapToGrid` |
 | ST_Transform | ST_TRANSFORM | Transforms geometry to different coordinate system | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Transform` |
 | ST_Translate | ST_TRANSLATE | Translates a geometry by given offsets | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Translate` |
 | ST_TriangulatePolygon | ST_TRIANGULATEPOLYGON | Computes the constrained Delaunay triangulation of a polygon | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_TriangulatePolygon` |
@@ -291,6 +321,10 @@ WHERE ST_Contains(e.polygon, ST_GeomFromText('POINT(1 2)', 4326)) = TRUE
 SELECT e FROM Entity e
 WHERE ST_Contains(e.polygon, ST_GeomFromEWKT('SRID=4326;POINT(1 2)')) = TRUE
 -- → Entity {id: 1}
+
+-- ST_Extent is an aggregate; wrap it to read one edge of the box
+SELECT ST_Extent(e.geometry) as extent, ST_XMin(ST_Extent(e.geometry)) as west FROM Entity e
+-- → ['extent' => 'BOX(-3 0,700 1.123456)', 'west' => -3.0]
 
 -- Parameters bind inside spatial functions as usual
 SELECT e FROM Entity e
