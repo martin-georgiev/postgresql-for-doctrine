@@ -1,0 +1,34 @@
+name: PR Title
+
+on:
+  pull_request:
+    branches:
+      - main
+    types:
+      - opened
+      - edited
+      - reopened
+      - synchronize
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    name: "Conventional Commits"
+    permissions: {}
+    steps:
+      # release-please skips a squash commit it cannot parse, so its release is silently lost
+      - name: Validate the pull request title
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          pattern='^(feat|fix|perf|refactor|revert|test|docs|chore|build|ci|style)(\([^()]+\))?!?: [^[:space:]]'
+          if ! [[ "$PR_TITLE" =~ $pattern ]]; then
+            echo '::error::Invalid PR title. Expected "<type>(<optional scope>): <description>" with a lowercase type: feat, fix, perf, refactor, revert, test, docs, chore, build, ci or style. The breaking-change "!" goes after the type/scope, e.g. "feat!:" or "feat(#123)!:".'
+            exit 1
+          fi
