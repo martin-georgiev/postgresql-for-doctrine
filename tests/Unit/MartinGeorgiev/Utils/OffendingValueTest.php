@@ -43,6 +43,7 @@ final class OffendingValueTest extends TestCase
             'string with a quote' => ["it's", "'it\\'s'"],
             'enum' => [TrickyLabels::BOOLEAN_LOOKING, '\\'.TrickyLabels::class.'::BOOLEAN_LOOKING'],
             'object that references itself' => [$objectReferencingItself, 'stdClass'],
+            'object of an anonymous class' => [new class {}, 'class@anonymous'],
             'open resource' => [\fopen('php://temp', 'r'), 'resource'],
             'closed resource' => [$closedResource, 'resource'],
             'empty array' => [[], '[]'],

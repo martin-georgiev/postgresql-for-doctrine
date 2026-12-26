@@ -39,10 +39,16 @@ final class OffendingValue
         return match (true) {
             \is_string($value) => self::describeString($value),
             $value === null, \is_scalar($value), $value instanceof \UnitEnum => \var_export($value, true),
-            \is_object($value) => $value::class,
+            \is_object($value) => self::describeObject($value),
             \is_array($value) => self::describeArray($maximumLength, $value, $depth + 1),
             default => 'resource',
         };
+    }
+
+    private static function describeObject(object $value): string
+    {
+        // PHP puts a NUL byte and the file path after the name of an anonymous class
+        return \explode("\0", $value::class)[0];
     }
 
     private static function describeString(string $value): string
