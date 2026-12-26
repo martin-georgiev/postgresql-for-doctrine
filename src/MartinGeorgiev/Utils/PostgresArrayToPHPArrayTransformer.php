@@ -52,9 +52,14 @@ class PostgresArrayToPHPArrayTransformer
             return [];
         }
 
+        $content = \trim($trimmed, self::POSTGRESQL_EMPTY_ARRAY);
+        $isAPlainDelimitedList = $content !== '' && \strlen($delimiter) === 1 && \strpbrk($content, '"{}') === false;
+        if ($preserveStringTypes && $isAPlainDelimitedList) {
+            return self::splitPlainDelimitedList($content, $delimiter);
+        }
+
         // Check for malformed nesting - this is a more specific check than the one above
         // But we need to exclude cases where curly braces are part of quoted strings
-        $content = \trim($trimmed, self::POSTGRESQL_EMPTY_ARRAY);
         $length = \strlen($content);
         $position = 0;
 
@@ -110,6 +115,26 @@ class PostgresArrayToPHPArrayTransformer
         }
 
         return \substr($postgresArray, \strlen($matches[0]));
+    }
+
+    /**
+     * @param non-empty-string $delimiter
+     *
+     * @return list<string|null>
+     */
+    private static function splitPlainDelimitedList(string $content, string $delimiter): array
+    {
+        $items = [];
+        foreach (\explode($delimiter, $content) as $item) {
+            if ($item === '') {
+                throw InvalidArrayFormatException::invalidFormat('Empty element in array');
+            }
+
+            $item = \trim($item);
+            $items[] = self::isNullValue($item) ? null : $item;
+        }
+
+        return $items;
     }
 
     /**

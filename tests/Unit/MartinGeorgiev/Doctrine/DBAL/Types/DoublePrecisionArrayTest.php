@@ -35,6 +35,16 @@ final class DoublePrecisionArrayTest extends BaseFloatArrayTestCase
     }
 
     /**
+     * @return array<string, array{mixed}>
+     */
+    public static function provideInvalidTypeInputsForPHP(): array
+    {
+        return \array_merge(parent::provideInvalidTypeInputsForPHP(), [
+            'too large' => ['1e999'],
+        ]);
+    }
+
+    /**
      * PostgreSQL rounds a value to the nearest double, so digits past double precision and subnormals are both stored.
      *
      * @return array<string, array{mixed}>
@@ -159,5 +169,33 @@ final class DoublePrecisionArrayTest extends BaseFloatArrayTestCase
             '{Infinity,-Infinity,NaN,1.5}',
             $this->fixture->convertToDatabaseValue([\INF, -\INF, \NAN, 1.5], $this->createStub(AbstractPlatform::class))
         );
+    }
+
+    #[Test]
+    public function throws_exception_for_a_float_outside_the_range_a_subclass_narrows(): void
+    {
+        $fixture = new class extends DoublePrecisionArray {
+            protected function getMaxValue(): string
+            {
+                return '100';
+            }
+        };
+
+        $this->expectException(InvalidFloatArrayItemForPHPException::class);
+
+        $fixture->transformArrayItemForPHP('150.5');
+    }
+
+    #[Test]
+    public function validates_a_float_against_the_checks_a_subclass_overrides(): void
+    {
+        $fixture = new class extends DoublePrecisionArray {
+            protected function isAboveMaxValue(string $value): bool
+            {
+                return (float) $value > 100;
+            }
+        };
+
+        $this->assertFalse($fixture->isValidArrayItemForDatabase(150.5));
     }
 }

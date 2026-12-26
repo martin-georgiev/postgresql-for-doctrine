@@ -51,7 +51,7 @@ final class PostgresFloat
      */
     public static function isNonFinite(string $value): bool
     {
-        return \in_array(
+        return !\is_numeric($value) && \in_array(
             \mb_strtolower($value),
             ['nan', '+nan', '-nan', 'inf', '+inf', '-inf', 'infinity', '+infinity', '-infinity'],
             true
@@ -63,6 +63,10 @@ final class PostgresFloat
      */
     public static function parse(string $value): float
     {
+        if (\is_numeric($value)) {
+            return (float) $value;
+        }
+
         return match (\mb_strtolower(\ltrim($value, '+'))) {
             'nan', '-nan' => \NAN,
             'inf', 'infinity' => \INF,

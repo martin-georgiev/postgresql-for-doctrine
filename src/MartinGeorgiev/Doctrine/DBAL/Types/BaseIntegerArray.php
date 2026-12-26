@@ -43,12 +43,11 @@ abstract class BaseIntegerArray extends BaseArray
             throw InvalidIntegerArrayItemForDatabaseException::isNotANumber($item);
         }
 
-        $stringValue = (string) $item;
-        if (!\preg_match(self::INTEGER_REGEX, $stringValue)) {
+        if (\is_string($item) && !\preg_match(self::INTEGER_REGEX, $item)) {
             throw InvalidIntegerArrayItemForDatabaseException::doesNotMatchRegex($item);
         }
 
-        if (!$this->fitsInPHPInteger($stringValue)) {
+        if (\is_string($item) && !$this->fitsInPHPInteger($item)) {
             throw InvalidIntegerArrayItemForDatabaseException::isOutOfRange($item);
         }
 
