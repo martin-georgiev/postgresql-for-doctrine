@@ -30,7 +30,7 @@ abstract class BaseMultirangeType extends BaseType
         }
 
         if (!$value instanceof ($this->getValueObjectClass())) {
-            throw InvalidMultirangeForDatabaseException::forInvalidType($value, $this->getValueObjectClass());
+            throw InvalidMultirangeForDatabaseException::forInvalidType($value);
         }
 
         return (string) $value;

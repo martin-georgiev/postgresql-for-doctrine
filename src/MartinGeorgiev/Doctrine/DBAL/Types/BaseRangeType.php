@@ -30,7 +30,7 @@ abstract class BaseRangeType extends BaseType
         }
 
         if (!$value instanceof ($this->getValueObjectClass())) {
-            throw InvalidRangeForDatabaseException::forInvalidType($value, $this->getValueObjectClass());
+            throw InvalidRangeForDatabaseException::forInvalidType($value);
         }
 
         return (string) $value;
