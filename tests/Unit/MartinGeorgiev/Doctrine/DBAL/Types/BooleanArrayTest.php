@@ -190,6 +190,6 @@ final class BooleanArrayTest extends TestCase
     #[Test]
     public function converts_boolean_strings_and_integers_to_database_value(): void
     {
-        $this->assertSame('{1,0,1,0}', $this->fixture->convertToDatabaseValue(['true', 'off', 1, 0], $this->platform));
+        $this->assertSame('{1,0,0,1,0}', $this->fixture->convertToDatabaseValue(['true', 'off', ' 0 ', 1, 0], $this->platform));
     }
 }
