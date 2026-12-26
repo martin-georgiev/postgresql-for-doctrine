@@ -124,6 +124,7 @@ final class LtreeTypeTest extends TestCase
             'siblings' => ['root.left', 'root.right'],
             'equal paths' => ['root.child', 'root.child'],
             'label that is a prefix of another label' => ['root.a', 'root.ab.c'],
+            'label that starts with another label' => ['root.ab.c', 'root.a'],
             'empty path and a root' => ['', 'root'],
             'root and an empty path' => ['root', ''],
         ];

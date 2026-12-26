@@ -48,7 +48,7 @@ final class RangeValueObjectTest extends BaseTestCase
             'daterange, exclusive upper bound' => ['daterange', '[2024-02-29,2024-03-02)', 'date', '2024-03-02', new \DateTimeImmutable('2024-03-02')],
             'daterange, infinite upper bound' => ['daterange', '[2024-02-29,infinity)', 'date', '9999-12-31', new \DateTimeImmutable('9999-12-31')],
             'daterange, infinite lower bound' => ['daterange', '[-infinity,2024-02-29)', 'date', '2024-02-29', new \DateTimeImmutable('2024-02-29')],
-            'tsrange, one microsecond before the upper bound' => ['tsrange', '[2024-01-01 09:00:00,2024-01-01 17:00:00)', 'timestamp', '2024-01-01 16:59:59.999999', new \DateTimeImmutable('2024-01-01 16:59:59.999999')],
+            'tsrange, one microsecond before the upper bound' => ['tsrange', '[2024-01-01 09:00:00,2024-01-01 17:00:00.000001)', 'timestamp', '2024-01-01 17:00:00', new \DateTimeImmutable('2024-01-01 17:00:00')],
             'tsrange, exclusive upper bound' => ['tsrange', '[2024-01-01 09:00:00,2024-01-01 17:00:00)', 'timestamp', '2024-01-01 17:00:00', new \DateTimeImmutable('2024-01-01 17:00:00')],
             'tstzrange, element in another time zone' => ['tstzrange', '[2024-01-01 09:00:00+00,2024-01-01 17:00:00+00)', 'timestamptz', '2024-01-01 18:30:00+02', new \DateTimeImmutable('2024-01-01 18:30:00+02')],
             'tstzrange, upper bound in another time zone' => ['tstzrange', '[2024-01-01 09:00:00+00,2024-01-01 17:00:00+00)', 'timestamptz', '2024-01-01 19:00:00+02', new \DateTimeImmutable('2024-01-01 19:00:00+02')],

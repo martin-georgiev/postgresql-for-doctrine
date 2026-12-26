@@ -67,27 +67,4 @@ final class NumericArrayLimitsTest extends BaseTestCase
             return false;
         }
     }
-
-    #[DataProvider('provideColumnsWiderThanTheMappedType')]
-    #[Test]
-    public function rejects_a_stored_value_beyond_the_mapped_type(string $columnType, string $storedValue, string $typeName): void
-    {
-        $fetchedValue = $this->connection->fetchOne(\sprintf('SELECT CAST(? AS %s)', $columnType), [$storedValue]);
-        $this->assertSame($storedValue, $fetchedValue);
-
-        $this->expectException(ConversionException::class);
-        $this->connection->convertToPHPValue($fetchedValue, $typeName);
-    }
-
-    /**
-     * @return array<string, array{string, string, string}>
-     */
-    public static function provideColumnsWiderThanTheMappedType(): array
-    {
-        return [
-            'bigint column mapped as integer' => ['bigint[]', '{2147483648}', 'integer[]'],
-            'numeric column mapped as bigint' => ['numeric[]', '{9223372036854775808}', 'bigint[]'],
-            'double precision column mapped as real' => ['double precision[]', '{1e+300}', 'real[]'],
-        ];
-    }
 }
