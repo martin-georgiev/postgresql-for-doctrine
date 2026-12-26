@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\MartinGeorgiev\Doctrine\DBAL\Types\ValueObject;
 
+use DateTime as MutableDateTime;
 use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\DateRange;
 use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Exceptions\InvalidRangeException;
 use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Range;
@@ -181,6 +182,20 @@ final class DateRangeTest extends BaseRangeTestCase
 
         $this->assertSame('[2023-06-01,2023-07-01)', (string) $dateRange);
         $this->assertFalse($dateRange->isEmpty());
+    }
+
+    #[Test]
+    public function preserves_its_bounds_when_the_given_dates_change(): void
+    {
+        $lower = new MutableDateTime('2023-01-01 10:00:00');
+        $upper = new MutableDateTime('2023-01-05 18:00:00');
+        $range = new DateRange($lower, $upper);
+        $expected = (string) $range;
+
+        $lower->modify('+1 year');
+        $upper->modify('+2 years');
+
+        $this->assertSame($expected, (string) $range);
     }
 
     public static function provideContainsTestCases(): \Generator
