@@ -10,6 +10,8 @@ use Doctrine\ORM\Query\Parser;
 use Doctrine\ORM\Query\SqlWalker;
 use Doctrine\ORM\Query\TokenType;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Exception\InvalidArgumentForVariadicFunctionException;
+use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Traits\DistinctableTrait;
+use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Traits\OrderableTrait;
 use MartinGeorgiev\Utils\DoctrineOrm;
 
 /**
@@ -19,15 +21,18 @@ use MartinGeorgiev\Utils\DoctrineOrm;
  *
  * @author Martin Georgiev <martin.georgiev@gmail.com>
  */
-abstract class BaseAggregateOrDyadicFunction extends BaseAggregateFunction
+abstract class BaseAggregateOrDyadicFunction extends BaseFunction implements AggregateFunction
 {
+    use DistinctableTrait;
+    use OrderableTrait;
+
     private ?Node $secondArgument = null;
 
     abstract protected function getFunctionName(): string;
 
     protected function customizeFunction(): void
     {
-        $this->setFunctionPrototype(\sprintf('%s(%%s%%s%%s)', $this->getFunctionName()));
+        $this->setFunctionPrototype(\sprintf('%s(%%s)', $this->getFunctionName()));
     }
 
     public function parse(Parser $parser): void
@@ -61,15 +66,11 @@ abstract class BaseAggregateOrDyadicFunction extends BaseAggregateFunction
 
     public function getSql(SqlWalker $sqlWalker): string
     {
-        if (!$this->secondArgument instanceof Node) {
-            return parent::getSql($sqlWalker);
-        }
+        $firstArgument = $this->expression->dispatch($sqlWalker);
+        $arguments = $this->secondArgument instanceof Node
+            ? $firstArgument.', '.$this->secondArgument->dispatch($sqlWalker)
+            : $this->getOptionalDistinctClause().$firstArgument.$this->getOptionalOrderByClause($sqlWalker);
 
-        return \sprintf(
-            '%s(%s, %s)',
-            $this->getFunctionName(),
-            $this->expression->dispatch($sqlWalker),
-            $this->secondArgument->dispatch($sqlWalker)
-        );
+        return \sprintf($this->functionPrototype, $arguments);
     }
 }
