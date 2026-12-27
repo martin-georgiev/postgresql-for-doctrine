@@ -258,7 +258,7 @@ GROUP BY c.name
 
 | Takes | Aggregates |
 |---|---|
-| `DISTINCT` and `ORDER BY` | `ARRAY_AGG`, `STRING_AGG`, `JSON_AGG`, `JSONB_AGG`, `RANGE_AGG`, `RANGE_INTERSECT_AGG`, `BIT_AND`, `BIT_OR`, `BIT_XOR`, `BOOL_AND`, `BOOL_OR`, `EVERY`, `STDDEV`, `STDDEV_POP`, `VARIANCE`, `VAR_POP`, `ST_EXTENT` |
+| `DISTINCT` and `ORDER BY` | `ARRAY_AGG`, `STRING_AGG`, `JSON_AGG`, `JSONB_AGG`, `RANGE_AGG`, `RANGE_INTERSECT_AGG`, `BIT_AND`, `BIT_OR`, `BIT_XOR`, `BOOL_AND`, `BOOL_OR`, `EVERY`, `STDDEV`, `STDDEV_POP`, `VARIANCE`, `VAR_POP`, `ST_COLLECT`, `ST_COVERAGEUNION`, `ST_EXTENT`, `ST_MAKELINE`, `ST_UNION` |
 | `ORDER BY` only | `XMLAGG` |
 | Neither | `ANY_VALUE`, `CORR`, `COVAR_POP`, `COVAR_SAMP`, `JSON_OBJECT_AGG`, `JSONB_OBJECT_AGG` |
 | `DISTINCT` only | [DQL's own `AVG`, `COUNT`, `MAX`, `MIN` and `SUM`](https://www.doctrine-project.org/projects/doctrine-orm/en/current/reference/dql-doctrine-query-language.html#aggregate-expressions) |
@@ -280,7 +280,7 @@ Anything else, including a nested `FILTER` or `OVER`, throws a `ParserException`
 SELECT FILTER(UPPER(s.status), WHERE s.status = 'paid') FROM App\Entity\Sale s
 ```
 
-Of the PostGIS aggregates, `ST_COVERAGEUNION` and the one-argument `ST_MAKELINE` do not implement `AggregateFunction`, so neither can be wrapped.
+`ST_COLLECT`, `ST_MAKELINE` and `ST_UNION` are aggregates only with a single geometry. With two, a wrapped call parses, but PostgreSQL rejects it.
 
 ## Literals and parameters
 
