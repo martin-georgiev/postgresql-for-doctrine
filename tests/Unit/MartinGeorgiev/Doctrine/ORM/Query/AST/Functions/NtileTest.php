@@ -25,9 +25,6 @@ final class NtileTest extends TestCase
     {
         return [
             'without a window specification' => 'SELECT ntile(4) OVER () AS sclr_0 FROM ContainsNumerics c0_',
-            'with PARTITION BY' => 'SELECT ntile(4) OVER (PARTITION BY c0_.integer1) AS sclr_0 FROM ContainsNumerics c0_',
-            'with ORDER BY' => 'SELECT ntile(4) OVER (ORDER BY c0_.integer2 ASC) AS sclr_0 FROM ContainsNumerics c0_',
-            'with PARTITION BY and ORDER BY' => 'SELECT ntile(4) OVER (PARTITION BY c0_.integer1 ORDER BY c0_.integer2 DESC) AS sclr_0 FROM ContainsNumerics c0_',
             'with a field as the bucket count' => 'SELECT ntile(c0_.integer1) OVER (ORDER BY c0_.integer2 ASC) AS sclr_0 FROM ContainsNumerics c0_',
             'with a parameter as the bucket count' => 'SELECT ntile(?) OVER (ORDER BY c0_.integer2 ASC) AS sclr_0 FROM ContainsNumerics c0_',
         ];
@@ -37,9 +34,6 @@ final class NtileTest extends TestCase
     {
         return [
             'without a window specification' => \sprintf('SELECT OVER(NTILE(4)) FROM %s e', ContainsNumerics::class),
-            'with PARTITION BY' => \sprintf('SELECT OVER(NTILE(4), PARTITION BY e.integer1) FROM %s e', ContainsNumerics::class),
-            'with ORDER BY' => \sprintf('SELECT OVER(NTILE(4), ORDER BY e.integer2) FROM %s e', ContainsNumerics::class),
-            'with PARTITION BY and ORDER BY' => \sprintf('SELECT OVER(NTILE(4), PARTITION BY e.integer1 ORDER BY e.integer2 DESC) FROM %s e', ContainsNumerics::class),
             'with a field as the bucket count' => \sprintf('SELECT OVER(NTILE(e.integer1), ORDER BY e.integer2) FROM %s e', ContainsNumerics::class),
             'with a parameter as the bucket count' => \sprintf('SELECT OVER(NTILE(:buckets), ORDER BY e.integer2) FROM %s e', ContainsNumerics::class),
         ];

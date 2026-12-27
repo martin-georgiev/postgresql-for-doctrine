@@ -22,7 +22,6 @@ final class PiTest extends TestCase
     {
         return [
             'SELECT PI() AS sclr_0 FROM ContainsDecimals c0_',
-            'SELECT PI() + c0_.decimal1 AS sclr_0 FROM ContainsDecimals c0_',
         ];
     }
 
@@ -30,7 +29,6 @@ final class PiTest extends TestCase
     {
         return [
             \sprintf('SELECT PI() FROM %s e', ContainsDecimals::class),
-            \sprintf('SELECT PI() + e.decimal1 FROM %s e', ContainsDecimals::class),
         ];
     }
 

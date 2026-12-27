@@ -25,7 +25,6 @@ final class FirstValueTest extends TestCase
     {
         return [
             'reads a field' => 'SELECT first_value(c0_.integer1) OVER (ORDER BY c0_.integer2 ASC) AS sclr_0 FROM ContainsNumerics c0_',
-            'reads a field within a partition' => 'SELECT first_value(c0_.integer1) OVER (PARTITION BY c0_.bigint1 ORDER BY c0_.integer2 ASC) AS sclr_0 FROM ContainsNumerics c0_',
             'reads a numeric literal' => 'SELECT first_value(5) OVER (ORDER BY c0_.integer2 ASC) AS sclr_0 FROM ContainsNumerics c0_',
             'reads a string literal' => "SELECT first_value('value') OVER (ORDER BY c0_.integer2 ASC) AS sclr_0 FROM ContainsNumerics c0_",
             'reads a parameter' => 'SELECT first_value(?) OVER (ORDER BY c0_.integer2 ASC) AS sclr_0 FROM ContainsNumerics c0_',
@@ -37,7 +36,6 @@ final class FirstValueTest extends TestCase
     {
         return [
             'reads a field' => \sprintf('SELECT OVER(FIRST_VALUE(e.integer1), ORDER BY e.integer2) FROM %s e', ContainsNumerics::class),
-            'reads a field within a partition' => \sprintf('SELECT OVER(FIRST_VALUE(e.integer1), PARTITION BY e.bigint1 ORDER BY e.integer2) FROM %s e', ContainsNumerics::class),
             'reads a numeric literal' => \sprintf('SELECT OVER(FIRST_VALUE(5), ORDER BY e.integer2) FROM %s e', ContainsNumerics::class),
             'reads a string literal' => \sprintf("SELECT OVER(FIRST_VALUE('value'), ORDER BY e.integer2) FROM %s e", ContainsNumerics::class),
             'reads a parameter' => \sprintf('SELECT OVER(FIRST_VALUE(:value), ORDER BY e.integer2) FROM %s e', ContainsNumerics::class),

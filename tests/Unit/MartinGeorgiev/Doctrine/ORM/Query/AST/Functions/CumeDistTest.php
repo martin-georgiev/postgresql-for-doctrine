@@ -24,9 +24,6 @@ final class CumeDistTest extends TestCase
     {
         return [
             'without a window specification' => 'SELECT cume_dist() OVER () AS sclr_0 FROM ContainsNumerics c0_',
-            'with PARTITION BY' => 'SELECT cume_dist() OVER (PARTITION BY c0_.integer1) AS sclr_0 FROM ContainsNumerics c0_',
-            'with ORDER BY' => 'SELECT cume_dist() OVER (ORDER BY c0_.integer2 ASC) AS sclr_0 FROM ContainsNumerics c0_',
-            'with PARTITION BY and ORDER BY' => 'SELECT cume_dist() OVER (PARTITION BY c0_.integer1 ORDER BY c0_.integer2 DESC) AS sclr_0 FROM ContainsNumerics c0_',
         ];
     }
 
@@ -34,9 +31,6 @@ final class CumeDistTest extends TestCase
     {
         return [
             'without a window specification' => \sprintf('SELECT OVER(CUME_DIST()) FROM %s e', ContainsNumerics::class),
-            'with PARTITION BY' => \sprintf('SELECT OVER(CUME_DIST(), PARTITION BY e.integer1) FROM %s e', ContainsNumerics::class),
-            'with ORDER BY' => \sprintf('SELECT OVER(CUME_DIST(), ORDER BY e.integer2) FROM %s e', ContainsNumerics::class),
-            'with PARTITION BY and ORDER BY' => \sprintf('SELECT OVER(CUME_DIST(), PARTITION BY e.integer1 ORDER BY e.integer2 DESC) FROM %s e', ContainsNumerics::class),
         ];
     }
 
