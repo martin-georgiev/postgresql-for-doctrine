@@ -21,7 +21,7 @@ use MartinGeorgiev\Utils\DoctrineOrm;
  *
  * @author Martin Georgiev <martin.georgiev@gmail.com>
  */
-abstract class BaseAggregateOrDyadicFunction extends BaseFunction implements AggregateFunction
+abstract class BaseAggregateOrDyadicFunction extends BaseFunction implements OverloadedAggregateFunction
 {
     use DistinctableTrait;
     use OrderableTrait;
@@ -62,6 +62,11 @@ abstract class BaseAggregateOrDyadicFunction extends BaseFunction implements Agg
         }
 
         $parser->match($shouldUseLexer ? Lexer::T_CLOSE_PARENTHESIS : TokenType::T_CLOSE_PARENTHESIS);
+    }
+
+    public function isAggregateCall(): bool
+    {
+        return !$this->secondArgument instanceof Node;
     }
 
     public function getSql(SqlWalker $sqlWalker): string

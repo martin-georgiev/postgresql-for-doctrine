@@ -9,13 +9,15 @@ use Doctrine\ORM\Query\AST\Functions\FunctionNode;
 use Doctrine\ORM\Query\Parser;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\AggregateFunction;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Exception\ParserException;
+use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\OverloadedAggregateFunction;
 use MartinGeorgiev\Utils\DoctrineLexer;
 
 /**
  * Parses the aggregate call a clause such as FILTER takes as its first argument.
  *
  * DQL's own aggregates (AVG, COUNT, MAX, MIN, SUM) are keywords the parser reads only through AggregateExpression();
- * any other function counts as an aggregate when it implements AggregateFunction.
+ * any other function counts as an aggregate when it implements AggregateFunction, and an OverloadedAggregateFunction only
+ * when the parsed call is one.
  *
  * @internal
  *
@@ -56,6 +58,10 @@ trait AggregateArgumentTrait
      */
     private function isAggregate(AggregateExpression|FunctionNode $call): bool
     {
+        if ($call instanceof OverloadedAggregateFunction) {
+            return $call->isAggregateCall();
+        }
+
         return $call instanceof AggregateExpression || $call instanceof AggregateFunction;
     }
 }

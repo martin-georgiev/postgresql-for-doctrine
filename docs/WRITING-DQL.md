@@ -280,7 +280,7 @@ Anything else, including a nested `FILTER` or `OVER`, throws a `ParserException`
 SELECT FILTER(UPPER(s.status), WHERE s.status = 'paid') FROM App\Entity\Sale s
 ```
 
-`ST_COLLECT`, `ST_MAKELINE` and `ST_UNION` are aggregates only with a single geometry. With two, a wrapped call parses, but PostgreSQL rejects it.
+`ST_COLLECT`, `ST_MAKELINE` and `ST_UNION` are aggregates only with a single geometry.
 
 ## Literals and parameters
 
