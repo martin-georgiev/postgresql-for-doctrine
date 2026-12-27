@@ -9,13 +9,8 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Exception\InvalidArgumentFor
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Rtrim;
 use PHPUnit\Framework\Attributes\Test;
 
-final class RtrimTest extends BaseVariadicFunctionTestCase
+final class RtrimTest extends TestCase
 {
-    protected function createFixture(): Rtrim
-    {
-        return new Rtrim('RTRIM');
-    }
-
     protected function getStringFunctions(): array
     {
         return [

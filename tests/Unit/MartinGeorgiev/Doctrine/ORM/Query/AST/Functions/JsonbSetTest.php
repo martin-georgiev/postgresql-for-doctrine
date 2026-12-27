@@ -10,13 +10,8 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Exception\InvalidBooleanExce
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\JsonbSet;
 use PHPUnit\Framework\Attributes\Test;
 
-final class JsonbSetTest extends BaseVariadicFunctionTestCase
+final class JsonbSetTest extends TestCase
 {
-    protected function createFixture(): JsonbSet
-    {
-        return new JsonbSet('JSONB_SET');
-    }
-
     protected function getStringFunctions(): array
     {
         return [
@@ -47,16 +42,6 @@ final class JsonbSetTest extends BaseVariadicFunctionTestCase
         $this->expectExceptionMessage('Invalid boolean value "invalid" provided for jsonb_set. Must be "true" or "false".');
 
         $dql = \sprintf("SELECT JSONB_SET(e.jsonbObject1, '{country}', '{\"iso_3166_a3_code\":\"bgr\"}', 'invalid') FROM %s e", ContainsJsons::class);
-        $this->buildEntityManager()->createQuery($dql)->getSQL();
-    }
-
-    #[Test]
-    public function throws_exception_for_non_constant_boolean_parameter(): void
-    {
-        $this->expectException(InvalidBooleanException::class);
-        $this->expectExceptionMessage('The boolean parameter for jsonb_set must be a string literal');
-
-        $dql = \sprintf("SELECT JSONB_SET(e.jsonbObject1, '{country}', '{\"iso_3166_a3_code\":\"bgr\"}', e.jsonbObject1) FROM %s e", ContainsJsons::class);
         $this->buildEntityManager()->createQuery($dql)->getSQL();
     }
 

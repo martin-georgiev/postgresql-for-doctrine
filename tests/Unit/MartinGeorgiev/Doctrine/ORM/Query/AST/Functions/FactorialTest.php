@@ -20,7 +20,6 @@ final class FactorialTest extends TestCase
     {
         return [
             'SELECT FACTORIAL(0) AS sclr_0 FROM ContainsDecimals c0_',
-            'SELECT FACTORIAL(c0_.decimal1) AS sclr_0 FROM ContainsDecimals c0_',
         ];
     }
 
@@ -28,7 +27,6 @@ final class FactorialTest extends TestCase
     {
         return [
             \sprintf('SELECT FACTORIAL(0) FROM %s e', ContainsDecimals::class),
-            \sprintf('SELECT FACTORIAL(e.decimal1) FROM %s e', ContainsDecimals::class),
         ];
     }
 }

@@ -12,12 +12,12 @@ use Doctrine\ORM\Query\Parser;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\BaseVariadicFunction;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Exception\InvalidArgumentForVariadicFunctionException;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Exception\ParserException;
+use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Greatest;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\TestCase;
 
-abstract class BaseVariadicFunctionTestCase extends TestCase
+final class BaseVariadicFunctionTest extends TestCase
 {
-    abstract protected function createFixture(): BaseVariadicFunction;
-
     #[Test]
     public function throws_an_exception_when_lexer_is_not_populated_with_a_lookahead_type(): void
     {
@@ -34,7 +34,7 @@ abstract class BaseVariadicFunctionTestCase extends TestCase
         $parser = new Parser($query);
         $parser->getLexer()->moveNext();
 
-        $baseVariadicFunction = $this->createFixture();
+        $baseVariadicFunction = new Greatest('GREATEST');
 
         $reflectionMethod = new \ReflectionMethod($baseVariadicFunction::class, 'feedParserWithNodesForNodeMappingPattern');
         $reflectionMethod->invoke($baseVariadicFunction, $parser, 'ArithmeticPrimary');

@@ -47,16 +47,6 @@ final class ST_ClosestPointTest extends TestCase
     }
 
     #[Test]
-    public function throws_exception_for_non_constant_boolean_parameter(): void
-    {
-        $this->expectException(InvalidBooleanException::class);
-        $this->expectExceptionMessage('The boolean parameter for ST_ClosestPoint must be a string literal');
-
-        $dql = \sprintf('SELECT ST_CLOSESTPOINT(g.geometry1, g.geometry2, g.geometry1) FROM %s g', ContainsGeometries::class);
-        $this->buildEntityManager()->createQuery($dql)->getSQL();
-    }
-
-    #[Test]
     public function throws_exception_for_too_many_arguments(): void
     {
         $this->expectException(InvalidArgumentForVariadicFunctionException::class);

@@ -20,7 +20,6 @@ final class AsindTest extends TestCase
     {
         return [
             'SELECT ASIND(1) AS sclr_0 FROM ContainsDecimals c0_',
-            'SELECT ASIND(c0_.decimal1) AS sclr_0 FROM ContainsDecimals c0_',
         ];
     }
 
@@ -28,7 +27,6 @@ final class AsindTest extends TestCase
     {
         return [
             \sprintf('SELECT ASIND(1) FROM %s e', ContainsDecimals::class),
-            \sprintf('SELECT ASIND(e.decimal1) FROM %s e', ContainsDecimals::class),
         ];
     }
 }

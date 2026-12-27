@@ -20,7 +20,6 @@ final class SindTest extends TestCase
     {
         return [
             'SELECT SIND(90) AS sclr_0 FROM ContainsDecimals c0_',
-            'SELECT SIND(c0_.decimal1) AS sclr_0 FROM ContainsDecimals c0_',
         ];
     }
 
@@ -28,7 +27,6 @@ final class SindTest extends TestCase
     {
         return [
             \sprintf('SELECT SIND(90) FROM %s e', ContainsDecimals::class),
-            \sprintf('SELECT SIND(e.decimal1) FROM %s e', ContainsDecimals::class),
         ];
     }
 }

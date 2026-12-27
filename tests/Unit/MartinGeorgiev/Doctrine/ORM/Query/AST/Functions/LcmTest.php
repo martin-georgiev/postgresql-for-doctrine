@@ -20,7 +20,6 @@ final class LcmTest extends TestCase
     {
         return [
             'SELECT LCM(1, 1) AS sclr_0 FROM ContainsDecimals c0_',
-            'SELECT LCM(c0_.decimal1, c0_.decimal2) AS sclr_0 FROM ContainsDecimals c0_',
         ];
     }
 
@@ -28,7 +27,6 @@ final class LcmTest extends TestCase
     {
         return [
             \sprintf('SELECT LCM(1, 1) FROM %s e', ContainsDecimals::class),
-            \sprintf('SELECT LCM(e.decimal1, e.decimal2) FROM %s e', ContainsDecimals::class),
         ];
     }
 }

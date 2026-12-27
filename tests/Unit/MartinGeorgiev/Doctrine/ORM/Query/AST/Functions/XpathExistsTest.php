@@ -7,13 +7,8 @@ namespace Tests\Unit\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsTexts;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\XpathExists;
 
-final class XpathExistsTest extends BaseVariadicFunctionTestCase
+final class XpathExistsTest extends TestCase
 {
-    protected function createFixture(): XpathExists
-    {
-        return new XpathExists('XPATH_EXISTS');
-    }
-
     protected function getStringFunctions(): array
     {
         return [

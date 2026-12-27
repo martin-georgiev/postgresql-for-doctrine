@@ -9,13 +9,8 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Btrim;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Exception\InvalidArgumentForVariadicFunctionException;
 use PHPUnit\Framework\Attributes\Test;
 
-final class BtrimTest extends BaseVariadicFunctionTestCase
+final class BtrimTest extends TestCase
 {
-    protected function createFixture(): Btrim
-    {
-        return new Btrim('BTRIM');
-    }
-
     protected function getStringFunctions(): array
     {
         return [

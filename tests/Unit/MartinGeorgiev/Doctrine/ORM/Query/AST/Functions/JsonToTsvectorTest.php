@@ -9,13 +9,8 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Exception\InvalidArgumentFor
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\JsonToTsvector;
 use PHPUnit\Framework\Attributes\Test;
 
-final class JsonToTsvectorTest extends BaseVariadicFunctionTestCase
+final class JsonToTsvectorTest extends TestCase
 {
-    protected function createFixture(): JsonToTsvector
-    {
-        return new JsonToTsvector('JSON_TO_TSVECTOR');
-    }
-
     protected function getStringFunctions(): array
     {
         return [

@@ -10,13 +10,8 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Exception\InvalidArgumentFor
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Exception\InvalidBooleanException;
 use PHPUnit\Framework\Attributes\Test;
 
-final class ArrayToJsonTest extends BaseVariadicFunctionTestCase
+final class ArrayToJsonTest extends TestCase
 {
-    protected function createFixture(): ArrayToJson
-    {
-        return new ArrayToJson('ARRAY_TO_JSON');
-    }
-
     protected function getStringFunctions(): array
     {
         return [

@@ -10,13 +10,8 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\RegexpReplace;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
-final class RegexpReplaceTest extends BaseVariadicFunctionTestCase
+final class RegexpReplaceTest extends TestCase
 {
-    protected function createFixture(): RegexpReplace
-    {
-        return new RegexpReplace('REGEXP_REPLACE');
-    }
-
     protected function getStringFunctions(): array
     {
         return [

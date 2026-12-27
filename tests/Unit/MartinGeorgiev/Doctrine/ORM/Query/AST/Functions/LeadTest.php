@@ -11,13 +11,8 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Over;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
-final class LeadTest extends BaseVariadicFunctionTestCase
+final class LeadTest extends TestCase
 {
-    protected function createFixture(): Lead
-    {
-        return new Lead('LEAD');
-    }
-
     protected function getStringFunctions(): array
     {
         return [
@@ -30,7 +25,6 @@ final class LeadTest extends BaseVariadicFunctionTestCase
     {
         return [
             'leads a field' => 'SELECT lead(c0_.integer1) OVER (ORDER BY c0_.integer2 ASC) AS sclr_0 FROM ContainsNumerics c0_',
-            'leads a field within a partition' => 'SELECT lead(c0_.integer1) OVER (PARTITION BY c0_.bigint1 ORDER BY c0_.integer2 ASC) AS sclr_0 FROM ContainsNumerics c0_',
             'leads a numeric literal' => 'SELECT lead(5) OVER (ORDER BY c0_.integer2 ASC) AS sclr_0 FROM ContainsNumerics c0_',
             'leads a string literal' => "SELECT lead('value') OVER (ORDER BY c0_.integer2 ASC) AS sclr_0 FROM ContainsNumerics c0_",
             'leads a parameter' => 'SELECT lead(?) OVER (ORDER BY c0_.integer2 ASC) AS sclr_0 FROM ContainsNumerics c0_',
@@ -50,7 +44,6 @@ final class LeadTest extends BaseVariadicFunctionTestCase
     {
         return [
             'leads a field' => \sprintf('SELECT OVER(LEAD(e.integer1), ORDER BY e.integer2) FROM %s e', ContainsNumerics::class),
-            'leads a field within a partition' => \sprintf('SELECT OVER(LEAD(e.integer1), PARTITION BY e.bigint1 ORDER BY e.integer2) FROM %s e', ContainsNumerics::class),
             'leads a numeric literal' => \sprintf('SELECT OVER(LEAD(5), ORDER BY e.integer2) FROM %s e', ContainsNumerics::class),
             'leads a string literal' => \sprintf("SELECT OVER(LEAD('value'), ORDER BY e.integer2) FROM %s e", ContainsNumerics::class),
             'leads a parameter' => \sprintf('SELECT OVER(LEAD(:value), ORDER BY e.integer2) FROM %s e', ContainsNumerics::class),

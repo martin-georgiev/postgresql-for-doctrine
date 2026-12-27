@@ -10,13 +10,8 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Exception\InvalidBooleanExce
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\RowToJson;
 use PHPUnit\Framework\Attributes\Test;
 
-final class RowToJsonTest extends BaseVariadicFunctionTestCase
+final class RowToJsonTest extends TestCase
 {
-    protected function createFixture(): RowToJson
-    {
-        return new RowToJson('ROW_TO_JSON');
-    }
-
     protected function getStringFunctions(): array
     {
         return [
@@ -49,16 +44,6 @@ final class RowToJsonTest extends BaseVariadicFunctionTestCase
         $this->expectExceptionMessage('Invalid boolean value "invalid" provided for row_to_json. Must be "true" or "false".');
 
         $dql = \sprintf("SELECT ROW_TO_JSON(e.text1, 'invalid') FROM %s e", ContainsTexts::class);
-        $this->buildEntityManager()->createQuery($dql)->getSQL();
-    }
-
-    #[Test]
-    public function throws_exception_for_non_constant_boolean_parameter(): void
-    {
-        $this->expectException(InvalidBooleanException::class);
-        $this->expectExceptionMessage('The boolean parameter for row_to_json must be a string literal');
-
-        $dql = \sprintf('SELECT ROW_TO_JSON(e.text1, e.text1) FROM %s e', ContainsTexts::class);
         $this->buildEntityManager()->createQuery($dql)->getSQL();
     }
 

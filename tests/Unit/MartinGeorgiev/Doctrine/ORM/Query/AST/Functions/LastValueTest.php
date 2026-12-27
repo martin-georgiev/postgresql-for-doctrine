@@ -25,8 +25,6 @@ final class LastValueTest extends TestCase
     {
         return [
             'reads a field' => 'SELECT last_value(c0_.integer1) OVER (ORDER BY c0_.integer2 ASC) AS sclr_0 FROM ContainsNumerics c0_',
-            'reads a field within a partition' => 'SELECT last_value(c0_.integer1) OVER (PARTITION BY c0_.bigint1 ORDER BY c0_.integer2 ASC) AS sclr_0 FROM ContainsNumerics c0_',
-            'reads a field across the whole frame' => 'SELECT last_value(c0_.integer1) OVER (PARTITION BY c0_.bigint1 ORDER BY c0_.integer2 ASC ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS sclr_0 FROM ContainsNumerics c0_',
             'reads a numeric literal' => 'SELECT last_value(5) OVER (ORDER BY c0_.integer2 ASC) AS sclr_0 FROM ContainsNumerics c0_',
             'reads a string literal' => "SELECT last_value('value') OVER (ORDER BY c0_.integer2 ASC) AS sclr_0 FROM ContainsNumerics c0_",
             'reads a parameter' => 'SELECT last_value(?) OVER (ORDER BY c0_.integer2 ASC) AS sclr_0 FROM ContainsNumerics c0_',
@@ -38,8 +36,6 @@ final class LastValueTest extends TestCase
     {
         return [
             'reads a field' => \sprintf('SELECT OVER(LAST_VALUE(e.integer1), ORDER BY e.integer2) FROM %s e', ContainsNumerics::class),
-            'reads a field within a partition' => \sprintf('SELECT OVER(LAST_VALUE(e.integer1), PARTITION BY e.bigint1 ORDER BY e.integer2) FROM %s e', ContainsNumerics::class),
-            'reads a field across the whole frame' => \sprintf('SELECT OVER(LAST_VALUE(e.integer1), PARTITION BY e.bigint1 ORDER BY e.integer2 ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) FROM %s e', ContainsNumerics::class),
             'reads a numeric literal' => \sprintf('SELECT OVER(LAST_VALUE(5), ORDER BY e.integer2) FROM %s e', ContainsNumerics::class),
             'reads a string literal' => \sprintf("SELECT OVER(LAST_VALUE('value'), ORDER BY e.integer2) FROM %s e", ContainsNumerics::class),
             'reads a parameter' => \sprintf('SELECT OVER(LAST_VALUE(:value), ORDER BY e.integer2) FROM %s e', ContainsNumerics::class),

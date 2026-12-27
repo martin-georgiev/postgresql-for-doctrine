@@ -10,13 +10,8 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\RegexpCount;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
-final class RegexpCountTest extends BaseVariadicFunctionTestCase
+final class RegexpCountTest extends TestCase
 {
-    protected function createFixture(): RegexpCount
-    {
-        return new RegexpCount('REGEXP_COUNT');
-    }
-
     protected function getStringFunctions(): array
     {
         return [

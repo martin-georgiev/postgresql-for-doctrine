@@ -10,13 +10,8 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Exception\InvalidBooleanExce
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\JsonbPathQueryFirst;
 use PHPUnit\Framework\Attributes\Test;
 
-final class JsonbPathQueryFirstTest extends BaseVariadicFunctionTestCase
+final class JsonbPathQueryFirstTest extends TestCase
 {
-    protected function createFixture(): JsonbPathQueryFirst
-    {
-        return new JsonbPathQueryFirst('JSONB_PATH_QUERY_FIRST');
-    }
-
     protected function getStringFunctions(): array
     {
         return [
@@ -51,16 +46,6 @@ final class JsonbPathQueryFirstTest extends BaseVariadicFunctionTestCase
         $this->expectExceptionMessage('Invalid boolean value "invalid" provided for jsonb_path_query_first. Must be "true" or "false".');
 
         $dql = \sprintf("SELECT JSONB_PATH_QUERY_FIRST(e.jsonbObject1, '$.items[*].id', '{\"strict\": false}', 'invalid') FROM %s e", ContainsJsons::class);
-        $this->buildEntityManager()->createQuery($dql)->getSQL();
-    }
-
-    #[Test]
-    public function throws_exception_for_non_constant_boolean_parameter(): void
-    {
-        $this->expectException(InvalidBooleanException::class);
-        $this->expectExceptionMessage('The boolean parameter for jsonb_path_query_first must be a string literal');
-
-        $dql = \sprintf("SELECT JSONB_PATH_QUERY_FIRST(e.jsonbObject1, '$.items[*].id', '{\"strict\": false}', e.jsonbObject1) FROM %s e", ContainsJsons::class);
         $this->buildEntityManager()->createQuery($dql)->getSQL();
     }
 

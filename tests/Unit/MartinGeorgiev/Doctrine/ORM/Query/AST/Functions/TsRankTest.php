@@ -9,13 +9,8 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Exception\InvalidArgumentFor
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\TsRank;
 use PHPUnit\Framework\Attributes\Test;
 
-final class TsRankTest extends BaseVariadicFunctionTestCase
+final class TsRankTest extends TestCase
 {
-    protected function createFixture(): TsRank
-    {
-        return new TsRank('TS_RANK');
-    }
-
     protected function getStringFunctions(): array
     {
         return [

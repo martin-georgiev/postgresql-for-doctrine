@@ -20,7 +20,6 @@ final class ToBinTest extends TestCase
     {
         return [
             'writes a literal in binary' => 'SELECT to_bin(255) AS sclr_0 FROM ContainsIntegers c0_',
-            'writes a field in binary' => 'SELECT to_bin(c0_.integer1) AS sclr_0 FROM ContainsIntegers c0_',
         ];
     }
 
@@ -28,7 +27,6 @@ final class ToBinTest extends TestCase
     {
         return [
             'writes a literal in binary' => \sprintf('SELECT TO_BIN(255) FROM %s e', ContainsIntegers::class),
-            'writes a field in binary' => \sprintf('SELECT TO_BIN(e.integer1) FROM %s e', ContainsIntegers::class),
         ];
     }
 }

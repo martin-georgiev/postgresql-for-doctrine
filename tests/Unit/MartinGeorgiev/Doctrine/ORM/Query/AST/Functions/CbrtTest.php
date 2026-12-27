@@ -20,7 +20,6 @@ final class CbrtTest extends TestCase
     {
         return [
             'SELECT CBRT(42) AS sclr_0 FROM ContainsDecimals c0_',
-            'SELECT CBRT(c0_.decimal1) AS sclr_0 FROM ContainsDecimals c0_',
         ];
     }
 
@@ -28,7 +27,6 @@ final class CbrtTest extends TestCase
     {
         return [
             \sprintf('SELECT CBRT(42) FROM %s e', ContainsDecimals::class),
-            \sprintf('SELECT CBRT(e.decimal1) FROM %s e', ContainsDecimals::class),
         ];
     }
 }

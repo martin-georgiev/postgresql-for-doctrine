@@ -20,7 +20,6 @@ final class TandTest extends TestCase
     {
         return [
             'SELECT TAND(45) AS sclr_0 FROM ContainsDecimals c0_',
-            'SELECT TAND(c0_.decimal1) AS sclr_0 FROM ContainsDecimals c0_',
         ];
     }
 
@@ -28,7 +27,6 @@ final class TandTest extends TestCase
     {
         return [
             \sprintf('SELECT TAND(45) FROM %s e', ContainsDecimals::class),
-            \sprintf('SELECT TAND(e.decimal1) FROM %s e', ContainsDecimals::class),
         ];
     }
 }

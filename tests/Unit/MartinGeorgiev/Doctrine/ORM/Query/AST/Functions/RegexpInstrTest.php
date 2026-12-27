@@ -10,13 +10,8 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\RegexpInstr;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
-final class RegexpInstrTest extends BaseVariadicFunctionTestCase
+final class RegexpInstrTest extends TestCase
 {
-    protected function createFixture(): RegexpInstr
-    {
-        return new RegexpInstr('REGEXP_INSTR');
-    }
-
     protected function getStringFunctions(): array
     {
         return [

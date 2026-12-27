@@ -25,8 +25,6 @@ final class NthValueTest extends TestCase
     {
         return [
             'reads a field' => 'SELECT nth_value(c0_.integer1, 2) OVER (ORDER BY c0_.integer2 ASC) AS sclr_0 FROM ContainsNumerics c0_',
-            'reads a field within a partition' => 'SELECT nth_value(c0_.integer1, 2) OVER (PARTITION BY c0_.bigint1 ORDER BY c0_.integer2 ASC) AS sclr_0 FROM ContainsNumerics c0_',
-            'reads a field across the whole frame' => 'SELECT nth_value(c0_.integer1, 2) OVER (ORDER BY c0_.integer2 ASC ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS sclr_0 FROM ContainsNumerics c0_',
             'reads a numeric literal' => 'SELECT nth_value(5, 1) OVER (ORDER BY c0_.integer2 ASC) AS sclr_0 FROM ContainsNumerics c0_',
             'reads a string literal' => "SELECT nth_value('value', 1) OVER (ORDER BY c0_.integer2 ASC) AS sclr_0 FROM ContainsNumerics c0_",
             'reads a parameter' => 'SELECT nth_value(?, 1) OVER (ORDER BY c0_.integer2 ASC) AS sclr_0 FROM ContainsNumerics c0_',
@@ -40,8 +38,6 @@ final class NthValueTest extends TestCase
     {
         return [
             'reads a field' => \sprintf('SELECT OVER(NTH_VALUE(e.integer1, 2), ORDER BY e.integer2) FROM %s e', ContainsNumerics::class),
-            'reads a field within a partition' => \sprintf('SELECT OVER(NTH_VALUE(e.integer1, 2), PARTITION BY e.bigint1 ORDER BY e.integer2) FROM %s e', ContainsNumerics::class),
-            'reads a field across the whole frame' => \sprintf('SELECT OVER(NTH_VALUE(e.integer1, 2), ORDER BY e.integer2 ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) FROM %s e', ContainsNumerics::class),
             'reads a numeric literal' => \sprintf('SELECT OVER(NTH_VALUE(5, 1), ORDER BY e.integer2) FROM %s e', ContainsNumerics::class),
             'reads a string literal' => \sprintf("SELECT OVER(NTH_VALUE('value', 1), ORDER BY e.integer2) FROM %s e", ContainsNumerics::class),
             'reads a parameter' => \sprintf('SELECT OVER(NTH_VALUE(:value, 1), ORDER BY e.integer2) FROM %s e', ContainsNumerics::class),

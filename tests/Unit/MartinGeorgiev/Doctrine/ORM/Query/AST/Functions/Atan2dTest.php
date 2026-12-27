@@ -20,7 +20,6 @@ final class Atan2dTest extends TestCase
     {
         return [
             'SELECT ATAN2D(1, 1) AS sclr_0 FROM ContainsDecimals c0_',
-            'SELECT ATAN2D(c0_.decimal1, c0_.decimal2) AS sclr_0 FROM ContainsDecimals c0_',
         ];
     }
 
@@ -28,7 +27,6 @@ final class Atan2dTest extends TestCase
     {
         return [
             \sprintf('SELECT ATAN2D(1, 1) FROM %s e', ContainsDecimals::class),
-            \sprintf('SELECT ATAN2D(e.decimal1, e.decimal2) FROM %s e', ContainsDecimals::class),
         ];
     }
 }

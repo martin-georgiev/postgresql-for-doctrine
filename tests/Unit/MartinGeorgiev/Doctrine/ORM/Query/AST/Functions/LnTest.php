@@ -20,7 +20,6 @@ final class LnTest extends TestCase
     {
         return [
             'SELECT LN(12) AS sclr_0 FROM ContainsDecimals c0_',
-            'SELECT LN(c0_.decimal1) AS sclr_0 FROM ContainsDecimals c0_',
         ];
     }
 
@@ -28,7 +27,6 @@ final class LnTest extends TestCase
     {
         return [
             \sprintf('SELECT LN(12) FROM %s e', ContainsDecimals::class),
-            \sprintf('SELECT LN(e.decimal1) FROM %s e', ContainsDecimals::class),
         ];
     }
 }

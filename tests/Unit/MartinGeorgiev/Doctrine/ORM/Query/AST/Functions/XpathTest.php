@@ -7,13 +7,8 @@ namespace Tests\Unit\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsTexts;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Xpath;
 
-final class XpathTest extends BaseVariadicFunctionTestCase
+final class XpathTest extends TestCase
 {
-    protected function createFixture(): Xpath
-    {
-        return new Xpath('XPATH');
-    }
-
     protected function getStringFunctions(): array
     {
         return [

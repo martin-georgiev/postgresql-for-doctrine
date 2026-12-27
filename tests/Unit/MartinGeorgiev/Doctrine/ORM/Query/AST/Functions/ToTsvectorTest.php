@@ -9,13 +9,8 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Exception\InvalidArgumentFor
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\ToTsvector;
 use PHPUnit\Framework\Attributes\Test;
 
-final class ToTsvectorTest extends BaseVariadicFunctionTestCase
+final class ToTsvectorTest extends TestCase
 {
-    protected function createFixture(): ToTsvector
-    {
-        return new ToTsvector('TO_TSVECTOR');
-    }
-
     protected function getStringFunctions(): array
     {
         return [

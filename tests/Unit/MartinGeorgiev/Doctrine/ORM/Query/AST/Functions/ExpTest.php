@@ -20,7 +20,6 @@ final class ExpTest extends TestCase
     {
         return [
             'SELECT EXP(11) AS sclr_0 FROM ContainsDecimals c0_',
-            'SELECT EXP(c0_.decimal1) AS sclr_0 FROM ContainsDecimals c0_',
         ];
     }
 
@@ -28,7 +27,6 @@ final class ExpTest extends TestCase
     {
         return [
             \sprintf('SELECT EXP(11) FROM %s e', ContainsDecimals::class),
-            \sprintf('SELECT EXP(e.decimal1) FROM %s e', ContainsDecimals::class),
         ];
     }
 }

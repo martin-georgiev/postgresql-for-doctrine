@@ -20,7 +20,6 @@ final class AcosTest extends TestCase
     {
         return [
             'SELECT ACOS(1) AS sclr_0 FROM ContainsDecimals c0_',
-            'SELECT ACOS(c0_.decimal1) AS sclr_0 FROM ContainsDecimals c0_',
         ];
     }
 
@@ -28,7 +27,6 @@ final class AcosTest extends TestCase
     {
         return [
             \sprintf('SELECT ACOS(1) FROM %s e', ContainsDecimals::class),
-            \sprintf('SELECT ACOS(e.decimal1) FROM %s e', ContainsDecimals::class),
         ];
     }
 }

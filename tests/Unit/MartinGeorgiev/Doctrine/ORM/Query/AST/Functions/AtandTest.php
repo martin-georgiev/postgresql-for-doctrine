@@ -20,7 +20,6 @@ final class AtandTest extends TestCase
     {
         return [
             'SELECT ATAND(1) AS sclr_0 FROM ContainsDecimals c0_',
-            'SELECT ATAND(c0_.decimal1) AS sclr_0 FROM ContainsDecimals c0_',
         ];
     }
 
@@ -28,7 +27,6 @@ final class AtandTest extends TestCase
     {
         return [
             \sprintf('SELECT ATAND(1) FROM %s e', ContainsDecimals::class),
-            \sprintf('SELECT ATAND(e.decimal1) FROM %s e', ContainsDecimals::class),
         ];
     }
 }

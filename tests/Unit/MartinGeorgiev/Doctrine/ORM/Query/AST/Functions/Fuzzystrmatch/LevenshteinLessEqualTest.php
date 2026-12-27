@@ -9,15 +9,10 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Exception\InvalidArgumentFor
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Fuzzystrmatch\LevenshteinLessEqual;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
-use Tests\Unit\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\BaseVariadicFunctionTestCase;
+use Tests\Unit\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\TestCase;
 
-final class LevenshteinLessEqualTest extends BaseVariadicFunctionTestCase
+final class LevenshteinLessEqualTest extends TestCase
 {
-    protected function createFixture(): LevenshteinLessEqual
-    {
-        return new LevenshteinLessEqual('LEVENSHTEIN_LESS_EQUAL');
-    }
-
     protected function getStringFunctions(): array
     {
         return [

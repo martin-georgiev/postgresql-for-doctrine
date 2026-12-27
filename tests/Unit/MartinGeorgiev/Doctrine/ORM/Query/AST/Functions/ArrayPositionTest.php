@@ -10,13 +10,8 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Exception\InvalidArgumentFor
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
-final class ArrayPositionTest extends BaseVariadicFunctionTestCase
+final class ArrayPositionTest extends TestCase
 {
-    protected function createFixture(): ArrayPosition
-    {
-        return new ArrayPosition('ARRAY_POSITION');
-    }
-
     protected function getStringFunctions(): array
     {
         return [

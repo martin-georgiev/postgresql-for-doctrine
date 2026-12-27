@@ -9,13 +9,8 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Exception\InvalidArgumentFor
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\WebsearchToTsquery;
 use PHPUnit\Framework\Attributes\Test;
 
-final class WebsearchToTsqueryTest extends BaseVariadicFunctionTestCase
+final class WebsearchToTsqueryTest extends TestCase
 {
-    protected function createFixture(): WebsearchToTsquery
-    {
-        return new WebsearchToTsquery('WEBSEARCH_TO_TSQUERY');
-    }
-
     protected function getStringFunctions(): array
     {
         return [

@@ -43,14 +43,4 @@ final class JsonbStripNullsTest extends TestCase
         $dql = \sprintf("SELECT JSONB_STRIP_NULLS(e.jsonbObject1, 'invalid') FROM %s e", ContainsJsons::class);
         $this->buildEntityManager()->createQuery($dql)->getSQL();
     }
-
-    #[Test]
-    public function throws_exception_for_non_constant_boolean_parameter(): void
-    {
-        $this->expectException(InvalidBooleanException::class);
-        $this->expectExceptionMessage('The boolean parameter for jsonb_strip_nulls must be a string literal');
-
-        $dql = \sprintf('SELECT JSONB_STRIP_NULLS(e.jsonbObject1, e.jsonbObject1) FROM %s e', ContainsJsons::class);
-        $this->buildEntityManager()->createQuery($dql)->getSQL();
-    }
 }

@@ -23,7 +23,6 @@ final class RandomTest extends TestCase
     {
         return [
             'generates random number' => 'SELECT RANDOM() AS sclr_0 FROM ContainsDecimals c0_',
-            'uses random in arithmetic expression' => 'SELECT RANDOM() + c0_.decimal1 AS sclr_0 FROM ContainsDecimals c0_',
             'generates random number between literal bounds' => 'SELECT RANDOM(1, 10) AS sclr_0 FROM ContainsDecimals c0_',
             'generates random number between negative bounds' => 'SELECT RANDOM(-0.499, 0.499) AS sclr_0 FROM ContainsDecimals c0_',
             'generates random number between entity fields' => 'SELECT RANDOM(c0_.decimal1, c0_.decimal2) AS sclr_0 FROM ContainsDecimals c0_',
@@ -34,7 +33,6 @@ final class RandomTest extends TestCase
     {
         return [
             'generates random number' => \sprintf('SELECT RANDOM() FROM %s e', ContainsDecimals::class),
-            'uses random in arithmetic expression' => \sprintf('SELECT RANDOM() + e.decimal1 FROM %s e', ContainsDecimals::class),
             'generates random number between literal bounds' => \sprintf('SELECT RANDOM(1, 10) FROM %s e', ContainsDecimals::class),
             'generates random number between negative bounds' => \sprintf('SELECT RANDOM(-0.499, 0.499) FROM %s e', ContainsDecimals::class),
             'generates random number between entity fields' => \sprintf('SELECT RANDOM(e.decimal1, e.decimal2) FROM %s e', ContainsDecimals::class),

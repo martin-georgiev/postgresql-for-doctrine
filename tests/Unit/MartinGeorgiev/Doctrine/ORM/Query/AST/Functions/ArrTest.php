@@ -7,13 +7,8 @@ namespace Tests\Unit\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsArrays;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Arr;
 
-final class ArrTest extends BaseVariadicFunctionTestCase
+final class ArrTest extends TestCase
 {
-    protected function createFixture(): Arr
-    {
-        return new Arr('ARRAY');
-    }
-
     protected function getStringFunctions(): array
     {
         return [

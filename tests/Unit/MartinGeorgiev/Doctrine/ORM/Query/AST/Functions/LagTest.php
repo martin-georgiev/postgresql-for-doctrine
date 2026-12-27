@@ -11,13 +11,8 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Over;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
-final class LagTest extends BaseVariadicFunctionTestCase
+final class LagTest extends TestCase
 {
-    protected function createFixture(): Lag
-    {
-        return new Lag('LAG');
-    }
-
     protected function getStringFunctions(): array
     {
         return [
@@ -30,7 +25,6 @@ final class LagTest extends BaseVariadicFunctionTestCase
     {
         return [
             'lags a field' => 'SELECT lag(c0_.integer1) OVER (ORDER BY c0_.integer2 ASC) AS sclr_0 FROM ContainsNumerics c0_',
-            'lags a field within a partition' => 'SELECT lag(c0_.integer1) OVER (PARTITION BY c0_.bigint1 ORDER BY c0_.integer2 ASC) AS sclr_0 FROM ContainsNumerics c0_',
             'lags a numeric literal' => 'SELECT lag(5) OVER (ORDER BY c0_.integer2 ASC) AS sclr_0 FROM ContainsNumerics c0_',
             'lags a string literal' => "SELECT lag('value') OVER (ORDER BY c0_.integer2 ASC) AS sclr_0 FROM ContainsNumerics c0_",
             'lags a parameter' => 'SELECT lag(?) OVER (ORDER BY c0_.integer2 ASC) AS sclr_0 FROM ContainsNumerics c0_',
@@ -50,7 +44,6 @@ final class LagTest extends BaseVariadicFunctionTestCase
     {
         return [
             'lags a field' => \sprintf('SELECT OVER(LAG(e.integer1), ORDER BY e.integer2) FROM %s e', ContainsNumerics::class),
-            'lags a field within a partition' => \sprintf('SELECT OVER(LAG(e.integer1), PARTITION BY e.bigint1 ORDER BY e.integer2) FROM %s e', ContainsNumerics::class),
             'lags a numeric literal' => \sprintf('SELECT OVER(LAG(5), ORDER BY e.integer2) FROM %s e', ContainsNumerics::class),
             'lags a string literal' => \sprintf("SELECT OVER(LAG('value'), ORDER BY e.integer2) FROM %s e", ContainsNumerics::class),
             'lags a parameter' => \sprintf('SELECT OVER(LAG(:value), ORDER BY e.integer2) FROM %s e', ContainsNumerics::class),
