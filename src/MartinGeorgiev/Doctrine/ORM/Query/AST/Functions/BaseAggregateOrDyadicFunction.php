@@ -64,7 +64,7 @@ abstract class BaseAggregateOrDyadicFunction extends BaseFunction implements Ove
         $parser->match($shouldUseLexer ? Lexer::T_CLOSE_PARENTHESIS : TokenType::T_CLOSE_PARENTHESIS);
     }
 
-    public function isAggregateCall(): bool
+    public function canBeAggregateCall(): bool
     {
         return !$this->secondArgument instanceof Node;
     }

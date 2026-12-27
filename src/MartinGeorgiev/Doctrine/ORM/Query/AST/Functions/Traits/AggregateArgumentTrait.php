@@ -17,7 +17,7 @@ use MartinGeorgiev\Utils\DoctrineLexer;
  *
  * DQL's own aggregates (AVG, COUNT, MAX, MIN, SUM) are keywords the parser reads only through AggregateExpression();
  * any other function counts as an aggregate when it implements AggregateFunction, and an OverloadedAggregateFunction only
- * when the parsed call is one.
+ * when the parsed call can be one.
  *
  * @internal
  *
@@ -59,7 +59,7 @@ trait AggregateArgumentTrait
     private function isAggregate(AggregateExpression|FunctionNode $call): bool
     {
         if ($call instanceof OverloadedAggregateFunction) {
-            return $call->isAggregateCall();
+            return $call->canBeAggregateCall();
         }
 
         return $call instanceof AggregateExpression || $call instanceof AggregateFunction;

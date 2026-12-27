@@ -28,9 +28,9 @@ class ST_Union extends BaseAggregateOrDyadicFunction
     }
 
     /**
-     * The second argument may be a grid size, with which PostGIS still aggregates. DQL cannot tell it from a geometry.
+     * With a grid size as the second argument PostGIS still aggregates, and DQL cannot tell that from a second geometry.
      */
-    public function isAggregateCall(): bool
+    public function canBeAggregateCall(): bool
     {
         return true;
     }

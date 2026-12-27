@@ -14,7 +14,7 @@ namespace MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 interface OverloadedAggregateFunction extends AggregateFunction
 {
     /**
-     * Answers for the arguments already parsed.
+     * False only when the parsed arguments rule out an aggregate call.
      */
-    public function isAggregateCall(): bool;
+    public function canBeAggregateCall(): bool;
 }
