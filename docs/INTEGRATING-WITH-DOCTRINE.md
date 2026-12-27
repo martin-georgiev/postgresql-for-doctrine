@@ -487,6 +487,10 @@ $configuration->addCustomStringFunction('ST_BUFFER', MartinGeorgiev\Doctrine\ORM
 $configuration->addCustomStringFunction('ST_CENTROID', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Centroid::class);
 $configuration->addCustomStringFunction('ST_CLIPBYBOX2D', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_ClipByBox2D::class);
 $configuration->addCustomStringFunction('ST_CLOSESTPOINT', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_ClosestPoint::class);
+$configuration->addCustomStringFunction('ST_CLUSTERDBSCAN', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_ClusterDBSCAN::class);
+$configuration->addCustomStringFunction('ST_CLUSTERINTERSECTINGWIN', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_ClusterIntersectingWin::class);
+$configuration->addCustomStringFunction('ST_CLUSTERKMEANS', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_ClusterKMeans::class);
+$configuration->addCustomStringFunction('ST_CLUSTERWITHINWIN', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_ClusterWithinWin::class);
 $configuration->addCustomStringFunction('ST_COLLECT', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Collect::class);
 $configuration->addCustomStringFunction('ST_COLLECTIONEXTRACT', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_CollectionExtract::class);
 $configuration->addCustomStringFunction('ST_COLLECTIONHOMOGENIZE', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_CollectionHomogenize::class);
@@ -495,6 +499,9 @@ $configuration->addCustomStringFunction('ST_CONTAINS', MartinGeorgiev\Doctrine\O
 $configuration->addCustomStringFunction('ST_CONTAINSPROPERLY', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_ContainsProperly::class);
 $configuration->addCustomStringFunction('ST_CONVEXHULL', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_ConvexHull::class);
 $configuration->addCustomStringFunction('ST_COORDDIM', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_CoordDim::class);
+$configuration->addCustomStringFunction('ST_COVERAGECLEAN', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_CoverageClean::class);
+$configuration->addCustomStringFunction('ST_COVERAGEINVALIDEDGES', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_CoverageInvalidEdges::class);
+$configuration->addCustomStringFunction('ST_COVERAGESIMPLIFY', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_CoverageSimplify::class);
 $configuration->addCustomStringFunction('ST_COVERAGEUNION', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_CoverageUnion::class);
 $configuration->addCustomStringFunction('ST_COVEREDBY', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_CoveredBy::class);
 $configuration->addCustomStringFunction('ST_COVERS', MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Covers::class);

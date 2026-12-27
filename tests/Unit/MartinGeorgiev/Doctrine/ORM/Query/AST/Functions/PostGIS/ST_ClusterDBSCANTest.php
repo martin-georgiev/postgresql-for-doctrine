@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS;
+
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries;
+use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Over;
+use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_ClusterDBSCAN;
+use Tests\Unit\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\TestCase;
+
+final class ST_ClusterDBSCANTest extends TestCase
+{
+    protected function getStringFunctions(): array
+    {
+        return [
+            'OVER' => Over::class,
+            'ST_CLUSTERDBSCAN' => ST_ClusterDBSCAN::class,
+        ];
+    }
+
+    protected function getExpectedSqlStatements(): array
+    {
+        return [
+            'clusters a field' => 'SELECT ST_ClusterDBSCAN(c0_.geometry1, 50, 5) OVER () AS sclr_0 FROM ContainsGeometries c0_',
+            'with parameters' => 'SELECT ST_ClusterDBSCAN(c0_.geometry1, ?, ?) OVER () AS sclr_0 FROM ContainsGeometries c0_',
+        ];
+    }
+
+    protected function getDqlStatements(): array
+    {
+        return [
+            'clusters a field' => \sprintf('SELECT OVER(ST_CLUSTERDBSCAN(g.geometry1, 50, 5)) FROM %s g', ContainsGeometries::class),
+            'with parameters' => \sprintf('SELECT OVER(ST_CLUSTERDBSCAN(g.geometry1, :eps, :minPoints)) FROM %s g', ContainsGeometries::class),
+        ];
+    }
+}

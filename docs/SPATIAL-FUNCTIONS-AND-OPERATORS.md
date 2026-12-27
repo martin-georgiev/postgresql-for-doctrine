@@ -206,6 +206,22 @@ These functions read and write the OGC Well-Known Text (WKT) representation and 
 
 `ST_EXTENT` returns a string such as `BOX(0 0,1 1)`, without an SRID. To read one edge, wrap it: `ST_XMIN(ST_EXTENT(e.geometry))`. The box is 2D, so `ST_ZMIN` and `ST_ZMAX` mean nothing on it.
 
+## PostGIS window functions
+
+These functions exist only inside [`OVER`](WINDOW-FUNCTIONS.md): each reads the geometries of the whole window and returns one value per row.
+
+| PostgreSQL functions | Register for DQL as | Arguments | Description | Implemented by |
+|---|---|---|---|---|
+| ST_ClusterDBSCAN | ST_CLUSTERDBSCAN | geometry, distance, minimum number of geometries | Returns the number of the density-based cluster a geometry falls in, or NULL when it falls in none | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_ClusterDBSCAN` |
+| ST_ClusterIntersectingWin | ST_CLUSTERINTERSECTINGWIN | geometry | Returns the number of the cluster of connected geometries a geometry falls in | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_ClusterIntersectingWin` |
+| ST_ClusterKMeans | ST_CLUSTERKMEANS | geometry, number of clusters [, maximum radius] | Returns the number of the k-means cluster a geometry falls in | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_ClusterKMeans` |
+| ST_ClusterWithinWin | ST_CLUSTERWITHINWIN | geometry, distance | Returns the number of the cluster a geometry falls in, chaining geometries within the distance of each other | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_ClusterWithinWin` |
+| ST_CoverageClean | ST_COVERAGECLEAN | geometry [, gap width [, snapping distance [, overlap merge strategy]]] | Returns a polygon with its overlaps with the others repaired, and the gaps up to the given width closed, none by default (PostGIS 3.6) | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_CoverageClean` |
+| ST_CoverageInvalidEdges | ST_COVERAGEINVALIDEDGES | geometry [, tolerance] | Returns the edges that make a polygon break the coverage, or NULL when there are none | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_CoverageInvalidEdges` |
+| ST_CoverageSimplify | ST_COVERAGESIMPLIFY | geometry, tolerance [, simplify the outer boundary: `'true'` or `'false'`] | Returns a polygon with its edges simplified, keeping the edges it shares with the others identical | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_CoverageSimplify` |
+
+Cluster numbers start at 0 within each partition. For a NULL or empty geometry `ST_CLUSTERKMEANS` returns -1, not NULL.
+
 ## PostGIS binary and GeoHash output functions
 
 | PostgreSQL functions | Register for DQL as | Description | Implemented by |
