@@ -20,6 +20,7 @@ final class AtanhTest extends TestCase
     {
         return [
             'SELECT ATANH(0) AS sclr_0 FROM ContainsDecimals c0_',
+            'SELECT ATANH(c0_.decimal1) AS sclr_0 FROM ContainsDecimals c0_',
         ];
     }
 
@@ -27,6 +28,7 @@ final class AtanhTest extends TestCase
     {
         return [
             \sprintf('SELECT ATANH(0) FROM %s e', ContainsDecimals::class),
+            \sprintf('SELECT ATANH(e.decimal1) FROM %s e', ContainsDecimals::class),
         ];
     }
 }

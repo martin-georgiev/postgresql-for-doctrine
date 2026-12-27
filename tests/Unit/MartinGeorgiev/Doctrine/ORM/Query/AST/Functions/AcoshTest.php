@@ -20,6 +20,7 @@ final class AcoshTest extends TestCase
     {
         return [
             'SELECT ACOSH(1) AS sclr_0 FROM ContainsDecimals c0_',
+            'SELECT ACOSH(c0_.decimal1) AS sclr_0 FROM ContainsDecimals c0_',
         ];
     }
 
@@ -27,6 +28,7 @@ final class AcoshTest extends TestCase
     {
         return [
             \sprintf('SELECT ACOSH(1) FROM %s e', ContainsDecimals::class),
+            \sprintf('SELECT ACOSH(e.decimal1) FROM %s e', ContainsDecimals::class),
         ];
     }
 }

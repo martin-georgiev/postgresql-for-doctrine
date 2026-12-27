@@ -20,6 +20,7 @@ final class ErfcTest extends TestCase
     {
         return [
             'SELECT ERFC(0) AS sclr_0 FROM ContainsDecimals c0_',
+            'SELECT ERFC(c0_.decimal1) AS sclr_0 FROM ContainsDecimals c0_',
         ];
     }
 
@@ -27,6 +28,7 @@ final class ErfcTest extends TestCase
     {
         return [
             \sprintf('SELECT ERFC(0) FROM %s e', ContainsDecimals::class),
+            \sprintf('SELECT ERFC(e.decimal1) FROM %s e', ContainsDecimals::class),
         ];
     }
 }

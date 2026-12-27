@@ -20,6 +20,7 @@ final class SinhTest extends TestCase
     {
         return [
             'SELECT SINH(0) AS sclr_0 FROM ContainsDecimals c0_',
+            'SELECT SINH(c0_.decimal1) AS sclr_0 FROM ContainsDecimals c0_',
         ];
     }
 
@@ -27,6 +28,7 @@ final class SinhTest extends TestCase
     {
         return [
             \sprintf('SELECT SINH(0) FROM %s e', ContainsDecimals::class),
+            \sprintf('SELECT SINH(e.decimal1) FROM %s e', ContainsDecimals::class),
         ];
     }
 }

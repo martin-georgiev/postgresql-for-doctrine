@@ -20,6 +20,7 @@ final class TanhTest extends TestCase
     {
         return [
             'SELECT TANH(0) AS sclr_0 FROM ContainsDecimals c0_',
+            'SELECT TANH(c0_.decimal1) AS sclr_0 FROM ContainsDecimals c0_',
         ];
     }
 
@@ -27,6 +28,7 @@ final class TanhTest extends TestCase
     {
         return [
             \sprintf('SELECT TANH(0) FROM %s e', ContainsDecimals::class),
+            \sprintf('SELECT TANH(e.decimal1) FROM %s e', ContainsDecimals::class),
         ];
     }
 }

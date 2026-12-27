@@ -63,13 +63,37 @@ final class DateTruncTest extends TestCase
         ];
     }
 
+    #[DataProvider('provideInvalidTimezoneValues')]
     #[Test]
-    public function throws_exception_for_invalid_timezone(): void
+    public function throws_exception_for_invalid_timezone(string $invalidTimezone): void
     {
         $this->expectException(InvalidTimezoneException::class);
-        $this->expectExceptionMessage('Invalid timezone "Invalid/Timezone" provided for date_trunc. Must be a valid PHP timezone identifier.');
+        $this->expectExceptionMessage(\sprintf('Invalid timezone "%s" provided for date_trunc. Must be a valid PHP timezone identifier.', $invalidTimezone));
 
-        $dql = \sprintf("SELECT DATE_TRUNC('day', e.datetimetz1, 'Invalid/Timezone') FROM %s e", ContainsDates::class);
+        $dql = \sprintf("SELECT DATE_TRUNC('day', e.datetimetz1, '%s') FROM %s e", $invalidTimezone, ContainsDates::class);
+        $this->buildEntityManager()->createQuery($dql)->getSQL();
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function provideInvalidTimezoneValues(): array
+    {
+        return [
+            'empty string' => [''],
+            'whitespace only' => ['   '],
+            'numeric value' => ['123'],
+            'invalid timezone' => ['Invalid/Timezone'],
+        ];
+    }
+
+    #[Test]
+    public function throws_exception_for_non_constant_timezone_parameter(): void
+    {
+        $this->expectException(InvalidTimezoneException::class);
+        $this->expectExceptionMessage('The timezone parameter for date_trunc must be a string literal');
+
+        $dql = \sprintf("SELECT DATE_TRUNC('day', e.datetimetz1, e.datetimetz1) FROM %s e", ContainsDates::class);
         $this->buildEntityManager()->createQuery($dql)->getSQL();
     }
 }

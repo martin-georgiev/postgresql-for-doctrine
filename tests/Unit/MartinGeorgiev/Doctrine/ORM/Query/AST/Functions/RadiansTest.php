@@ -20,6 +20,7 @@ final class RadiansTest extends TestCase
     {
         return [
             'SELECT RADIANS(22) AS sclr_0 FROM ContainsDecimals c0_',
+            'SELECT RADIANS(c0_.decimal1) AS sclr_0 FROM ContainsDecimals c0_',
         ];
     }
 
@@ -27,6 +28,7 @@ final class RadiansTest extends TestCase
     {
         return [
             \sprintf('SELECT RADIANS(22) FROM %s e', ContainsDecimals::class),
+            \sprintf('SELECT RADIANS(e.decimal1) FROM %s e', ContainsDecimals::class),
         ];
     }
 }

@@ -20,6 +20,7 @@ final class AsinhTest extends TestCase
     {
         return [
             'SELECT ASINH(0) AS sclr_0 FROM ContainsDecimals c0_',
+            'SELECT ASINH(c0_.decimal1) AS sclr_0 FROM ContainsDecimals c0_',
         ];
     }
 
@@ -27,6 +28,7 @@ final class AsinhTest extends TestCase
     {
         return [
             \sprintf('SELECT ASINH(0) FROM %s e', ContainsDecimals::class),
+            \sprintf('SELECT ASINH(e.decimal1) FROM %s e', ContainsDecimals::class),
         ];
     }
 }

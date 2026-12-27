@@ -57,6 +57,7 @@ final class ArraySortTest extends TestCase
         return [
             'invalid descending' => [\sprintf("SELECT ARRAY_SORT(e.integerArray, 'invalid') FROM %s e", ContainsArrays::class)],
             'invalid nulls first' => [\sprintf("SELECT ARRAY_SORT(e.integerArray, 'true', 'invalid') FROM %s e", ContainsArrays::class)],
+            'field as descending' => [\sprintf('SELECT ARRAY_SORT(e.integerArray, e.textArray) FROM %s e', ContainsArrays::class)],
         ];
     }
 

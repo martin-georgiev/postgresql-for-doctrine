@@ -20,6 +20,7 @@ final class ScaleTest extends TestCase
     {
         return [
             'SELECT SCALE(0) AS sclr_0 FROM ContainsDecimals c0_',
+            'SELECT SCALE(c0_.decimal1) AS sclr_0 FROM ContainsDecimals c0_',
         ];
     }
 
@@ -27,6 +28,7 @@ final class ScaleTest extends TestCase
     {
         return [
             \sprintf('SELECT SCALE(0) FROM %s e', ContainsDecimals::class),
+            \sprintf('SELECT SCALE(e.decimal1) FROM %s e', ContainsDecimals::class),
         ];
     }
 }

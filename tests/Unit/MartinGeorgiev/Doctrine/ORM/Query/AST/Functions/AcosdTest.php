@@ -20,6 +20,7 @@ final class AcosdTest extends TestCase
     {
         return [
             'SELECT ACOSD(1) AS sclr_0 FROM ContainsDecimals c0_',
+            'SELECT ACOSD(c0_.decimal1) AS sclr_0 FROM ContainsDecimals c0_',
         ];
     }
 
@@ -27,6 +28,7 @@ final class AcosdTest extends TestCase
     {
         return [
             \sprintf('SELECT ACOSD(1) FROM %s e', ContainsDecimals::class),
+            \sprintf('SELECT ACOSD(e.decimal1) FROM %s e', ContainsDecimals::class),
         ];
     }
 }

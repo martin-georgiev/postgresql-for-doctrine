@@ -20,6 +20,7 @@ final class MinScaleTest extends TestCase
     {
         return [
             'SELECT MIN_SCALE(0) AS sclr_0 FROM ContainsDecimals c0_',
+            'SELECT MIN_SCALE(c0_.decimal1) AS sclr_0 FROM ContainsDecimals c0_',
         ];
     }
 
@@ -27,6 +28,7 @@ final class MinScaleTest extends TestCase
     {
         return [
             \sprintf('SELECT MIN_SCALE(0) FROM %s e', ContainsDecimals::class),
+            \sprintf('SELECT MIN_SCALE(e.decimal1) FROM %s e', ContainsDecimals::class),
         ];
     }
 }

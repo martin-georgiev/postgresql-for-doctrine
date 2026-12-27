@@ -20,6 +20,7 @@ final class SignTest extends TestCase
     {
         return [
             'SELECT SIGN(44) AS sclr_0 FROM ContainsDecimals c0_',
+            'SELECT SIGN(c0_.decimal1) AS sclr_0 FROM ContainsDecimals c0_',
         ];
     }
 
@@ -27,6 +28,7 @@ final class SignTest extends TestCase
     {
         return [
             \sprintf('SELECT SIGN(44) FROM %s e', ContainsDecimals::class),
+            \sprintf('SELECT SIGN(e.decimal1) FROM %s e', ContainsDecimals::class),
         ];
     }
 }

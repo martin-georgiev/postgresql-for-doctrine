@@ -7,6 +7,7 @@ namespace Tests\Unit\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsDates;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Exception\InvalidTimezoneException;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\MakeTimestamptz;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
 final class MakeTimestamptzTest extends TestCase
@@ -34,14 +35,28 @@ final class MakeTimestamptzTest extends TestCase
         ];
     }
 
+    #[DataProvider('provideInvalidTimezoneValues')]
     #[Test]
-    public function throws_exception_for_invalid_timezone(): void
+    public function throws_exception_for_invalid_timezone(string $invalidTimezone): void
     {
         $this->expectException(InvalidTimezoneException::class);
-        $this->expectExceptionMessage('Invalid timezone "Invalid/Timezone" provided for make_timestamptz. Must be a valid PHP timezone identifier.');
+        $this->expectExceptionMessage(\sprintf('Invalid timezone "%s" provided for make_timestamptz. Must be a valid PHP timezone identifier.', $invalidTimezone));
 
-        $dql = \sprintf("SELECT MAKE_TIMESTAMPTZ(2023, 6, 15, 10, 30, 0, 'Invalid/Timezone') FROM %s e", ContainsDates::class);
+        $dql = \sprintf("SELECT MAKE_TIMESTAMPTZ(2023, 6, 15, 10, 30, 0, '%s') FROM %s e", $invalidTimezone, ContainsDates::class);
         $this->buildEntityManager()->createQuery($dql)->getSQL();
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function provideInvalidTimezoneValues(): array
+    {
+        return [
+            'empty string' => [''],
+            'whitespace only' => ['   '],
+            'numeric value' => ['123'],
+            'invalid timezone' => ['Invalid/Timezone'],
+        ];
     }
 
     #[Test]

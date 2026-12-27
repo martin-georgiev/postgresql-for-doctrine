@@ -20,6 +20,8 @@ final class PowerTest extends TestCase
     {
         return [
             'SELECT POWER(c0_.decimal1, 2) AS sclr_0 FROM ContainsDecimals c0_',
+            'SELECT POWER(c0_.decimal2, c0_.decimal3) AS sclr_0 FROM ContainsDecimals c0_',
+            'SELECT POWER(2, 3) AS sclr_0 FROM ContainsDecimals c0_',
         ];
     }
 
@@ -27,6 +29,8 @@ final class PowerTest extends TestCase
     {
         return [
             \sprintf('SELECT POWER(e.decimal1, 2) FROM %s e', ContainsDecimals::class),
+            \sprintf('SELECT POWER(e.decimal2, e.decimal3) FROM %s e', ContainsDecimals::class),
+            \sprintf('SELECT POWER(2, 3) FROM %s e', ContainsDecimals::class),
         ];
     }
 }

@@ -20,6 +20,7 @@ final class AsinTest extends TestCase
     {
         return [
             'SELECT ASIN(1) AS sclr_0 FROM ContainsDecimals c0_',
+            'SELECT ASIN(c0_.decimal1) AS sclr_0 FROM ContainsDecimals c0_',
         ];
     }
 
@@ -27,6 +28,7 @@ final class AsinTest extends TestCase
     {
         return [
             \sprintf('SELECT ASIN(1) FROM %s e', ContainsDecimals::class),
+            \sprintf('SELECT ASIN(e.decimal1) FROM %s e', ContainsDecimals::class),
         ];
     }
 }

@@ -20,6 +20,7 @@ final class CosdTest extends TestCase
     {
         return [
             'SELECT COSD(0) AS sclr_0 FROM ContainsDecimals c0_',
+            'SELECT COSD(c0_.decimal1) AS sclr_0 FROM ContainsDecimals c0_',
         ];
     }
 
@@ -27,6 +28,7 @@ final class CosdTest extends TestCase
     {
         return [
             \sprintf('SELECT COSD(0) FROM %s e', ContainsDecimals::class),
+            \sprintf('SELECT COSD(e.decimal1) FROM %s e', ContainsDecimals::class),
         ];
     }
 }

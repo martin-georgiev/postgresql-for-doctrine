@@ -20,6 +20,7 @@ final class DegreesTest extends TestCase
     {
         return [
             'SELECT DEGREES(33) AS sclr_0 FROM ContainsDecimals c0_',
+            'SELECT DEGREES(c0_.decimal1) AS sclr_0 FROM ContainsDecimals c0_',
         ];
     }
 
@@ -27,6 +28,7 @@ final class DegreesTest extends TestCase
     {
         return [
             \sprintf('SELECT DEGREES(33) FROM %s e', ContainsDecimals::class),
+            \sprintf('SELECT DEGREES(e.decimal1) FROM %s e', ContainsDecimals::class),
         ];
     }
 }

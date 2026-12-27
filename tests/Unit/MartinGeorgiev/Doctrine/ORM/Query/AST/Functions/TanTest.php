@@ -20,6 +20,7 @@ final class TanTest extends TestCase
     {
         return [
             'SELECT TAN(0) AS sclr_0 FROM ContainsDecimals c0_',
+            'SELECT TAN(c0_.decimal1) AS sclr_0 FROM ContainsDecimals c0_',
         ];
     }
 
@@ -27,6 +28,7 @@ final class TanTest extends TestCase
     {
         return [
             \sprintf('SELECT TAN(0) FROM %s e', ContainsDecimals::class),
+            \sprintf('SELECT TAN(e.decimal1) FROM %s e', ContainsDecimals::class),
         ];
     }
 }

@@ -20,6 +20,7 @@ final class ToHexTest extends TestCase
     {
         return [
             'writes a literal in hexadecimal' => 'SELECT to_hex(255) AS sclr_0 FROM ContainsIntegers c0_',
+            'writes a field in hexadecimal' => 'SELECT to_hex(c0_.integer1) AS sclr_0 FROM ContainsIntegers c0_',
         ];
     }
 
@@ -27,6 +28,7 @@ final class ToHexTest extends TestCase
     {
         return [
             'writes a literal in hexadecimal' => \sprintf('SELECT TO_HEX(255) FROM %s e', ContainsIntegers::class),
+            'writes a field in hexadecimal' => \sprintf('SELECT TO_HEX(e.integer1) FROM %s e', ContainsIntegers::class),
         ];
     }
 }

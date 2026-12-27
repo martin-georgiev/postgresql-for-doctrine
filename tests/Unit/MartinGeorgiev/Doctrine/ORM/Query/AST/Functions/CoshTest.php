@@ -20,6 +20,7 @@ final class CoshTest extends TestCase
     {
         return [
             'SELECT COSH(0) AS sclr_0 FROM ContainsDecimals c0_',
+            'SELECT COSH(c0_.decimal1) AS sclr_0 FROM ContainsDecimals c0_',
         ];
     }
 
@@ -27,6 +28,7 @@ final class CoshTest extends TestCase
     {
         return [
             \sprintf('SELECT COSH(0) FROM %s e', ContainsDecimals::class),
+            \sprintf('SELECT COSH(e.decimal1) FROM %s e', ContainsDecimals::class),
         ];
     }
 }
