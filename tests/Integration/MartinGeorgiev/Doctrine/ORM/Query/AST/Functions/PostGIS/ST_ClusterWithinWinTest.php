@@ -21,7 +21,7 @@ final class ST_ClusterWithinWinTest extends SpatialOperatorTestCase
     #[Test]
     public function returns_the_cluster_from_a_wkt_literal(): void
     {
-        $dql = "SELECT OVER(ST_CLUSTERWITHINWIN('POINT(0 0)', 1), PARTITION BY g.id) as result
+        $dql = "SELECT OVER(ST_CLUSTERWITHINWIN('POINT(0 0)', g.id), PARTITION BY g.id) as result
                 FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g
                 WHERE g.id IN (4, 13)
                 ORDER BY g.id";

@@ -21,13 +21,13 @@ final class ST_ClusterDBSCANTest extends SpatialOperatorTestCase
     #[Test]
     public function returns_the_cluster_from_a_wkt_literal(): void
     {
-        $dql = "SELECT OVER(ST_CLUSTERDBSCAN('POINT(0 0)', 0, 1), PARTITION BY g.id) as result
+        $dql = "SELECT OVER(ST_CLUSTERDBSCAN('POINT(0 0)', 0, g.id), PARTITION BY g.id) as result
                 FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g
-                WHERE g.id IN (4, 13)
+                WHERE g.id IN (1, 4)
                 ORDER BY g.id";
 
         $result = $this->executeDqlQuery($dql);
-        $this->assertSame([0, 0], \array_column($result, 'result'));
+        $this->assertSame([0, null], \array_column($result, 'result'));
     }
 
     #[Test]

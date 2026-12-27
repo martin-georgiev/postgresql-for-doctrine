@@ -21,13 +21,12 @@ final class ST_ClusterKMeansTest extends SpatialOperatorTestCase
     #[Test]
     public function returns_the_cluster_from_a_wkt_literal(): void
     {
-        $dql = "SELECT OVER(ST_CLUSTERKMEANS('POINT(0 0)', 1), PARTITION BY g.id) as result
+        $dql = "SELECT OVER(ST_CLUSTERKMEANS('POINT(0 0)', g.id)) as result
                 FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g
-                WHERE g.id IN (4, 13)
-                ORDER BY g.id";
+                WHERE g.id = 1";
 
         $result = $this->executeDqlQuery($dql);
-        $this->assertSame([0, 0], \array_column($result, 'result'));
+        $this->assertSame(0, $result[0]['result']);
     }
 
     #[Test]

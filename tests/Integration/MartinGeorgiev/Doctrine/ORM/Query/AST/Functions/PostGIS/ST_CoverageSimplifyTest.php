@@ -23,13 +23,13 @@ final class ST_CoverageSimplifyTest extends SpatialOperatorTestCase
     #[Test]
     public function returns_the_simplified_polygon_from_a_wkt_literal(): void
     {
-        $dql = "SELECT ST_AREA(OVER(ST_COVERAGESIMPLIFY('POLYGON((0 0, 0 2, 2 2, 2 0, 0 0))', 0), PARTITION BY g.id)) as result
+        $dql = "SELECT ST_AREA(OVER(ST_COVERAGESIMPLIFY('POLYGON((0 0, 0 2, 2 2, 2 0, 0 0))', g.id), PARTITION BY g.id)) as result
                 FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g
-                WHERE g.id IN (4, 13)
+                WHERE g.id IN (1, 4)
                 ORDER BY g.id";
 
         $result = $this->executeDqlQuery($dql);
-        $this->assertEquals([4, 4], \array_column($result, 'result'));
+        $this->assertEquals([4, 2], \array_column($result, 'result'));
     }
 
     #[Test]
