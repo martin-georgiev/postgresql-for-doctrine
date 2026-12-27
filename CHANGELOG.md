@@ -1,5 +1,51 @@
 # Changelog
 
+## [5.0.0](https://github.com/martin-georgiev/postgresql-for-doctrine/compare/v4.12.0...v5.0.0) (2026-12-27)
+
+
+### ⚠ BREAKING CHANGES
+
+* remove `WktSpatialData::fromWkt()` and unused exception factories ([#949](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/949))
+* reject a range of another type in a multirange ([#944](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/944))
+* reject a range of another type instead of saving it changed ([#941](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/941))
+* reject values that were silently saved as something else ([#935](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/935))
+* keep a copy of the dates a range is created with ([#943](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/943))
+* modernize the project with PHP 8.3 features ([#903](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/903))
+* drop support for PHP 8.2 ([#904](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/904))
+
+### Features
+
+* Add a helper that describes a rejected value without dumping its contents ([#937](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/937)) ([c4b5246](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/c4b5246ad20330551f6e300d5a42f57f50a7f40c))
+* Add the PostGIS window functions for clustering and coverages ([#950](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/950)) ([a6a249f](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/a6a249f0a367a5ce37c84b8b828cf641588911e8))
+* Drop support for PHP 8.2 ([#904](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/904)) ([cc555ad](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/cc555add77c2afc09f5f8591e332e91851849387))
+* Modernize the project with PHP 8.3 features ([#903](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/903)) ([9c9b9a8](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/9c9b9a81a77075841d52110c5906f83f76e4f4c5))
+* Support the aggregate forms of `ST_COLLECT`, `ST_MAKELINE` and `ST_UNION` ([#951](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/951)) ([20c29ff](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/20c29ffdaff147fa815eb8181ee012336ca069da))
+
+
+### Bug Fixes
+
+* Build the requested year and month in DateRange factories ([#942](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/942)) ([ee7006d](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/ee7006dfe0a9083751b778c76f7b01819e389f6a))
+* Keep a copy of the dates a range is created with ([#943](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/943)) ([0229eee](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/0229eee39d4ebf6cffb509bef690a060824a316c))
+* Keep the composite exception when a field name contains a percent sign ([#939](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/939)) ([f06364c](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/f06364cc3593fecb91a0be301f7685ea2efbb2c3))
+* Limit the length of rejected text in exception messages ([#940](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/940)) ([a4df424](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/a4df4240be5a5fb955490c118df9fd101d214a98))
+* Name a rejected date by its class when it cannot be formatted ([#938](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/938)) ([8a08dfd](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/8a08dfd4f75e003ebd63325a6a3ed5be9a7060df))
+* Name rejected objects by class in exception messages instead of dumping them ([#936](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/936)) ([17f592e](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/17f592e1af0d8dce32809ac71870fa4f9cefc12b))
+* Reject a range of another type in a multirange ([#944](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/944)) ([d0ae44a](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/d0ae44a020964908a36aaa46c68908efc319e082))
+* Reject a range of another type instead of saving it changed ([#941](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/941)) ([9d0fc8d](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/9d0fc8d32e8006d95d4bf9405443cf5b0a0e6a25))
+* Reject an integer array item that ends in a newline ([#947](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/947)) ([cc71eca](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/cc71ecaca956cb6fce440cc4f338818828f3e9a1))
+* Reject values that were silently saved as something else ([#935](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/935)) ([8bb756c](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/8bb756ca15dc99326f42a59cb21bea7260976df8))
+
+
+### Performance Improvements
+
+* Read and write numeric arrays and `numrange` with less work per value ([#946](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/946)) ([4bd79e0](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/4bd79e09b42cd6068bda04a89ca6e9ae3b07697a))
+
+
+### Code Refactoring
+
+* Decide per call whether an overloaded function can be an aggregate ([#952](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/952)) ([a6da445](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/a6da4450275ad89cd8dcc1425630b316cd2a1a4f))
+* Remove `WktSpatialData::fromWkt()` and unused exception factories ([#949](https://github.com/martin-georgiev/postgresql-for-doctrine/issues/949)) ([7a31702](https://github.com/martin-georgiev/postgresql-for-doctrine/commit/7a3170256627f7b6887ab2e7f81eb390f840b98c))
+
 ## [4.12.0](https://github.com/martin-georgiev/postgresql-for-doctrine/compare/v4.11.0...v4.12.0) (2026-12-22)
 
 
