@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS;
 
-use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\BaseVariadicFunction;
+use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\BaseFunction;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\WindowFunction;
 
 /**
@@ -19,25 +19,13 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\WindowFunction;
  *
  * @example Using it in DQL: "SELECT OVER(ST_CLUSTERDBSCAN(g.geometry, 50, 5)) FROM Entity g"
  */
-class ST_ClusterDBSCAN extends BaseVariadicFunction implements WindowFunction
+class ST_ClusterDBSCAN extends BaseFunction implements WindowFunction
 {
-    protected function getNodeMappingPattern(): array
+    protected function customizeFunction(): void
     {
-        return ['StringPrimary,SimpleArithmeticExpression,SimpleArithmeticExpression'];
-    }
-
-    protected function getFunctionName(): string
-    {
-        return 'ST_ClusterDBSCAN';
-    }
-
-    protected function getMinArgumentCount(): int
-    {
-        return 3;
-    }
-
-    protected function getMaxArgumentCount(): int
-    {
-        return 3;
+        $this->setFunctionPrototype('ST_ClusterDBSCAN(%s, %s, %s)');
+        $this->addNodeMapping('StringPrimary');
+        $this->addNodeMapping('SimpleArithmeticExpression');
+        $this->addNodeMapping('SimpleArithmeticExpression');
     }
 }

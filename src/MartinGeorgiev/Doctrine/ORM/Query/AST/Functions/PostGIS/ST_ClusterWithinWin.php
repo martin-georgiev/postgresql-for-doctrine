@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS;
 
-use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\BaseVariadicFunction;
+use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\BaseFunction;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\WindowFunction;
 
 /**
@@ -19,25 +19,12 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\WindowFunction;
  *
  * @example Using it in DQL: "SELECT OVER(ST_CLUSTERWITHINWIN(g.geometry, 100)) FROM Entity g"
  */
-class ST_ClusterWithinWin extends BaseVariadicFunction implements WindowFunction
+class ST_ClusterWithinWin extends BaseFunction implements WindowFunction
 {
-    protected function getNodeMappingPattern(): array
+    protected function customizeFunction(): void
     {
-        return ['StringPrimary,SimpleArithmeticExpression'];
-    }
-
-    protected function getFunctionName(): string
-    {
-        return 'ST_ClusterWithinWin';
-    }
-
-    protected function getMinArgumentCount(): int
-    {
-        return 2;
-    }
-
-    protected function getMaxArgumentCount(): int
-    {
-        return 2;
+        $this->setFunctionPrototype('ST_ClusterWithinWin(%s, %s)');
+        $this->addNodeMapping('StringPrimary');
+        $this->addNodeMapping('SimpleArithmeticExpression');
     }
 }
