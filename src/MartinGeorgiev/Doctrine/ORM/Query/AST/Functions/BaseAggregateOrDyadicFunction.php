@@ -15,7 +15,7 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Traits\OrderableTrait;
 use MartinGeorgiev\Utils\DoctrineOrm;
 
 /**
- * Parses a function that PostgreSQL overloads: an aggregate with a single value, a plain function with two.
+ * Parses a function that PostgreSQL overloads: a plain function with two values, an aggregate with one unless it is an array.
  *
  * @since 5.0
  *
@@ -66,7 +66,9 @@ abstract class BaseAggregateOrDyadicFunction extends BaseFunction implements Ove
 
     public function canBeAggregateCall(): bool
     {
-        return !$this->secondArgument instanceof Node;
+        $hasSecondArgument = $this->secondArgument instanceof Node;
+
+        return !$hasSecondArgument;
     }
 
     public function getSql(SqlWalker $sqlWalker): string
