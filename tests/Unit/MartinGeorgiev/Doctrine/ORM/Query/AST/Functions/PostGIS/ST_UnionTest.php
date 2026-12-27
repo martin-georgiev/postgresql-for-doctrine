@@ -33,6 +33,8 @@ final class ST_UnionTest extends TestCase
             'with ORDER BY' => 'SELECT ST_Union(c0_.geometry1 ORDER BY c0_.id DESC) AS sclr_0 FROM ContainsGeometries c0_',
             'with FILTER' => 'SELECT ST_Union(c0_.geometry1) FILTER (WHERE c0_.id > 1) AS sclr_0 FROM ContainsGeometries c0_',
             'with OVER' => 'SELECT ST_Union(c0_.geometry1) OVER (ORDER BY c0_.id ASC) AS sclr_0 FROM ContainsGeometries c0_',
+            'with FILTER and a grid size' => 'SELECT ST_Union(c0_.geometry1, c0_.id) FILTER (WHERE c0_.id > 1) AS sclr_0 FROM ContainsGeometries c0_',
+            'with OVER and a grid size' => 'SELECT ST_Union(c0_.geometry1, c0_.id) OVER (ORDER BY c0_.id ASC) AS sclr_0 FROM ContainsGeometries c0_',
         ];
     }
 
@@ -45,6 +47,8 @@ final class ST_UnionTest extends TestCase
             'with ORDER BY' => \sprintf('SELECT ST_UNION(g.geometry1 ORDER BY g.id DESC) FROM %s g', ContainsGeometries::class),
             'with FILTER' => \sprintf('SELECT FILTER(ST_UNION(g.geometry1), WHERE g.id > 1) FROM %s g', ContainsGeometries::class),
             'with OVER' => \sprintf('SELECT OVER(ST_UNION(g.geometry1), ORDER BY g.id) FROM %s g', ContainsGeometries::class),
+            'with FILTER and a grid size' => \sprintf('SELECT FILTER(ST_UNION(g.geometry1, g.id), WHERE g.id > 1) FROM %s g', ContainsGeometries::class),
+            'with OVER and a grid size' => \sprintf('SELECT OVER(ST_UNION(g.geometry1, g.id), ORDER BY g.id) FROM %s g', ContainsGeometries::class),
         ];
     }
 

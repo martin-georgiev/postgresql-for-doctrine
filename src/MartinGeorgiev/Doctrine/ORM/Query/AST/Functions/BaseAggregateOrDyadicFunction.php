@@ -10,24 +10,29 @@ use Doctrine\ORM\Query\Parser;
 use Doctrine\ORM\Query\SqlWalker;
 use Doctrine\ORM\Query\TokenType;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Exception\InvalidArgumentForVariadicFunctionException;
+use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Traits\DistinctableTrait;
+use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Traits\OrderableTrait;
 use MartinGeorgiev\Utils\DoctrineOrm;
 
 /**
- * Parses a function that PostgreSQL overloads: an aggregate with a single value, a plain function with two.
+ * Parses a function that PostgreSQL overloads: a plain function with two values, an aggregate with one unless it is an array.
  *
  * @since 5.0
  *
  * @author Martin Georgiev <martin.georgiev@gmail.com>
  */
-abstract class BaseAggregateOrDyadicFunction extends BaseAggregateFunction
+abstract class BaseAggregateOrDyadicFunction extends BaseFunction implements OverloadedAggregateFunction
 {
+    use DistinctableTrait;
+    use OrderableTrait;
+
     private ?Node $secondArgument = null;
 
     abstract protected function getFunctionName(): string;
 
     protected function customizeFunction(): void
     {
-        $this->setFunctionPrototype(\sprintf('%s(%%s%%s%%s)', $this->getFunctionName()));
+        $this->setFunctionPrototype(\sprintf('%s(%%s)', $this->getFunctionName()));
     }
 
     public function parse(Parser $parser): void
@@ -59,17 +64,20 @@ abstract class BaseAggregateOrDyadicFunction extends BaseAggregateFunction
         $parser->match($shouldUseLexer ? Lexer::T_CLOSE_PARENTHESIS : TokenType::T_CLOSE_PARENTHESIS);
     }
 
+    public function canBeAggregateCall(): bool
+    {
+        $hasSecondArgument = $this->secondArgument instanceof Node;
+
+        return !$hasSecondArgument;
+    }
+
     public function getSql(SqlWalker $sqlWalker): string
     {
-        if (!$this->secondArgument instanceof Node) {
-            return parent::getSql($sqlWalker);
-        }
+        $firstArgument = $this->expression->dispatch($sqlWalker);
+        $arguments = $this->secondArgument instanceof Node
+            ? $firstArgument.', '.$this->secondArgument->dispatch($sqlWalker)
+            : $this->getOptionalDistinctClause().$firstArgument.$this->getOptionalOrderByClause($sqlWalker);
 
-        return \sprintf(
-            '%s(%s, %s)',
-            $this->getFunctionName(),
-            $this->expression->dispatch($sqlWalker),
-            $this->secondArgument->dispatch($sqlWalker)
-        );
+        return \sprintf($this->functionPrototype, $arguments);
     }
 }

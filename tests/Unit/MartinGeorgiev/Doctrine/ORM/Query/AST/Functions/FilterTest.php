@@ -11,6 +11,7 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\ArrayAgg;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Exception\ParserException;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Filter;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PercentileCont;
+use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Collect;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -22,6 +23,7 @@ final class FilterTest extends TestCase
             'ARRAY_AGG' => ArrayAgg::class,
             'FILTER' => Filter::class,
             'PERCENTILE_CONT' => PercentileCont::class,
+            'ST_COLLECT' => ST_Collect::class,
             'TEST_WINDOW' => TestWindowFunction::class,
         ];
     }
@@ -104,6 +106,7 @@ final class FilterTest extends TestCase
         return [
             'scalar function' => ['FILTER(ABS(e.integer1), WHERE e.integer1 > 5)'],
             'window function' => ['FILTER(TEST_WINDOW(), WHERE e.integer1 > 5)'],
+            'overloaded aggregate with two arguments' => ['FILTER(ST_COLLECT(e.integer1, e.integer2), WHERE e.integer1 > 5)'],
             'nested FILTER' => ['FILTER(FILTER(COUNT(e.id), WHERE e.integer1 > 5), WHERE e.integer2 > 5)'],
         ];
     }
