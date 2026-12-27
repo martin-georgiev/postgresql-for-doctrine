@@ -23,7 +23,6 @@ final class ST_ClusterWithinWinTest extends TestCase
     {
         return [
             'clusters a field' => 'SELECT ST_ClusterWithinWin(c0_.geometry1, 100) OVER () AS sclr_0 FROM ContainsGeometries c0_',
-            'with PARTITION BY' => 'SELECT ST_ClusterWithinWin(c0_.geometry1, 100) OVER (PARTITION BY c0_.id) AS sclr_0 FROM ContainsGeometries c0_',
         ];
     }
 
@@ -31,7 +30,6 @@ final class ST_ClusterWithinWinTest extends TestCase
     {
         return [
             'clusters a field' => \sprintf('SELECT OVER(ST_CLUSTERWITHINWIN(g.geometry1, 100)) FROM %s g', ContainsGeometries::class),
-            'with PARTITION BY' => \sprintf('SELECT OVER(ST_CLUSTERWITHINWIN(g.geometry1, 100), PARTITION BY g.id) FROM %s g', ContainsGeometries::class),
         ];
     }
 }

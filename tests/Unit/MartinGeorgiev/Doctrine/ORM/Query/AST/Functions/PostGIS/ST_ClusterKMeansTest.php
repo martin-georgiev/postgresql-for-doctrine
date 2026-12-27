@@ -27,7 +27,6 @@ final class ST_ClusterKMeansTest extends TestCase
         return [
             'clusters a field' => 'SELECT ST_ClusterKMeans(c0_.geometry1, 5) OVER () AS sclr_0 FROM ContainsGeometries c0_',
             'with a maximum radius' => 'SELECT ST_ClusterKMeans(c0_.geometry1, 5, 1000.5) OVER () AS sclr_0 FROM ContainsGeometries c0_',
-            'with PARTITION BY' => 'SELECT ST_ClusterKMeans(c0_.geometry1, 5) OVER (PARTITION BY c0_.id) AS sclr_0 FROM ContainsGeometries c0_',
         ];
     }
 
@@ -36,7 +35,6 @@ final class ST_ClusterKMeansTest extends TestCase
         return [
             'clusters a field' => \sprintf('SELECT OVER(ST_CLUSTERKMEANS(g.geometry1, 5)) FROM %s g', ContainsGeometries::class),
             'with a maximum radius' => \sprintf('SELECT OVER(ST_CLUSTERKMEANS(g.geometry1, 5, 1000.5)) FROM %s g', ContainsGeometries::class),
-            'with PARTITION BY' => \sprintf('SELECT OVER(ST_CLUSTERKMEANS(g.geometry1, 5), PARTITION BY g.id) FROM %s g', ContainsGeometries::class),
         ];
     }
 

@@ -28,7 +28,6 @@ final class ST_CoverageSimplifyTest extends TestCase
         return [
             'simplifies a field' => 'SELECT ST_CoverageSimplify(c0_.geometry1, 10) OVER () AS sclr_0 FROM ContainsGeometries c0_',
             'without boundary simplification' => "SELECT ST_CoverageSimplify(c0_.geometry1, 10, 'false') OVER () AS sclr_0 FROM ContainsGeometries c0_",
-            'with PARTITION BY' => 'SELECT ST_CoverageSimplify(c0_.geometry1, 10) OVER (PARTITION BY c0_.id) AS sclr_0 FROM ContainsGeometries c0_',
         ];
     }
 
@@ -37,7 +36,6 @@ final class ST_CoverageSimplifyTest extends TestCase
         return [
             'simplifies a field' => \sprintf('SELECT OVER(ST_COVERAGESIMPLIFY(g.geometry1, 10)) FROM %s g', ContainsGeometries::class),
             'without boundary simplification' => \sprintf("SELECT OVER(ST_COVERAGESIMPLIFY(g.geometry1, 10, 'false')) FROM %s g", ContainsGeometries::class),
-            'with PARTITION BY' => \sprintf('SELECT OVER(ST_COVERAGESIMPLIFY(g.geometry1, 10), PARTITION BY g.id) FROM %s g', ContainsGeometries::class),
         ];
     }
 

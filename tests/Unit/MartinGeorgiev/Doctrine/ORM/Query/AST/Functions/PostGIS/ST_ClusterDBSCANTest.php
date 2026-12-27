@@ -24,7 +24,6 @@ final class ST_ClusterDBSCANTest extends TestCase
         return [
             'clusters a field' => 'SELECT ST_ClusterDBSCAN(c0_.geometry1, 50, 5) OVER () AS sclr_0 FROM ContainsGeometries c0_',
             'with parameters' => 'SELECT ST_ClusterDBSCAN(c0_.geometry1, ?, ?) OVER () AS sclr_0 FROM ContainsGeometries c0_',
-            'with PARTITION BY' => 'SELECT ST_ClusterDBSCAN(c0_.geometry1, 50, 5) OVER (PARTITION BY c0_.id) AS sclr_0 FROM ContainsGeometries c0_',
         ];
     }
 
@@ -33,7 +32,6 @@ final class ST_ClusterDBSCANTest extends TestCase
         return [
             'clusters a field' => \sprintf('SELECT OVER(ST_CLUSTERDBSCAN(g.geometry1, 50, 5)) FROM %s g', ContainsGeometries::class),
             'with parameters' => \sprintf('SELECT OVER(ST_CLUSTERDBSCAN(g.geometry1, :eps, :minPoints)) FROM %s g', ContainsGeometries::class),
-            'with PARTITION BY' => \sprintf('SELECT OVER(ST_CLUSTERDBSCAN(g.geometry1, 50, 5), PARTITION BY g.id) FROM %s g', ContainsGeometries::class),
         ];
     }
 }

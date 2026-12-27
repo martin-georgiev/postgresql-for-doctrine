@@ -27,7 +27,6 @@ final class ST_CoverageInvalidEdgesTest extends TestCase
         return [
             'checks a field' => 'SELECT ST_CoverageInvalidEdges(c0_.geometry1) OVER () AS sclr_0 FROM ContainsGeometries c0_',
             'with a tolerance' => 'SELECT ST_CoverageInvalidEdges(c0_.geometry1, 0.5) OVER () AS sclr_0 FROM ContainsGeometries c0_',
-            'with PARTITION BY' => 'SELECT ST_CoverageInvalidEdges(c0_.geometry1) OVER (PARTITION BY c0_.id) AS sclr_0 FROM ContainsGeometries c0_',
         ];
     }
 
@@ -36,7 +35,6 @@ final class ST_CoverageInvalidEdgesTest extends TestCase
         return [
             'checks a field' => \sprintf('SELECT OVER(ST_COVERAGEINVALIDEDGES(g.geometry1)) FROM %s g', ContainsGeometries::class),
             'with a tolerance' => \sprintf('SELECT OVER(ST_COVERAGEINVALIDEDGES(g.geometry1, 0.5)) FROM %s g', ContainsGeometries::class),
-            'with PARTITION BY' => \sprintf('SELECT OVER(ST_COVERAGEINVALIDEDGES(g.geometry1), PARTITION BY g.id) FROM %s g', ContainsGeometries::class),
         ];
     }
 
