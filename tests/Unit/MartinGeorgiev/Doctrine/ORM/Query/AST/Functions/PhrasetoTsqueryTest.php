@@ -9,8 +9,13 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Exception\InvalidArgumentFor
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PhrasetoTsquery;
 use PHPUnit\Framework\Attributes\Test;
 
-final class PhrasetoTsqueryTest extends TestCase
+final class PhrasetoTsqueryTest extends BaseVariadicFunctionTestCase
 {
+    protected function createFixture(): PhrasetoTsquery
+    {
+        return new PhrasetoTsquery('PHRASETO_TSQUERY');
+    }
+
     protected function getStringFunctions(): array
     {
         return [

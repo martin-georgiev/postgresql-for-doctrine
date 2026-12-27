@@ -9,8 +9,13 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Exception\InvalidArgumentFor
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\JsonbBuildObject;
 use PHPUnit\Framework\Attributes\Test;
 
-final class JsonbBuildObjectTest extends TestCase
+final class JsonbBuildObjectTest extends BaseVariadicFunctionTestCase
 {
+    protected function createFixture(): JsonbBuildObject
+    {
+        return new JsonbBuildObject('JSONB_BUILD_OBJECT');
+    }
+
     protected function getStringFunctions(): array
     {
         return [

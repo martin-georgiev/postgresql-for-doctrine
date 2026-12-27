@@ -11,8 +11,13 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Exception\InvalidTimezoneExc
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
-final class DateAddTest extends TestCase
+final class DateAddTest extends BaseVariadicFunctionTestCase
 {
+    protected function createFixture(): DateAdd
+    {
+        return new DateAdd('DATE_ADD');
+    }
+
     protected function getStringFunctions(): array
     {
         return [

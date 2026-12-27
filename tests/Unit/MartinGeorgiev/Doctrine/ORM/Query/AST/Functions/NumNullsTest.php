@@ -9,8 +9,13 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Exception\InvalidArgumentFor
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\NumNulls;
 use PHPUnit\Framework\Attributes\Test;
 
-final class NumNullsTest extends TestCase
+final class NumNullsTest extends BaseVariadicFunctionTestCase
 {
+    protected function createFixture(): NumNulls
+    {
+        return new NumNulls('NUM_NULLS');
+    }
+
     protected function getStringFunctions(): array
     {
         return [

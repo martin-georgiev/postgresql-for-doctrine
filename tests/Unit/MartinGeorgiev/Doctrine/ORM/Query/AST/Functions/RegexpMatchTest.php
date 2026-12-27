@@ -10,8 +10,13 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Exception\ParserException;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\RegexpMatch;
 use PHPUnit\Framework\Attributes\Test;
 
-final class RegexpMatchTest extends TestCase
+final class RegexpMatchTest extends BaseVariadicFunctionTestCase
 {
+    protected function createFixture(): RegexpMatch
+    {
+        return new RegexpMatch('REGEXP_MATCH');
+    }
+
     protected function getStringFunctions(): array
     {
         return [

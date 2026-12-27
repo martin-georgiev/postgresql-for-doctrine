@@ -6,10 +6,15 @@ namespace Tests\Unit\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS;
 
 use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Relate;
-use Tests\Unit\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\TestCase;
+use Tests\Unit\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\BaseVariadicFunctionTestCase;
 
-final class ST_RelateTest extends TestCase
+final class ST_RelateTest extends BaseVariadicFunctionTestCase
 {
+    protected function createFixture(): ST_Relate
+    {
+        return new ST_Relate('ST_Relate');
+    }
+
     protected function getStringFunctions(): array
     {
         return [

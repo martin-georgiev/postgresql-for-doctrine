@@ -9,8 +9,13 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Exception\InvalidArgumentFor
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\TsqueryPhrase;
 use PHPUnit\Framework\Attributes\Test;
 
-final class TsqueryPhraseTest extends TestCase
+final class TsqueryPhraseTest extends BaseVariadicFunctionTestCase
 {
+    protected function createFixture(): TsqueryPhrase
+    {
+        return new TsqueryPhrase('TSQUERY_PHRASE');
+    }
+
     protected function getStringFunctions(): array
     {
         return [

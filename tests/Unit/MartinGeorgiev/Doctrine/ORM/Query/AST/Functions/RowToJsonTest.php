@@ -10,8 +10,13 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Exception\InvalidBooleanExce
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\RowToJson;
 use PHPUnit\Framework\Attributes\Test;
 
-final class RowToJsonTest extends TestCase
+final class RowToJsonTest extends BaseVariadicFunctionTestCase
 {
+    protected function createFixture(): RowToJson
+    {
+        return new RowToJson('ROW_TO_JSON');
+    }
+
     protected function getStringFunctions(): array
     {
         return [

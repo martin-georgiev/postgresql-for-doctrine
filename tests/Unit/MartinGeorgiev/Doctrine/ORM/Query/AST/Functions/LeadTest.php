@@ -11,8 +11,13 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Over;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
-final class LeadTest extends TestCase
+final class LeadTest extends BaseVariadicFunctionTestCase
 {
+    protected function createFixture(): Lead
+    {
+        return new Lead('LEAD');
+    }
+
     protected function getStringFunctions(): array
     {
         return [

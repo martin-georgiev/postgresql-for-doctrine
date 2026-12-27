@@ -9,8 +9,13 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Exception\InvalidArgumentFor
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\TsHeadline;
 use PHPUnit\Framework\Attributes\Test;
 
-final class TsHeadlineTest extends TestCase
+final class TsHeadlineTest extends BaseVariadicFunctionTestCase
 {
+    protected function createFixture(): TsHeadline
+    {
+        return new TsHeadline('TS_HEADLINE');
+    }
+
     protected function getStringFunctions(): array
     {
         return [

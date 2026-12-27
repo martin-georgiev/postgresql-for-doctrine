@@ -10,8 +10,13 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Rpad;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
-final class RpadTest extends TestCase
+final class RpadTest extends BaseVariadicFunctionTestCase
 {
+    protected function createFixture(): Rpad
+    {
+        return new Rpad('RPAD');
+    }
+
     protected function getStringFunctions(): array
     {
         return [

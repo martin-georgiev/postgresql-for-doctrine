@@ -9,8 +9,13 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Exception\InvalidArgumentFor
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Least;
 use PHPUnit\Framework\Attributes\Test;
 
-final class LeastTest extends TestCase
+final class LeastTest extends BaseVariadicFunctionTestCase
 {
+    protected function createFixture(): Least
+    {
+        return new Least('LEAST');
+    }
+
     protected function getStringFunctions(): array
     {
         return [

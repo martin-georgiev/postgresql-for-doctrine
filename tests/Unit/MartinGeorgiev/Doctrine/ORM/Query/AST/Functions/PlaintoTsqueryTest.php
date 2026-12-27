@@ -9,8 +9,13 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Exception\InvalidArgumentFor
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PlaintoTsquery;
 use PHPUnit\Framework\Attributes\Test;
 
-final class PlaintoTsqueryTest extends TestCase
+final class PlaintoTsqueryTest extends BaseVariadicFunctionTestCase
 {
+    protected function createFixture(): PlaintoTsquery
+    {
+        return new PlaintoTsquery('PLAINTO_TSQUERY');
+    }
+
     protected function getStringFunctions(): array
     {
         return [

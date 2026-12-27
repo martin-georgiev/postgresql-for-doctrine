@@ -7,8 +7,13 @@ namespace Tests\Unit\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsTexts;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\XmlConcat;
 
-final class XmlConcatTest extends TestCase
+final class XmlConcatTest extends BaseVariadicFunctionTestCase
 {
+    protected function createFixture(): XmlConcat
+    {
+        return new XmlConcat('XMLCONCAT');
+    }
+
     protected function getStringFunctions(): array
     {
         return [

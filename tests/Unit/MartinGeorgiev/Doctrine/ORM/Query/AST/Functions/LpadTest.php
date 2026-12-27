@@ -10,8 +10,13 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Lpad;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
-final class LpadTest extends TestCase
+final class LpadTest extends BaseVariadicFunctionTestCase
 {
+    protected function createFixture(): Lpad
+    {
+        return new Lpad('LPAD');
+    }
+
     protected function getStringFunctions(): array
     {
         return [

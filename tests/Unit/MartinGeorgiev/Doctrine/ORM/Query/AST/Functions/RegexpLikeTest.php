@@ -9,8 +9,13 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Exception\InvalidArgumentFor
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\RegexpLike;
 use PHPUnit\Framework\Attributes\Test;
 
-final class RegexpLikeTest extends TestCase
+final class RegexpLikeTest extends BaseVariadicFunctionTestCase
 {
+    protected function createFixture(): RegexpLike
+    {
+        return new RegexpLike('REGEXP_LIKE');
+    }
+
     protected function getStringFunctions(): array
     {
         return [

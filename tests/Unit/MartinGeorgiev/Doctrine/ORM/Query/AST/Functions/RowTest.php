@@ -10,8 +10,13 @@ use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsJsons;
 use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsTexts;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Row;
 
-final class RowTest extends TestCase
+final class RowTest extends BaseVariadicFunctionTestCase
 {
+    protected function createFixture(): Row
+    {
+        return new Row('ROW');
+    }
+
     protected function getStringFunctions(): array
     {
         return [

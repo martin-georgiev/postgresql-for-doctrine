@@ -10,8 +10,13 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\RegexpSplitToArray;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
-final class RegexpSplitToArrayTest extends TestCase
+final class RegexpSplitToArrayTest extends BaseVariadicFunctionTestCase
 {
+    protected function createFixture(): RegexpSplitToArray
+    {
+        return new RegexpSplitToArray('REGEXP_SPLIT_TO_ARRAY');
+    }
+
     protected function getStringFunctions(): array
     {
         return [

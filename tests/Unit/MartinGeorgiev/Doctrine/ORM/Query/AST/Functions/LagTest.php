@@ -11,8 +11,13 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Over;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
-final class LagTest extends TestCase
+final class LagTest extends BaseVariadicFunctionTestCase
 {
+    protected function createFixture(): Lag
+    {
+        return new Lag('LAG');
+    }
+
     protected function getStringFunctions(): array
     {
         return [

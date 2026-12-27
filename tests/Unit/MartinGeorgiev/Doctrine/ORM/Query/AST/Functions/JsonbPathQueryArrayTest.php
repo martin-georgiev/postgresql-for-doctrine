@@ -10,8 +10,13 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Exception\InvalidBooleanExce
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\JsonbPathQueryArray;
 use PHPUnit\Framework\Attributes\Test;
 
-final class JsonbPathQueryArrayTest extends TestCase
+final class JsonbPathQueryArrayTest extends BaseVariadicFunctionTestCase
 {
+    protected function createFixture(): JsonbPathQueryArray
+    {
+        return new JsonbPathQueryArray('JSONB_PATH_QUERY_ARRAY');
+    }
+
     protected function getStringFunctions(): array
     {
         return [

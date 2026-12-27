@@ -9,8 +9,13 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Exception\InvalidArgumentFor
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\ToTsquery;
 use PHPUnit\Framework\Attributes\Test;
 
-final class ToTsqueryTest extends TestCase
+final class ToTsqueryTest extends BaseVariadicFunctionTestCase
 {
+    protected function createFixture(): ToTsquery
+    {
+        return new ToTsquery('TO_TSQUERY');
+    }
+
     protected function getStringFunctions(): array
     {
         return [

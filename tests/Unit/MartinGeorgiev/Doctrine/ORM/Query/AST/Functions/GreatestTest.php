@@ -9,8 +9,13 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Exception\InvalidArgumentFor
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Greatest;
 use PHPUnit\Framework\Attributes\Test;
 
-final class GreatestTest extends TestCase
+final class GreatestTest extends BaseVariadicFunctionTestCase
 {
+    protected function createFixture(): Greatest
+    {
+        return new Greatest('GREATEST');
+    }
+
     protected function getStringFunctions(): array
     {
         return [

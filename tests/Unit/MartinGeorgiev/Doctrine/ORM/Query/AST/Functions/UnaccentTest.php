@@ -9,8 +9,13 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Exception\InvalidArgumentFor
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Unaccent;
 use PHPUnit\Framework\Attributes\Test;
 
-final class UnaccentTest extends TestCase
+final class UnaccentTest extends BaseVariadicFunctionTestCase
 {
+    protected function createFixture(): Unaccent
+    {
+        return new Unaccent('UNACCENT');
+    }
+
     protected function getStringFunctions(): array
     {
         return [

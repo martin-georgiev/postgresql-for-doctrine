@@ -10,8 +10,13 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\RangeAgg;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\RangeMerge;
 use PHPUnit\Framework\Attributes\Test;
 
-final class RangeMergeTest extends TestCase
+final class RangeMergeTest extends BaseVariadicFunctionTestCase
 {
+    protected function createFixture(): RangeMerge
+    {
+        return new RangeMerge('RANGE_MERGE');
+    }
+
     protected function getStringFunctions(): array
     {
         return [

@@ -10,8 +10,13 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\RegexpSubstr;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
-final class RegexpSubstrTest extends TestCase
+final class RegexpSubstrTest extends BaseVariadicFunctionTestCase
 {
+    protected function createFixture(): RegexpSubstr
+    {
+        return new RegexpSubstr('REGEXP_SUBSTR');
+    }
+
     protected function getStringFunctions(): array
     {
         return [

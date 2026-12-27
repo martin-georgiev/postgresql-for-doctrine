@@ -10,8 +10,13 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\MakeTimestamptz;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
-final class MakeTimestamptzTest extends TestCase
+final class MakeTimestamptzTest extends BaseVariadicFunctionTestCase
 {
+    protected function createFixture(): MakeTimestamptz
+    {
+        return new MakeTimestamptz('MAKE_TIMESTAMPTZ');
+    }
+
     protected function getStringFunctions(): array
     {
         return [

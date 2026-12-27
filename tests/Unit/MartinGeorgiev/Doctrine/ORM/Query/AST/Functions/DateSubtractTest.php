@@ -11,8 +11,13 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Exception\InvalidTimezoneExc
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
-final class DateSubtractTest extends TestCase
+final class DateSubtractTest extends BaseVariadicFunctionTestCase
 {
+    protected function createFixture(): DateSubtract
+    {
+        return new DateSubtract('DATE_SUBTRACT');
+    }
+
     protected function getStringFunctions(): array
     {
         return [

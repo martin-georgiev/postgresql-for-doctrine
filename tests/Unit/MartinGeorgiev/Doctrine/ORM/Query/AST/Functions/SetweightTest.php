@@ -9,8 +9,13 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Exception\InvalidArgumentFor
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Setweight;
 use PHPUnit\Framework\Attributes\Test;
 
-final class SetweightTest extends TestCase
+final class SetweightTest extends BaseVariadicFunctionTestCase
 {
+    protected function createFixture(): Setweight
+    {
+        return new Setweight('SETWEIGHT');
+    }
+
     protected function getStringFunctions(): array
     {
         return [

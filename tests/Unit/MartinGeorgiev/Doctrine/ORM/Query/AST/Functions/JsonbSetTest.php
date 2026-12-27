@@ -10,8 +10,13 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Exception\InvalidBooleanExce
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\JsonbSet;
 use PHPUnit\Framework\Attributes\Test;
 
-final class JsonbSetTest extends TestCase
+final class JsonbSetTest extends BaseVariadicFunctionTestCase
 {
+    protected function createFixture(): JsonbSet
+    {
+        return new JsonbSet('JSONB_SET');
+    }
+
     protected function getStringFunctions(): array
     {
         return [
