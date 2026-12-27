@@ -26,4 +26,12 @@ class ST_Union extends BaseAggregateOrDyadicFunction
     {
         return 'ST_Union';
     }
+
+    /**
+     * The second argument may be a grid size, with which PostGIS still aggregates. DQL cannot tell it from a geometry.
+     */
+    public function isAggregateCall(): bool
+    {
+        return true;
+    }
 }

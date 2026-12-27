@@ -17,7 +17,7 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\LastValue;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Lead;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\NthValue;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Over;
-use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Union;
+use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Collect;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -34,7 +34,7 @@ final class OverTest extends TestCase
             'LEAD' => Lead::class,
             'NTH_VALUE' => NthValue::class,
             'OVER' => Over::class,
-            'ST_UNION' => ST_Union::class,
+            'ST_COLLECT' => ST_Collect::class,
             'TEST_WINDOW' => TestWindowFunction::class,
         ];
     }
@@ -204,7 +204,7 @@ final class OverTest extends TestCase
     public static function provideNonWindowableArguments(): array
     {
         return [
-            'overloaded aggregate with two arguments' => ['OVER(ST_UNION(e.integer1, e.integer2), ORDER BY e.integer1)'],
+            'overloaded aggregate with two arguments' => ['OVER(ST_COLLECT(e.integer1, e.integer2), ORDER BY e.integer1)'],
             'scalar function' => ['OVER(ABS(e.integer1), PARTITION BY e.integer2)'],
             'nested OVER' => ['OVER(OVER(COUNT(e.id)), PARTITION BY e.integer2)'],
         ];
