@@ -218,8 +218,7 @@ These functions exist only inside [`OVER`](WINDOW-FUNCTIONS.md): each reads the 
 | ST_CoverageInvalidEdges | ST_COVERAGEINVALIDEDGES | geometry [, tolerance] | Returns the edges that make a polygon break the coverage, or NULL when there are none | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_CoverageInvalidEdges` |
 | ST_CoverageSimplify | ST_COVERAGESIMPLIFY | geometry, tolerance [, simplify the outer boundary: `'true'` or `'false'`] | Returns a polygon with its edges simplified, keeping the edges it shares with the others identical | `MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_CoverageSimplify` |
 
-- Cluster numbers start at 0 within each partition. For a NULL or empty geometry `ST_CLUSTERKMEANS` returns -1, not NULL.
-- Distances, radiuses, widths and tolerances are in the units of the geometry's SRID: degrees for 4326. To use meters, wrap the geometry in `ST_TRANSFORM` with a meter-based SRID.
+Cluster numbers start at 0 within each partition. For a NULL or empty geometry `ST_CLUSTERKMEANS` returns -1, not NULL.
 
 ## PostGIS binary and GeoHash output functions
 
@@ -342,11 +341,6 @@ WHERE ST_Contains(e.polygon, ST_GeomFromEWKT('SRID=4326;POINT(1 2)')) = TRUE
 -- ST_Extent is an aggregate; wrap it to read one edge of the box
 SELECT ST_Extent(e.geometry) as extent, ST_XMin(ST_Extent(e.geometry)) as west FROM Entity e
 -- → ['extent' => 'BOX(-3 0,700 1.123456)', 'west' => -3.0]
-
--- Number the clusters of geometries that lie within 50 units of each other
-SELECT e.id, OVER(ST_ClusterDBSCAN(e.geometry, 50, 1)) as cluster FROM Entity e
--- → ['id' => 1, 'cluster' => 0]
---   ['id' => 2, 'cluster' => 1]
 
 -- Parameters bind inside spatial functions as usual
 SELECT e FROM Entity e
