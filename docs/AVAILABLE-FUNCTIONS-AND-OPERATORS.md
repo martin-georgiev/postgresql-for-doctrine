@@ -103,6 +103,7 @@ An ascending `ORDER BY` on `L2_DISTANCE` or `COSINE_DISTANCE` can use an HNSW or
 - `ST_SNAPTOGRID` - Snap the points of a geometry to a grid
 - `ST_XMIN`/`ST_XMAX`/`ST_YMIN`/`ST_YMAX`/`ST_ZMIN`/`ST_ZMAX` - Read one edge of a geometry or bounding box
 - `ST_EXTENT` - Aggregate geometries into their bounding box
+- `ST_UNION`/`ST_COLLECT`/`ST_MAKELINE` - Merge two geometries, or those of all rows
 - `ST_GEOHASH`/`ST_ASBINARY` - GeoHash and WKB output
 - `ST_CLUSTERDBSCAN`/`ST_CLUSTERKMEANS`/`ST_CLUSTERWITHINWIN`/`ST_CLUSTERINTERSECTINGWIN` - Number the cluster each geometry falls in, inside `OVER`
 - `ST_COVERAGESIMPLIFY`/`ST_COVERAGEINVALIDEDGES`/`ST_COVERAGECLEAN` - Simplify, check or repair adjoining polygons, inside `OVER`

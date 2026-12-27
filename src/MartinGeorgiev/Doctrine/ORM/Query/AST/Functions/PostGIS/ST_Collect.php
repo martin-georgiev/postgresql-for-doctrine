@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS;
 
-use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\BaseFunction;
+use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\BaseAggregateOrDyadicFunction;
 
 /**
  * Implementation of PostGIS ST_Collect().
  *
- * Collects geometries into a geometry collection.
+ * Collects two geometries, or the geometries of all rows, into a geometry collection.
  * Useful for grouping multiple geometries together.
  *
  * @see https://postgis.net/docs/ST_Collect.html
@@ -18,13 +18,12 @@ use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\BaseFunction;
  * @author Martin Georgiev <martin.georgiev@gmail.com>
  *
  * @example Using it in DQL: "SELECT ST_COLLECT(g.geometry1, g.geometry2) FROM Entity g"
+ * @example Using it in DQL as an aggregate: "SELECT ST_COLLECT(g.geometry) FROM Entity g"
  */
-class ST_Collect extends BaseFunction
+class ST_Collect extends BaseAggregateOrDyadicFunction
 {
-    protected function customizeFunction(): void
+    protected function getFunctionName(): string
     {
-        $this->setFunctionPrototype('ST_Collect(%s, %s)');
-        $this->addNodeMapping('StringPrimary');
-        $this->addNodeMapping('StringPrimary');
+        return 'ST_Collect';
     }
 }
