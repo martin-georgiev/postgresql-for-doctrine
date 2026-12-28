@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsTexts;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\NotSimilarTo;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -19,9 +20,9 @@ final class NotSimilarToTest extends TextTestCase
     #[Test]
     public function returns_whether_the_pattern_does_not_match_from_an_entity_field(): void
     {
-        $dql = "SELECT NOT_SIMILAR_TO(t.text1, '%xyz%') as result 
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t 
-                WHERE t.id = 1";
+        $dql = 'SELECT NOT_SIMILAR_TO(t.text1, \'%xyz%\') as result 
+                FROM '.ContainsTexts::class.' t 
+                WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql);
         $this->assertTrue($result[0]['result']);
     }
@@ -29,9 +30,9 @@ final class NotSimilarToTest extends TextTestCase
     #[Test]
     public function returns_whether_the_pattern_does_not_match_from_a_text_literal(): void
     {
-        $dql = "SELECT NOT_SIMILAR_TO('this is a test string', '%test%') as result 
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t 
-                WHERE t.id = 1";
+        $dql = 'SELECT NOT_SIMILAR_TO(\'this is a test string\', \'%test%\') as result 
+                FROM '.ContainsTexts::class.' t 
+                WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql);
         $this->assertFalse($result[0]['result']);
     }

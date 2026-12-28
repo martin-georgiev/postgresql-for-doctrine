@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsTexts;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\XmlPi;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -19,9 +20,9 @@ final class XmlPiTest extends TextTestCase
     #[Test]
     public function creates_a_processing_instruction_from_a_literal(): void
     {
-        $dql = "SELECT XMLPI('foo') as result
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t
-                WHERE t.id = 1";
+        $dql = 'SELECT XMLPI(\'foo\') as result
+                FROM '.ContainsTexts::class.' t
+                WHERE t.id = 1';
 
         $result = $this->executeDqlQuery($dql);
         $this->assertSame('<?foo?>', $result[0]['result']);
@@ -41,9 +42,9 @@ final class XmlPiTest extends TextTestCase
     #[Test]
     public function creates_a_processing_instruction_with_content_from_an_entity_field(): void
     {
-        $dql = "SELECT XMLPI('php', t.text2) as result
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t
-                WHERE t.id = 3";
+        $dql = 'SELECT XMLPI(\'php\', t.text2) as result
+                FROM '.ContainsTexts::class.' t
+                WHERE t.id = 3';
 
         $result = $this->executeDqlQuery($dql);
         $this->assertSame('<?php bar?>', $result[0]['result']);

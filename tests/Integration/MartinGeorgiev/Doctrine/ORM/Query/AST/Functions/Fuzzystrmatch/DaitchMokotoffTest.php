@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Fuzzystrmatch;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsTexts;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Fuzzystrmatch\DaitchMokotoff;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -19,9 +20,9 @@ final class DaitchMokotoffTest extends TestCase
     #[Test]
     public function returns_the_soundex_codes_from_a_text_literal(): void
     {
-        $dql = "SELECT DAITCH_MOKOTOFF('George') as result
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t
-                WHERE t.id = 1";
+        $dql = 'SELECT DAITCH_MOKOTOFF(\'George\') as result
+                FROM '.ContainsTexts::class.' t
+                WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql);
         $this->assertSame('{595000}', $result[0]['result']);
     }
@@ -30,7 +31,7 @@ final class DaitchMokotoffTest extends TestCase
     public function returns_the_soundex_codes_from_an_entity_field(): void
     {
         $dql = 'SELECT DAITCH_MOKOTOFF(t.text1) as result
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t
+                FROM '.ContainsTexts::class.' t
                 WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql);
         $this->assertSame('{344343}', $result[0]['result']);

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\DBAL\Types;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsRanges;
 use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\NumericRange as NumRangeValueObject;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -139,7 +140,7 @@ final class NumRangeTypeTest extends RangeTypeTestCase
     public static function provideOperatorScenarios(): array
     {
         return [
-            'contains numrange' => ['SELECT r.id FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsRanges r WHERE CONTAINS(r.numRange, \'[2.5,8.5)\') = TRUE', [1]],
+            'contains numrange' => ['SELECT r.id FROM '.ContainsRanges::class." r WHERE CONTAINS(r.numRange, '[2.5,8.5)') = TRUE", [1]],
         ];
     }
 }

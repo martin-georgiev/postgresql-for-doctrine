@@ -32,10 +32,10 @@ final class ST_CollectionExtractTest extends TestCase
     protected function getDqlStatements(): array
     {
         return [
-            'SELECT ST_COLLECTIONEXTRACT(g.geometry1, 1) FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g',
-            'SELECT ST_COLLECTIONEXTRACT(g.geometry1, :dql_parameter) FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g',
-            'SELECT ST_COLLECTIONEXTRACT(g.geometry1, MIN(1)) FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g',
-            'SELECT ST_COLLECTIONEXTRACT(g.geometry1) FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g',
+            'SELECT ST_COLLECTIONEXTRACT(g.geometry1, 1) FROM '.ContainsGeometries::class.' g',
+            'SELECT ST_COLLECTIONEXTRACT(g.geometry1, :dql_parameter) FROM '.ContainsGeometries::class.' g',
+            'SELECT ST_COLLECTIONEXTRACT(g.geometry1, MIN(1)) FROM '.ContainsGeometries::class.' g',
+            'SELECT ST_COLLECTIONEXTRACT(g.geometry1) FROM '.ContainsGeometries::class.' g',
         ];
     }
 

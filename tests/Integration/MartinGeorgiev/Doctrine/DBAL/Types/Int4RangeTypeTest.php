@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\DBAL\Types;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsRanges;
 use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Int4Range as Int4RangeValueObject;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -53,9 +54,9 @@ final class Int4RangeTypeTest extends RangeTypeTestCase
     public static function provideOperatorScenarios(): array
     {
         return [
-            'contains int4range' => ['SELECT r.id FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsRanges r WHERE CONTAINS(r.int4Range, \'[3,7)\') = TRUE', [1]],
-            'is contained by int4range' => ['SELECT r.id FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsRanges r WHERE IS_CONTAINED_BY(\'[3,7)\', r.int4Range) = TRUE', [1]],
-            'overlaps int4range' => ['SELECT r.id FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsRanges r WHERE OVERLAPS(r.int4Range, \'[8,12)\') = TRUE', [1, 2]],
+            'contains int4range' => ['SELECT r.id FROM '.ContainsRanges::class." r WHERE CONTAINS(r.int4Range, '[3,7)') = TRUE", [1]],
+            'is contained by int4range' => ['SELECT r.id FROM '.ContainsRanges::class." r WHERE IS_CONTAINED_BY('[3,7)', r.int4Range) = TRUE", [1]],
+            'overlaps int4range' => ['SELECT r.id FROM '.ContainsRanges::class." r WHERE OVERLAPS(r.int4Range, '[8,12)') = TRUE", [1, 2]],
         ];
     }
 }

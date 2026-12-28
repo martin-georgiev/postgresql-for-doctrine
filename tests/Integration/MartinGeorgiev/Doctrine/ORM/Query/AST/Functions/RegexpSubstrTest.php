@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsTexts;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\RegexpSubstr;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -25,9 +26,9 @@ final class RegexpSubstrTest extends TextTestCase
     #[Test]
     public function returns_the_matching_substring_from_an_entity_field(): void
     {
-        $dql = "SELECT REGEXP_SUBSTR(t.text1, 'test') as result 
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t 
-                WHERE t.id = 1";
+        $dql = 'SELECT REGEXP_SUBSTR(t.text1, \'test\') as result 
+                FROM '.ContainsTexts::class.' t 
+                WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql);
         $this->assertSame('test', $result[0]['result']);
     }
@@ -35,9 +36,9 @@ final class RegexpSubstrTest extends TextTestCase
     #[Test]
     public function returns_the_matching_substring_with_a_start_position(): void
     {
-        $dql = "SELECT REGEXP_SUBSTR('this is a test string', '[a-z]+', 1) as result 
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t 
-                WHERE t.id = 1";
+        $dql = 'SELECT REGEXP_SUBSTR(\'this is a test string\', \'[a-z]+\', 1) as result 
+                FROM '.ContainsTexts::class.' t 
+                WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql);
         $this->assertSame('this', $result[0]['result']);
     }

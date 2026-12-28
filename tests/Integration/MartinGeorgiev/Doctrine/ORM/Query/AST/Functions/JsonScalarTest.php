@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsJsons;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\JsonScalar;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -25,9 +26,9 @@ final class JsonScalarTest extends JsonTestCase
     #[Test]
     public function converts_the_value_to_a_json_scalar_from_a_text_literal(): void
     {
-        $dql = "SELECT JSON_SCALAR('hello') as result 
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsJsons t 
-                WHERE t.id = 1";
+        $dql = 'SELECT JSON_SCALAR(\'hello\') as result 
+                FROM '.ContainsJsons::class.' t 
+                WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql);
         $this->assertSame('"hello"', $result[0]['result']);
     }
@@ -36,7 +37,7 @@ final class JsonScalarTest extends JsonTestCase
     public function converts_the_value_to_a_json_scalar_from_an_entity_field(): void
     {
         $dql = 'SELECT JSON_SCALAR(t.id) as result 
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsJsons t 
+                FROM '.ContainsJsons::class.' t 
                 WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql);
         $this->assertSame('1', $result[0]['result']);

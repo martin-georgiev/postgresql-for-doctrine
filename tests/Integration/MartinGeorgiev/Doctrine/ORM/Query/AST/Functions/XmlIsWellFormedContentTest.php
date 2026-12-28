@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsTexts;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\XmlIsWellFormedContent;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -19,9 +20,9 @@ final class XmlIsWellFormedContentTest extends TextTestCase
     #[Test]
     public function returns_whether_the_content_is_well_formed_from_a_literal(): void
     {
-        $dql = "SELECT XML_IS_WELL_FORMED_CONTENT('<root>test</root>') as result
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t
-                WHERE t.id = 1";
+        $dql = 'SELECT XML_IS_WELL_FORMED_CONTENT(\'<root>test</root>\') as result
+                FROM '.ContainsTexts::class.' t
+                WHERE t.id = 1';
 
         $result = $this->executeDqlQuery($dql);
         $this->assertTrue($result[0]['result']);
@@ -31,7 +32,7 @@ final class XmlIsWellFormedContentTest extends TextTestCase
     public function returns_whether_the_content_is_well_formed_from_an_entity_field(): void
     {
         $dql = 'SELECT XML_IS_WELL_FORMED_CONTENT(t.text1) as result
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsTexts t
+                FROM '.ContainsTexts::class.' t
                 WHERE t.id = 1';
 
         $result = $this->executeDqlQuery($dql);

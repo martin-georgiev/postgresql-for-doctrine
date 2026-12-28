@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Extent;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -31,7 +32,7 @@ final class ST_ExtentTest extends SpatialOperatorTestCase
     public function returns_the_extent_from_an_entity_field(): void
     {
         $dql = 'SELECT ST_EXTENT(g.geometry1) as result
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g
+                FROM '.ContainsGeometries::class.' g
                 WHERE g.id IN (4, 13)';
 
         $result = $this->executeDqlQuery($dql);

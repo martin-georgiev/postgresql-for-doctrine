@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsJsons;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Regexp;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -20,7 +21,7 @@ final class RegexpTest extends JsonTestCase
     public function returns_true_when_the_pattern_matches_a_literal(): void
     {
         // NOTE: Using a string literal for the first argument because DQL does not support ->> operator in this context.
-        $dql = "SELECT REGEXP('John', 'J.*n') as result FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsJsons t WHERE t.id = 1";
+        $dql = "SELECT REGEXP('John', 'J.*n') as result FROM ".ContainsJsons::class.' t WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql);
         $this->assertTrue($result[0]['result']);
     }
@@ -28,7 +29,7 @@ final class RegexpTest extends JsonTestCase
     #[Test]
     public function returns_false_when_the_pattern_does_not_match_a_literal(): void
     {
-        $dql = "SELECT REGEXP('John', 'Jane') as result FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsJsons t WHERE t.id = 1";
+        $dql = "SELECT REGEXP('John', 'Jane') as result FROM ".ContainsJsons::class.' t WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql);
         $this->assertFalse($result[0]['result']);
     }

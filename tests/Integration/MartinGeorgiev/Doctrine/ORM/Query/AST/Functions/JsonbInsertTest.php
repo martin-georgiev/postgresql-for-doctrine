@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 
 use Doctrine\DBAL\Exception;
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsJsons;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\JsonbInsert;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -21,7 +22,7 @@ final class JsonbInsertTest extends JsonTestCase
     public function returns_the_jsonb_with_the_inserted_value_from_an_entity_field(): void
     {
         $dql = 'SELECT JSONB_INSERT(t.jsonbObject1, :path, :value) as result 
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsJsons t 
+                FROM '.ContainsJsons::class.' t 
                 WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql, [
             'path' => '{email}',
@@ -39,7 +40,7 @@ final class JsonbInsertTest extends JsonTestCase
     {
         $this->expectException(Exception::class);
         $dql = 'SELECT JSONB_INSERT(t.jsonbObject1, :path, :value) as result 
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsJsons t 
+                FROM '.ContainsJsons::class.' t 
                 WHERE t.id = 1';
         $this->executeDqlQuery($dql, [
             'path' => '{name}',

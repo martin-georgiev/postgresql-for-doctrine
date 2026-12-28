@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsArrays;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Unnest;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -20,7 +21,7 @@ final class UnnestTest extends ArrayTestCase
     public function returns_one_row_per_element_from_an_entity_field(): void
     {
         $dql = 'SELECT UNNEST(t.textArray) as result 
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsArrays t 
+                FROM '.ContainsArrays::class.' t 
                 WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql);
         $this->assertCount(3, $result);

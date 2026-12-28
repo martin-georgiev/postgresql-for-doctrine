@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsNumerics;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\GenRandomUuid;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -20,7 +21,7 @@ final class GenRandomUuidTest extends NumericTestCase
     public function returns_a_generated_uuid(): void
     {
         $dql = 'SELECT GEN_RANDOM_UUID() as result
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsNumerics t
+                FROM '.ContainsNumerics::class.' t
                 WHERE t.id = 1';
 
         $result = $this->executeDqlQuery($dql);

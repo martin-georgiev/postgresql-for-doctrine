@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_SetSRID;
 use Tests\Unit\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\TestCase;
 
@@ -26,7 +27,7 @@ final class ST_SetSRIDTest extends TestCase
     protected function getDqlStatements(): array
     {
         return [
-            'SELECT ST_SETSRID(g.geometry1, 4326) FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g',
+            'SELECT ST_SETSRID(g.geometry1, 4326) FROM '.ContainsGeometries::class.' g',
         ];
     }
 }

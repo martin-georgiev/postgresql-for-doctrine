@@ -31,9 +31,9 @@ final class ST_TileEnvelopeTest extends TestCase
     protected function getDqlStatements(): array
     {
         return [
-            'creates tile envelope from zoom/x/y' => 'SELECT ST_TILEENVELOPE(10, 512, 384) FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g',
-            'creates tile envelope with bounds' => 'SELECT ST_TILEENVELOPE(10, 512, 384, g.geometry1) FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g',
-            'creates tile envelope with bounds and margin' => 'SELECT ST_TILEENVELOPE(10, 512, 384, g.geometry1, 0.1) FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g',
+            'creates tile envelope from zoom/x/y' => 'SELECT ST_TILEENVELOPE(10, 512, 384) FROM '.ContainsGeometries::class.' g',
+            'creates tile envelope with bounds' => 'SELECT ST_TILEENVELOPE(10, 512, 384, g.geometry1) FROM '.ContainsGeometries::class.' g',
+            'creates tile envelope with bounds and margin' => 'SELECT ST_TILEENVELOPE(10, 512, 384, g.geometry1, 0.1) FROM '.ContainsGeometries::class.' g',
         ];
     }
 

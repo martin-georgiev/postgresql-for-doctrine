@@ -30,8 +30,8 @@ final class ST_PointTest extends TestCase
     protected function getDqlStatements(): array
     {
         return [
-            'creates point from coordinates' => 'SELECT ST_POINT(1, 2) FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g',
-            'creates point with SRID' => 'SELECT ST_POINT(1, 2, 4326) FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g',
+            'creates point from coordinates' => 'SELECT ST_POINT(1, 2) FROM '.ContainsGeometries::class.' g',
+            'creates point with SRID' => 'SELECT ST_POINT(1, 2, 4326) FROM '.ContainsGeometries::class.' g',
         ];
     }
 

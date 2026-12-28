@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_IsClosed;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -31,7 +32,7 @@ final class ST_IsClosedTest extends SpatialOperatorTestCase
     public function returns_whether_an_entity_field_is_closed(): void
     {
         $dql = 'SELECT ST_ISCLOSED(g.geometry1) as result
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g
+                FROM '.ContainsGeometries::class.' g
                 WHERE g.id = 3';
 
         $result = $this->executeDqlQuery($dql);

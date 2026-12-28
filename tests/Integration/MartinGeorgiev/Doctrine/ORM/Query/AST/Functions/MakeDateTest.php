@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsDates;
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsNumerics;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Cast;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\DatePart;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\MakeDate;
@@ -23,13 +25,13 @@ final class MakeDateTest extends DateMakingTestCase
     #[Test]
     public function creates_a_date_from_literals(): void
     {
-        $dql = "SELECT MAKE_DATE(
-                    CAST(DATE_PART('year', t.date1) AS INTEGER),
-                    CAST(DATE_PART('month', t.date1) AS INTEGER),
-                    CAST(DATE_PART('day', t.date1) AS INTEGER)
+        $dql = 'SELECT MAKE_DATE(
+                    CAST(DATE_PART(\'year\', t.date1) AS INTEGER),
+                    CAST(DATE_PART(\'month\', t.date1) AS INTEGER),
+                    CAST(DATE_PART(\'day\', t.date1) AS INTEGER)
                 ) as result
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsDates t
-                WHERE t.id = 1";
+                FROM '.ContainsDates::class.' t
+                WHERE t.id = 1';
 
         $result = $this->executeDqlQuery($dql);
         $this->assertSame('2023-06-15', $result[0]['result']);
@@ -39,7 +41,7 @@ final class MakeDateTest extends DateMakingTestCase
     public function creates_a_date_from_entity_fields(): void
     {
         $dql = 'SELECT MAKE_DATE(2023, n.integer1, n.integer2) as result
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsNumerics n
+                FROM '.ContainsNumerics::class.' n
                 WHERE n.id = 1';
 
         $result = $this->executeDqlQuery($dql);

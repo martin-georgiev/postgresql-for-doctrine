@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\DBAL\Types;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsRanges;
 use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\TstzRange as TstzRangeValueObject;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -76,8 +77,8 @@ final class TstzRangeTypeTest extends RangeTypeTestCase
     public static function provideOperatorScenarios(): array
     {
         return [
-            'is contained by tstzrange' => ['SELECT r.id FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsRanges r WHERE IS_CONTAINED_BY(\'[2023-01-01 12:00:00+00,2023-01-01 16:00:00+00)\', r.tstzRange) = TRUE', [1]],
-            'overlaps tstzrange' => ['SELECT r.id FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsRanges r WHERE OVERLAPS(r.tstzRange, \'[2023-01-01 16:00:00+00,2023-01-01 20:00:00+00)\') = TRUE', [1]],
+            'is contained by tstzrange' => ['SELECT r.id FROM '.ContainsRanges::class." r WHERE IS_CONTAINED_BY('[2023-01-01 12:00:00+00,2023-01-01 16:00:00+00)', r.tstzRange) = TRUE", [1]],
+            'overlaps tstzrange' => ['SELECT r.id FROM '.ContainsRanges::class." r WHERE OVERLAPS(r.tstzRange, '[2023-01-01 16:00:00+00,2023-01-01 20:00:00+00)') = TRUE", [1]],
         ];
     }
 }

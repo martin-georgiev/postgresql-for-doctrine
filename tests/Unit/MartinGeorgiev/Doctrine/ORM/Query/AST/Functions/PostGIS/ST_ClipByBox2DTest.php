@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_ClipByBox2D;
 use Tests\Unit\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\TestCase;
 
@@ -27,8 +28,8 @@ final class ST_ClipByBox2DTest extends TestCase
     protected function getDqlStatements(): array
     {
         return [
-            'clips geometry with literal box' => 'SELECT ST_CLIPBYBOX2D(g.geometry1, \'BOX(0 0, 4 4)\') FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g',
-            'clips geometry with parameter placeholder' => 'SELECT ST_CLIPBYBOX2D(g.geometry1, :box_param) FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g',
+            'clips geometry with literal box' => "SELECT ST_CLIPBYBOX2D(g.geometry1, 'BOX(0 0, 4 4)') FROM ".ContainsGeometries::class.' g',
+            'clips geometry with parameter placeholder' => 'SELECT ST_CLIPBYBOX2D(g.geometry1, :box_param) FROM '.ContainsGeometries::class.' g',
         ];
     }
 }

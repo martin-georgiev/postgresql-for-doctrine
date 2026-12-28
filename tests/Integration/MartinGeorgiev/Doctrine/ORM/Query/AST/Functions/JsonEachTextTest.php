@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsJsons;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\JsonEachText;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -22,7 +23,7 @@ final class JsonEachTextTest extends JsonTestCase
     public function returns_the_key_value_pairs_as_text_from_an_entity_field(): void
     {
         $dql = 'SELECT JSON_EACH_TEXT(t.jsonObject1) as result 
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsJsons t 
+                FROM '.ContainsJsons::class.' t 
                 WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql);
         $this->assertCount(4, $result);

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Area;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Equals;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Scale;
@@ -24,7 +25,7 @@ final class ST_ScaleTest extends SpatialOperatorTestCase
     public function returns_the_scaled_geometry_from_entity_fields(): void
     {
         $dql = 'SELECT ST_EQUALS(ST_SCALE(g.geometry1, 2.0, 2.0), g.geometry1) as result
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g
+                FROM '.ContainsGeometries::class.' g
                 WHERE g.id = 1';
 
         $result = $this->executeDqlQuery($dql);
@@ -35,7 +36,7 @@ final class ST_ScaleTest extends SpatialOperatorTestCase
     public function returns_the_scaled_geometry_with_z_factor(): void
     {
         $dql = 'SELECT ST_AREA(ST_SCALE(g.geometry1, 2, 3, 15)) as result
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g
+                FROM '.ContainsGeometries::class.' g
                 WHERE g.id = 2';
 
         $result = $this->executeDqlQuery($dql);

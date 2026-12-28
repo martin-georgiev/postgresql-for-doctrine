@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_AsEWKT;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -20,7 +21,7 @@ final class ST_AsEWKTTest extends SpatialOperatorTestCase
     public function returns_the_ewkt_from_an_entity_field(): void
     {
         $dql = 'SELECT ST_ASEWKT(g.geography1) as result
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g
+                FROM '.ContainsGeometries::class.' g
                 WHERE g.id = 1';
 
         $result = $this->executeDqlQuery($dql);
@@ -31,7 +32,7 @@ final class ST_AsEWKTTest extends SpatialOperatorTestCase
     public function returns_the_ewkt_with_max_decimal_digits(): void
     {
         $dql = 'SELECT ST_ASEWKT(g.geography1, 2) as result
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g
+                FROM '.ContainsGeometries::class.' g
                 WHERE g.id = 1';
 
         $result = $this->executeDqlQuery($dql);

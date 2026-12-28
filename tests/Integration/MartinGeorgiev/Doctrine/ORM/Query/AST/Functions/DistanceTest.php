@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsPoints;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Distance;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Integration\MartinGeorgiev\TestCase;
@@ -60,7 +61,7 @@ final class DistanceTest extends TestCase
     public function returns_the_distance_from_entity_fields(): void
     {
         $dql = 'SELECT DISTANCE(t.point1, t.point2) as result
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsPoints t
+                FROM '.ContainsPoints::class.' t
                 WHERE t.id = 1';
 
         $result = $this->executeDqlQuery($dql);

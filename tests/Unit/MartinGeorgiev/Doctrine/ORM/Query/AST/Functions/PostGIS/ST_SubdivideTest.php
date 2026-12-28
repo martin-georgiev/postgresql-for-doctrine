@@ -33,11 +33,11 @@ final class ST_SubdivideTest extends TestCase
     protected function getDqlStatements(): array
     {
         return [
-            'SELECT ST_SUBDIVIDE(g.geometry1, 256) FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g',
-            'SELECT ST_SUBDIVIDE(g.geometry1, :dql_parameter) FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g',
-            'SELECT ST_SUBDIVIDE(g.geometry1, MIN(1)) FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g',
-            'SELECT ST_SUBDIVIDE(g.geometry1, 256, 0.5) FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g',
-            'SELECT ST_SUBDIVIDE(g.geometry1) FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g',
+            'SELECT ST_SUBDIVIDE(g.geometry1, 256) FROM '.ContainsGeometries::class.' g',
+            'SELECT ST_SUBDIVIDE(g.geometry1, :dql_parameter) FROM '.ContainsGeometries::class.' g',
+            'SELECT ST_SUBDIVIDE(g.geometry1, MIN(1)) FROM '.ContainsGeometries::class.' g',
+            'SELECT ST_SUBDIVIDE(g.geometry1, 256, 0.5) FROM '.ContainsGeometries::class.' g',
+            'SELECT ST_SUBDIVIDE(g.geometry1) FROM '.ContainsGeometries::class.' g',
         ];
     }
 

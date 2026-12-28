@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_CoordDim;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Force3D;
 use PHPUnit\Framework\Attributes\Test;
@@ -23,7 +24,7 @@ final class ST_Force3DTest extends SpatialOperatorTestCase
     {
         $dql = 'SELECT ST_COORDDIM(g.geometry1) as original,
                        ST_COORDDIM(ST_FORCE3D(g.geometry1)) as transformed
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g
+                FROM '.ContainsGeometries::class.' g
                 WHERE g.id = 11';
 
         $result = $this->executeDqlQuery($dql);
@@ -36,7 +37,7 @@ final class ST_Force3DTest extends SpatialOperatorTestCase
     {
         $dql = 'SELECT ST_COORDDIM(g.geometry1) as original,
                        ST_COORDDIM(ST_FORCE3D(g.geometry1)) as transformed
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g
+                FROM '.ContainsGeometries::class.' g
                 WHERE g.id = 1';
 
         $result = $this->executeDqlQuery($dql);

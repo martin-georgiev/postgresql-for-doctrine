@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsJsons;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\JsonbBuildArray;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\JsonGetFieldAsText;
 use PHPUnit\Framework\Attributes\Test;
@@ -21,9 +22,9 @@ final class JsonbBuildArrayTest extends JsonTestCase
     #[Test]
     public function creates_a_jsonb_array_from_text_literals(): void
     {
-        $dql = "SELECT JSONB_BUILD_ARRAY('a', 'b', 'c') as result 
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsJsons t 
-                WHERE t.id = 1";
+        $dql = 'SELECT JSONB_BUILD_ARRAY(\'a\', \'b\', \'c\') as result 
+                FROM '.ContainsJsons::class.' t 
+                WHERE t.id = 1';
 
         $result = $this->executeDqlQuery($dql);
         $this->assertIsString($result[0]['result']);
@@ -35,9 +36,9 @@ final class JsonbBuildArrayTest extends JsonTestCase
     #[Test]
     public function creates_a_jsonb_array_from_entity_fields(): void
     {
-        $dql = "SELECT JSONB_BUILD_ARRAY(JSON_GET_FIELD_AS_TEXT(t.jsonbObject1, 'name'), JSON_GET_FIELD_AS_TEXT(t.jsonbObject1, 'age')) as result 
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsJsons t 
-                WHERE t.id = 1";
+        $dql = 'SELECT JSONB_BUILD_ARRAY(JSON_GET_FIELD_AS_TEXT(t.jsonbObject1, \'name\'), JSON_GET_FIELD_AS_TEXT(t.jsonbObject1, \'age\')) as result 
+                FROM '.ContainsJsons::class.' t 
+                WHERE t.id = 1';
 
         $result = $this->executeDqlQuery($dql);
         $this->assertIsString($result[0]['result']);

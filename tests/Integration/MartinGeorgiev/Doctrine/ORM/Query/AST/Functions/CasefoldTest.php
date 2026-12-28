@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsTexts;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Casefold;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -25,9 +26,9 @@ final class CasefoldTest extends TextTestCase
     #[Test]
     public function returns_the_case_folded_text_from_a_text_literal(): void
     {
-        $dql = "SELECT CASEFOLD('Hello Doctrine') as result
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t
-                WHERE t.id = 1";
+        $dql = 'SELECT CASEFOLD(\'Hello Doctrine\') as result
+                FROM '.ContainsTexts::class.' t
+                WHERE t.id = 1';
 
         $result = $this->executeDqlQuery($dql);
         $this->assertSame('hello doctrine', $result[0]['result']);
@@ -37,7 +38,7 @@ final class CasefoldTest extends TextTestCase
     public function returns_the_case_folded_text_from_an_entity_field(): void
     {
         $dql = 'SELECT CASEFOLD(t.text1) as result
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t
+                FROM '.ContainsTexts::class.' t
                 WHERE t.id = 1';
 
         $result = $this->executeDqlQuery($dql);

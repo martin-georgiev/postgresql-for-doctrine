@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Equals;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_RemoveSmallParts;
 use PHPUnit\Framework\Attributes\Test;
@@ -28,7 +29,7 @@ final class ST_RemoveSmallPartsTest extends SpatialOperatorTestCase
     public function returns_the_geometry_without_small_parts_from_entity_fields(): void
     {
         $dql = 'SELECT ST_EQUALS(ST_REMOVESMALLPARTS(g.geometry1, 1, 0), g.geometry1) as result
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g
+                FROM '.ContainsGeometries::class.' g
                 WHERE g.id = 2';
 
         $result = $this->executeDqlQuery($dql);

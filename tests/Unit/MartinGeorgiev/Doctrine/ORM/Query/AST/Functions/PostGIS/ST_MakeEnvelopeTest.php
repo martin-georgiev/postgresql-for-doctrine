@@ -30,8 +30,8 @@ final class ST_MakeEnvelopeTest extends TestCase
     protected function getDqlStatements(): array
     {
         return [
-            'creates envelope from bounds' => 'SELECT ST_MAKEENVELOPE(0, 0, 1, 1) FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g',
-            'creates envelope with SRID' => 'SELECT ST_MAKEENVELOPE(0, 0, 1, 1, 4326) FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g',
+            'creates envelope from bounds' => 'SELECT ST_MAKEENVELOPE(0, 0, 1, 1) FROM '.ContainsGeometries::class.' g',
+            'creates envelope with SRID' => 'SELECT ST_MAKEENVELOPE(0, 0, 1, 1, 4326) FROM '.ContainsGeometries::class.' g',
         ];
     }
 

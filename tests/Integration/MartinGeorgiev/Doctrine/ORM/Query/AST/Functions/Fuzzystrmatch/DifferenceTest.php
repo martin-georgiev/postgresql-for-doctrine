@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Fuzzystrmatch;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsTexts;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Fuzzystrmatch\Difference;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -19,9 +20,9 @@ final class DifferenceTest extends TestCase
     #[Test]
     public function returns_the_similarity_score_from_text_literals(): void
     {
-        $dql = "SELECT DIFFERENCE('Anne', 'Anton') as result
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t
-                WHERE t.id = 1";
+        $dql = 'SELECT DIFFERENCE(\'Anne\', \'Anton\') as result
+                FROM '.ContainsTexts::class.' t
+                WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql);
         $this->assertSame(2, $result[0]['result']);
     }
@@ -30,7 +31,7 @@ final class DifferenceTest extends TestCase
     public function returns_the_similarity_score_from_entity_fields(): void
     {
         $dql = 'SELECT DIFFERENCE(t.text1, t.text2) as result
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t
+                FROM '.ContainsTexts::class.' t
                 WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql);
         $this->assertSame(0, $result[0]['result']);

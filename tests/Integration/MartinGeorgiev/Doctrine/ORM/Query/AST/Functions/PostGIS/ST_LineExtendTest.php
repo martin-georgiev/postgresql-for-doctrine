@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Length;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_LineExtend;
 use PHPUnit\Framework\Attributes\Test;
@@ -22,7 +23,7 @@ final class ST_LineExtendTest extends SpatialOperatorTestCase
     public function returns_the_extended_line_from_an_entity_field(): void
     {
         $dql = 'SELECT ST_LENGTH(ST_LINEEXTEND(g.geometry1, 0.5)) as result
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g
+                FROM '.ContainsGeometries::class.' g
                 WHERE g.id = 3';
 
         $result = $this->executeDqlQuery($dql);
@@ -35,7 +36,7 @@ final class ST_LineExtendTest extends SpatialOperatorTestCase
     public function returns_the_extended_line_with_distance_backward(): void
     {
         $dql = 'SELECT ST_LENGTH(ST_LINEEXTEND(g.geometry1, 0.5, 0.5)) as result
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g
+                FROM '.ContainsGeometries::class.' g
                 WHERE g.id = 3';
 
         $result = $this->executeDqlQuery($dql);

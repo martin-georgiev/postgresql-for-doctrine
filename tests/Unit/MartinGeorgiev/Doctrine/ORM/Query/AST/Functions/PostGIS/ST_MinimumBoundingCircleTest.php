@@ -30,8 +30,8 @@ final class ST_MinimumBoundingCircleTest extends TestCase
     protected function getDqlStatements(): array
     {
         return [
-            'computes bounding circle' => 'SELECT ST_MINIMUMBOUNDINGCIRCLE(g.geometry1) FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g',
-            'computes bounding circle with segments per quarter' => 'SELECT ST_MINIMUMBOUNDINGCIRCLE(g.geometry1, 48) FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g',
+            'computes bounding circle' => 'SELECT ST_MINIMUMBOUNDINGCIRCLE(g.geometry1) FROM '.ContainsGeometries::class.' g',
+            'computes bounding circle with segments per quarter' => 'SELECT ST_MINIMUMBOUNDINGCIRCLE(g.geometry1, 48) FROM '.ContainsGeometries::class.' g',
         ];
     }
 

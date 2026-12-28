@@ -32,10 +32,10 @@ final class ST_MakePointTest extends TestCase
     protected function getDqlStatements(): array
     {
         return [
-            'creates 2D point' => 'SELECT ST_MAKEPOINT(1, 2) FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g',
-            'creates 3DZ point' => 'SELECT ST_MAKEPOINT(1, 2, 3) FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g',
-            'creates 4D point' => 'SELECT ST_MAKEPOINT(1, 2, 3, 4) FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g',
-            'creates 2D point from negative coordinates' => 'SELECT ST_MAKEPOINT(-71.1, 42.3) FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g',
+            'creates 2D point' => 'SELECT ST_MAKEPOINT(1, 2) FROM '.ContainsGeometries::class.' g',
+            'creates 3DZ point' => 'SELECT ST_MAKEPOINT(1, 2, 3) FROM '.ContainsGeometries::class.' g',
+            'creates 4D point' => 'SELECT ST_MAKEPOINT(1, 2, 3, 4) FROM '.ContainsGeometries::class.' g',
+            'creates 2D point from negative coordinates' => 'SELECT ST_MAKEPOINT(-71.1, 42.3) FROM '.ContainsGeometries::class.' g',
         ];
     }
 

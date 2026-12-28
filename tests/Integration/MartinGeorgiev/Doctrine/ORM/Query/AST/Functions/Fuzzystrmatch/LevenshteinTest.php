@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Fuzzystrmatch;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsTexts;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Fuzzystrmatch\Levenshtein;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -19,9 +20,9 @@ final class LevenshteinTest extends TestCase
     #[Test]
     public function returns_the_distance_from_text_literals(): void
     {
-        $dql = "SELECT LEVENSHTEIN('kitten', 'sitting') as result
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t
-                WHERE t.id = 1";
+        $dql = 'SELECT LEVENSHTEIN(\'kitten\', \'sitting\') as result
+                FROM '.ContainsTexts::class.' t
+                WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql);
         $this->assertSame(3, $result[0]['result']);
     }
@@ -30,7 +31,7 @@ final class LevenshteinTest extends TestCase
     public function returns_the_distance_from_entity_fields(): void
     {
         $dql = 'SELECT LEVENSHTEIN(t.text1, t.text2) as result
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t
+                FROM '.ContainsTexts::class.' t
                 WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql);
         $this->assertSame(9, $result[0]['result']);
@@ -39,9 +40,9 @@ final class LevenshteinTest extends TestCase
     #[Test]
     public function returns_the_distance_with_custom_costs(): void
     {
-        $dql = "SELECT LEVENSHTEIN('kitten', 'sitting', 1, 2, 3) as result
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t
-                WHERE t.id = 1";
+        $dql = 'SELECT LEVENSHTEIN(\'kitten\', \'sitting\', 1, 2, 3) as result
+                FROM '.ContainsTexts::class.' t
+                WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql);
         $this->assertSame(7, $result[0]['result']);
     }

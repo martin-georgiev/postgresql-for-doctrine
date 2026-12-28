@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_FlipCoordinates;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_X;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Y;
@@ -25,7 +26,7 @@ final class ST_FlipCoordinatesTest extends SpatialOperatorTestCase
     {
         $dql = 'SELECT ST_X(g.geometry1) as original_x, ST_Y(g.geometry1) as original_y,
                        ST_X(ST_FLIPCOORDINATES(g.geometry1)) as flipped_x, ST_Y(ST_FLIPCOORDINATES(g.geometry1)) as flipped_y
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g
+                FROM '.ContainsGeometries::class.' g
                 WHERE g.id = 1';
 
         $result = $this->executeDqlQuery($dql);

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsTexts;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Format;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -19,9 +20,9 @@ final class FormatTest extends TextTestCase
     #[Test]
     public function returns_the_formatted_text_from_text_literals(): void
     {
-        $dql = "SELECT FORMAT('Hello %s', 'world') as result 
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t 
-                WHERE t.id = 3";
+        $dql = 'SELECT FORMAT(\'Hello %s\', \'world\') as result 
+                FROM '.ContainsTexts::class.' t 
+                WHERE t.id = 3';
 
         $result = $this->executeDqlQuery($dql);
         $this->assertSame('Hello world', $result[0]['result']);
@@ -30,9 +31,9 @@ final class FormatTest extends TextTestCase
     #[Test]
     public function returns_the_formatted_text_from_entity_fields(): void
     {
-        $dql = "SELECT FORMAT('%s - %s', t.text1, t.text2) as result 
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t 
-                WHERE t.id = 3";
+        $dql = 'SELECT FORMAT(\'%s - %s\', t.text1, t.text2) as result 
+                FROM '.ContainsTexts::class.' t 
+                WHERE t.id = 3';
 
         $result = $this->executeDqlQuery($dql);
         $this->assertSame('foo - bar', $result[0]['result']);

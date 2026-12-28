@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Point;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_SRID;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_X;
@@ -24,7 +25,7 @@ final class ST_PointTest extends SpatialOperatorTestCase
     public function creates_the_point_from_numeric_literals(): void
     {
         $dql = 'SELECT ST_X(ST_POINT(42, 7)) as result
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g
+                FROM '.ContainsGeometries::class.' g
                 WHERE g.id = 1';
 
         $result = $this->executeDqlQuery($dql);
@@ -35,7 +36,7 @@ final class ST_PointTest extends SpatialOperatorTestCase
     public function creates_the_point_with_srid(): void
     {
         $dql = 'SELECT ST_SRID(ST_POINT(1, 2, 4326)) as result
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g
+                FROM '.ContainsGeometries::class.' g
                 WHERE g.id = 1';
 
         $result = $this->executeDqlQuery($dql);

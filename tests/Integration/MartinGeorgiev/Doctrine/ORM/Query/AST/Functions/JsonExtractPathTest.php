@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsJsons;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\JsonExtractPath;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -19,9 +20,9 @@ final class JsonExtractPathTest extends JsonTestCase
     #[Test]
     public function returns_the_json_at_a_path_from_an_entity_field(): void
     {
-        $dql = "SELECT JSON_EXTRACT_PATH(t.jsonObject1, 'address', 'city') as result 
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsJsons t 
-                WHERE t.id = 1";
+        $dql = 'SELECT JSON_EXTRACT_PATH(t.jsonObject1, \'address\', \'city\') as result 
+                FROM '.ContainsJsons::class.' t 
+                WHERE t.id = 1';
 
         $result = $this->executeDqlQuery($dql);
         $this->assertSame('"New York"', $result[0]['result']);

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsTexts;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Right;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -20,7 +21,7 @@ final class RightTest extends TextTestCase
     public function returns_the_rightmost_characters_from_an_entity_field(): void
     {
         $dql = 'SELECT RIGHT(t.text1, 6) as result 
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsTexts t 
+                FROM '.ContainsTexts::class.' t 
                 WHERE t.id = 1';
 
         $result = $this->executeDqlQuery($dql);
@@ -30,9 +31,9 @@ final class RightTest extends TextTestCase
     #[Test]
     public function returns_the_rightmost_characters_from_a_literal(): void
     {
-        $dql = "SELECT RIGHT('this is a test string', 6) as result
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t
-                WHERE t.id = 1";
+        $dql = 'SELECT RIGHT(\'this is a test string\', 6) as result
+                FROM '.ContainsTexts::class.' t
+                WHERE t.id = 1';
 
         $result = $this->executeDqlQuery($dql);
         $this->assertSame('string', $result[0]['result']);

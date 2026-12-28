@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\DBAL\Types;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsRanges;
 use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\Int8Range as Int8RangeValueObject;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -53,9 +54,9 @@ final class Int8RangeTypeTest extends RangeTypeTestCase
     public static function provideOperatorScenarios(): array
     {
         return [
-            'contains int8range' => ['SELECT r.id FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsRanges r WHERE CONTAINS(r.int8Range, \'[150,800)\') = TRUE', [1]],
-            'is contained by int8range' => ['SELECT r.id FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsRanges r WHERE IS_CONTAINED_BY(\'[200,800)\', r.int8Range) = TRUE', [1]],
-            'overlaps int8range' => ['SELECT r.id FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsRanges r WHERE OVERLAPS(r.int8Range, \'[800,1200)\') = TRUE', [1, 2]],
+            'contains int8range' => ['SELECT r.id FROM '.ContainsRanges::class." r WHERE CONTAINS(r.int8Range, '[150,800)') = TRUE", [1]],
+            'is contained by int8range' => ['SELECT r.id FROM '.ContainsRanges::class." r WHERE IS_CONTAINED_BY('[200,800)', r.int8Range) = TRUE", [1]],
+            'overlaps int8range' => ['SELECT r.id FROM '.ContainsRanges::class." r WHERE OVERLAPS(r.int8Range, '[800,1200)') = TRUE", [1, 2]],
         ];
     }
 }

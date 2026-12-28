@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsTexts;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Sha512;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -21,9 +22,9 @@ final class Sha512Test extends TextTestCase
     #[Test]
     public function returns_the_sha512_hash_from_a_literal(): void
     {
-        $dql = "SELECT SHA512('Hello Doctrine') as result
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t
-                WHERE t.id = 1";
+        $dql = 'SELECT SHA512(\'Hello Doctrine\') as result
+                FROM '.ContainsTexts::class.' t
+                WHERE t.id = 1';
 
         $result = $this->executeDqlQuery($dql);
         $this->assertByteaEquals('a7404495c235d30a9a2ba8766880c77e9b8f6b2187633e5d3b8054c14b6c9cfb134f1cbc72b40b165826f12579235c691bcb4f7f2a37d8e88ef31555fdf1f0c6', $result[0]['result']);
@@ -33,7 +34,7 @@ final class Sha512Test extends TextTestCase
     public function returns_the_sha512_hash_from_an_entity_field(): void
     {
         $dql = 'SELECT SHA512(t.text1) as result
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t
+                FROM '.ContainsTexts::class.' t
                 WHERE t.id = 1';
 
         $result = $this->executeDqlQuery($dql);

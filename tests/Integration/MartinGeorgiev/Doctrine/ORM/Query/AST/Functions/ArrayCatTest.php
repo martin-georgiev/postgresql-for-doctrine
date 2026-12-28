@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsArrays;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Arr;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\ArrayCat;
 use PHPUnit\Framework\Attributes\Test;
@@ -21,7 +22,7 @@ final class ArrayCatTest extends ArrayTestCase
     #[Test]
     public function returns_the_concatenated_array_from_array_literals(): void
     {
-        $dql = "SELECT ARRAY_CAT(ARR('apple', 'banana'), ARR('orange', 'kiwi')) as result FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsArrays t WHERE t.id = 1";
+        $dql = "SELECT ARRAY_CAT(ARR('apple', 'banana'), ARR('orange', 'kiwi')) as result FROM ".ContainsArrays::class.' t WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql);
         $actual = $this->transformPostgresArray($result[0]['result']);
         $this->assertSame(['apple', 'banana', 'orange', 'kiwi'], $actual);
@@ -30,7 +31,7 @@ final class ArrayCatTest extends ArrayTestCase
     #[Test]
     public function returns_the_concatenated_array_from_entity_fields(): void
     {
-        $dql = 'SELECT ARRAY_CAT(t.textArray, t.textArray) as result FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsArrays t WHERE t.id = 1';
+        $dql = 'SELECT ARRAY_CAT(t.textArray, t.textArray) as result FROM '.ContainsArrays::class.' t WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql);
         $actual = $this->transformPostgresArray($result[0]['result']);
         $this->assertSame(['apple', 'banana', 'orange', 'apple', 'banana', 'orange'], $actual);

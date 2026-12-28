@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsArrays;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Overlaps;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -31,8 +32,8 @@ final class OverlapsTest extends ArrayTestCase
     public function returns_whether_the_arrays_overlap_from_entity_fields(): void
     {
         $dql = 'SELECT OVERLAPS(t1.textArray, t2.textArray) as result 
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsArrays t1,
-                     Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsArrays t2
+                FROM '.ContainsArrays::class.' t1,
+                     '.ContainsArrays::class.' t2
                 WHERE t1.id = 1 AND t2.id = 2';
 
         $result = $this->executeDqlQuery($dql);

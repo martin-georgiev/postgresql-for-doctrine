@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsDates;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\GenerateTimeSeries;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -19,9 +20,9 @@ final class GenerateTimeSeriesTest extends DateTestCase
     #[Test]
     public function returns_the_time_series_from_entity_fields(): void
     {
-        $dql = "SELECT GENERATE_TIME_SERIES(t.datetime1, t.datetime2, '12 hours') as result
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsDates t
-                WHERE t.id = 1";
+        $dql = 'SELECT GENERATE_TIME_SERIES(t.datetime1, t.datetime2, \'12 hours\') as result
+                FROM '.ContainsDates::class.' t
+                WHERE t.id = 1';
 
         $result = $this->executeDqlQuery($dql);
 
@@ -35,9 +36,9 @@ final class GenerateTimeSeriesTest extends DateTestCase
     #[Test]
     public function returns_the_time_series_with_a_time_zone(): void
     {
-        $dql = "SELECT GENERATE_TIME_SERIES(t.datetimetz1, t.datetimetz2, '12 hours', 'UTC') as result
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsDates t
-                WHERE t.id = 1";
+        $dql = 'SELECT GENERATE_TIME_SERIES(t.datetimetz1, t.datetimetz2, \'12 hours\', \'UTC\') as result
+                FROM '.ContainsDates::class.' t
+                WHERE t.id = 1';
 
         $result = $this->executeDqlQuery($dql);
 

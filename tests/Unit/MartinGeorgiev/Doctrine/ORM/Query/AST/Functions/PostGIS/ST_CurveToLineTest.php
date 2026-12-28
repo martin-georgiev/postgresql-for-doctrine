@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_CurveToLine;
 use Tests\Unit\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\TestCase;
 
@@ -27,8 +28,8 @@ final class ST_CurveToLineTest extends TestCase
     protected function getDqlStatements(): array
     {
         return [
-            'SELECT ST_CURVETOLINE(g.geometry1) FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g',
-            'SELECT ST_CURVETOLINE(g.geometry1, 0.01, 1, 0) FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g',
+            'SELECT ST_CURVETOLINE(g.geometry1) FROM '.ContainsGeometries::class.' g',
+            'SELECT ST_CURVETOLINE(g.geometry1, 0.01, 1, 0) FROM '.ContainsGeometries::class.' g',
         ];
     }
 }

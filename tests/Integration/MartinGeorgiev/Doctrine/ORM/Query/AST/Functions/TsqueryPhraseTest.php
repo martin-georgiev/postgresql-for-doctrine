@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsTexts;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\ToTsquery;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\TsqueryPhrase;
 use PHPUnit\Framework\Attributes\Test;
@@ -21,7 +22,7 @@ final class TsqueryPhraseTest extends TextTestCase
     #[Test]
     public function creates_a_phrase_query_from_two_tsqueries(): void
     {
-        $dql = "SELECT TSQUERY_PHRASE(TO_TSQUERY('lorem'), TO_TSQUERY('ipsum')) as result FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t WHERE t.id = 1";
+        $dql = "SELECT TSQUERY_PHRASE(TO_TSQUERY('lorem'), TO_TSQUERY('ipsum')) as result FROM ".ContainsTexts::class.' t WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql);
         $this->assertSame("'lorem' <-> 'ipsum'", $result[0]['result']);
     }
@@ -29,7 +30,7 @@ final class TsqueryPhraseTest extends TextTestCase
     #[Test]
     public function creates_a_phrase_query_with_a_distance(): void
     {
-        $dql = "SELECT TSQUERY_PHRASE(TO_TSQUERY('lorem'), TO_TSQUERY('ipsum'), 2) as result FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t WHERE t.id = 1";
+        $dql = "SELECT TSQUERY_PHRASE(TO_TSQUERY('lorem'), TO_TSQUERY('ipsum'), 2) as result FROM ".ContainsTexts::class.' t WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql);
         $this->assertSame("'lorem' <2> 'ipsum'", $result[0]['result']);
     }

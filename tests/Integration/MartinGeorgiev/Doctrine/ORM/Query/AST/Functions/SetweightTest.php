@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsTexts;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Setweight;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\ToTsvector;
 use PHPUnit\Framework\Attributes\Test;
@@ -21,7 +22,7 @@ final class SetweightTest extends TextTestCase
     #[Test]
     public function returns_a_weighted_tsvector_from_an_entity_field(): void
     {
-        $dql = "SELECT SETWEIGHT(TO_TSVECTOR(t.text1), 'A') as result FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t WHERE t.id = 2";
+        $dql = "SELECT SETWEIGHT(TO_TSVECTOR(t.text1), 'A') as result FROM ".ContainsTexts::class.' t WHERE t.id = 2';
         $result = $this->executeDqlQuery($dql);
         $this->assertSame("'dolor':3A 'ipsum':2A 'lorem':1A", $result[0]['result']);
     }
@@ -29,7 +30,7 @@ final class SetweightTest extends TextTestCase
     #[Test]
     public function returns_a_weighted_tsvector_from_a_literal(): void
     {
-        $dql = "SELECT SETWEIGHT(TO_TSVECTOR('lorem ipsum dolor'), 'B') as result FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t WHERE t.id = 1";
+        $dql = "SELECT SETWEIGHT(TO_TSVECTOR('lorem ipsum dolor'), 'B') as result FROM ".ContainsTexts::class.' t WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql);
         $this->assertSame("'dolor':3B 'ipsum':2B 'lorem':1B", $result[0]['result']);
     }

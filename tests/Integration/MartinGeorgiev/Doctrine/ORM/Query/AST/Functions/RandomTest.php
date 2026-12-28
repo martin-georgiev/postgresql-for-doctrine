@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsNumerics;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Random;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -19,7 +20,7 @@ final class RandomTest extends NumericTestCase
     #[Test]
     public function returns_a_random_value(): void
     {
-        $dql = 'SELECT RANDOM() as result FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsNumerics t WHERE t.id = 1';
+        $dql = 'SELECT RANDOM() as result FROM '.ContainsNumerics::class.' t WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql);
         $this->assertGreaterThanOrEqual(0.0, $result[0]['result']);
         $this->assertLessThanOrEqual(1.0, $result[0]['result']);
@@ -30,7 +31,7 @@ final class RandomTest extends NumericTestCase
     {
         $this->requirePostgresVersion(170000, 'random() with bounds');
 
-        $dql = 'SELECT RANDOM(1, t.integer1) as result FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsNumerics t WHERE t.id = 1';
+        $dql = 'SELECT RANDOM(1, t.integer1) as result FROM '.ContainsNumerics::class.' t WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql);
         $this->assertIsInt($result[0]['result']);
         $this->assertGreaterThanOrEqual(1, $result[0]['result']);
@@ -42,7 +43,7 @@ final class RandomTest extends NumericTestCase
     {
         $this->requirePostgresVersion(170000, 'random() with bounds');
 
-        $dql = 'SELECT RANDOM(t.integer1, t.integer2) as result FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsNumerics t WHERE t.id = 1';
+        $dql = 'SELECT RANDOM(t.integer1, t.integer2) as result FROM '.ContainsNumerics::class.' t WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql);
         $this->assertIsInt($result[0]['result']);
         $this->assertGreaterThanOrEqual(10, $result[0]['result']);

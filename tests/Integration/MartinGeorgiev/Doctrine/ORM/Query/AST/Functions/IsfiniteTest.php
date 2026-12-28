@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsDates;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Isfinite;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -20,7 +21,7 @@ final class IsfiniteTest extends DateTestCase
     public function returns_whether_the_value_is_finite_from_an_entity_field(): void
     {
         $dql = 'SELECT ISFINITE(t.date1) as result
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsDates t
+                FROM '.ContainsDates::class.' t
                 WHERE t.id = 1';
 
         $result = $this->executeDqlQuery($dql);

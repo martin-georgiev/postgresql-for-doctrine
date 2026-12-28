@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\NDimensionalOverlaps;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -20,7 +21,7 @@ final class NDimensionalOverlapsTest extends SpatialOperatorTestCase
     public function returns_whether_the_n_dimensional_bounding_boxes_overlap_from_entity_fields(): void
     {
         $dql = 'SELECT ND_OVERLAPS(g.geometry1, g.geometry2) as result
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g
+                FROM '.ContainsGeometries::class.' g
                 WHERE g.id = 2';
 
         $result = $this->executeDqlQuery($dql);

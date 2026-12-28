@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsRanges;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\RangeMinusMulti;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -25,7 +26,7 @@ final class RangeMinusMultiTest extends RangeTestCase
     #[Test]
     public function returns_the_remaining_ranges_from_a_range_literal(): void
     {
-        $dql = "SELECT RANGE_MINUS_MULTI(t.int4Range, '[3,4)') as result FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsRanges t WHERE t.id = 1";
+        $dql = "SELECT RANGE_MINUS_MULTI(t.int4Range, '[3,4)') as result FROM ".ContainsRanges::class.' t WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql);
         $this->assertSame(['[1,3)', '[4,10)'], \array_column($result, 'result'));
     }
@@ -33,7 +34,7 @@ final class RangeMinusMultiTest extends RangeTestCase
     #[Test]
     public function returns_the_remaining_ranges_from_entity_fields(): void
     {
-        $dql = 'SELECT RANGE_MINUS_MULTI(t.int4Range, u.int4Range) as result FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsRanges t, Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsRanges u WHERE t.id = 1 AND u.id = 2';
+        $dql = 'SELECT RANGE_MINUS_MULTI(t.int4Range, u.int4Range) as result FROM '.ContainsRanges::class.' t, '.ContainsRanges::class.' u WHERE t.id = 1 AND u.id = 2';
         $result = $this->executeDqlQuery($dql);
         $this->assertSame(['[1,5)'], \array_column($result, 'result'));
     }

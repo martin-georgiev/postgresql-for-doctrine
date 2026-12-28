@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsNumerics;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Stddev;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -20,7 +21,7 @@ final class StddevTest extends NumericTestCase
     public function returns_the_sample_standard_deviation_from_an_entity_field(): void
     {
         $dql = 'SELECT STDDEV(t.integer1) as result
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsNumerics t';
+                FROM '.ContainsNumerics::class.' t';
         $result = $this->executeDqlQuery($dql);
         $this->assertNull($result[0]['result']);
     }
