@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Equals;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_GeometryType;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Rotate;
@@ -24,7 +25,7 @@ final class ST_RotateTest extends SpatialOperatorTestCase
     public function returns_the_rotated_geometry_from_entity_fields(): void
     {
         $dql = 'SELECT ST_EQUALS(ST_ROTATE(g.geometry1, 0.785398), g.geometry1) as result
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g
+                FROM '.ContainsGeometries::class.' g
                 WHERE g.id = 1';
 
         $result = $this->executeDqlQuery($dql);
@@ -35,7 +36,7 @@ final class ST_RotateTest extends SpatialOperatorTestCase
     public function returns_the_rotated_geometry_with_origin(): void
     {
         $dql = 'SELECT ST_GEOMETRYTYPE(ST_ROTATE(g.geometry1, 1.570796, 21, 22)) as result
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g
+                FROM '.ContainsGeometries::class.' g
                 WHERE g.id = 2';
 
         $result = $this->executeDqlQuery($dql);

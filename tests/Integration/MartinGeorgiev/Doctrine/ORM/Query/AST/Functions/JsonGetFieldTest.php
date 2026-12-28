@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsJsons;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\JsonGetField;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -19,7 +20,7 @@ final class JsonGetFieldTest extends JsonTestCase
     #[Test]
     public function returns_the_json_field_by_property_name_from_an_entity_field(): void
     {
-        $dql = "SELECT JSON_GET_FIELD(t.jsonObject1, 'name') as result FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsJsons t WHERE t.id = 1";
+        $dql = "SELECT JSON_GET_FIELD(t.jsonObject1, 'name') as result FROM ".ContainsJsons::class.' t WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql);
         $this->assertSame('"John"', $result[0]['result']);
     }
@@ -27,7 +28,7 @@ final class JsonGetFieldTest extends JsonTestCase
     #[Test]
     public function returns_the_json_field_by_index_from_an_entity_field(): void
     {
-        $dql = "SELECT JSON_GET_FIELD(JSON_GET_FIELD(t.jsonObject1, 'tags'), 0) as result FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsJsons t WHERE t.id = 1";
+        $dql = "SELECT JSON_GET_FIELD(JSON_GET_FIELD(t.jsonObject1, 'tags'), 0) as result FROM ".ContainsJsons::class.' t WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql);
         $this->assertSame('"developer"', $result[0]['result']);
     }
@@ -35,7 +36,7 @@ final class JsonGetFieldTest extends JsonTestCase
     #[Test]
     public function returns_the_json_field_by_negative_index_from_an_entity_field(): void
     {
-        $dql = "SELECT JSON_GET_FIELD(JSON_GET_FIELD(t.jsonObject1, 'tags'), -1) as result FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsJsons t WHERE t.id = 1";
+        $dql = "SELECT JSON_GET_FIELD(JSON_GET_FIELD(t.jsonObject1, 'tags'), -1) as result FROM ".ContainsJsons::class.' t WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql);
         $this->assertSame('"manager"', $result[0]['result']);
     }

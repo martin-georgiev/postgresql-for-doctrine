@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsXml;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\XmlSerialize;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -19,9 +20,9 @@ final class XmlSerializeTest extends XmlTestCase
     #[Test]
     public function returns_the_serialized_xml_from_a_literal(): void
     {
-        $dql = "SELECT XMLSERIALIZE(CONTENT '<a/>' AS TEXT) as result
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsXml t
-                WHERE t.id = 1";
+        $dql = 'SELECT XMLSERIALIZE(CONTENT \'<a/>\' AS TEXT) as result
+                FROM '.ContainsXml::class.' t
+                WHERE t.id = 1';
 
         $result = $this->executeDqlQuery($dql);
         $this->assertSame('<a/>', $result[0]['result']);
@@ -31,7 +32,7 @@ final class XmlSerializeTest extends XmlTestCase
     public function returns_the_serialized_xml_from_an_entity_field(): void
     {
         $dql = 'SELECT XMLSERIALIZE(DOCUMENT t.content AS VARCHAR) as result
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsXml t
+                FROM '.ContainsXml::class.' t
                 WHERE t.id = 1';
 
         $result = $this->executeDqlQuery($dql);
@@ -42,7 +43,7 @@ final class XmlSerializeTest extends XmlTestCase
     public function returns_the_serialized_xml_with_indent(): void
     {
         $dql = 'SELECT XMLSERIALIZE(DOCUMENT t.content AS TEXT INDENT) as result
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsXml t
+                FROM '.ContainsXml::class.' t
                 WHERE t.id = 1';
 
         $result = $this->executeDqlQuery($dql);

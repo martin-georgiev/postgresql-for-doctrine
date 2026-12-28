@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_DistanceSphere;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -31,7 +32,7 @@ final class ST_DistanceSphereTest extends SpatialOperatorTestCase
     public function returns_the_distance_from_entity_fields(): void
     {
         $dql = 'SELECT ST_DISTANCESPHERE(g.geometry1, g.geometry2) as result
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g
+                FROM '.ContainsGeometries::class.' g
                 WHERE g.id = 1';
 
         $result = $this->executeDqlQuery($dql);
@@ -42,7 +43,7 @@ final class ST_DistanceSphereTest extends SpatialOperatorTestCase
     public function returns_the_distance_with_radius(): void
     {
         $dql = 'SELECT ST_DISTANCESPHERE(g.geometry1, g.geometry2, 1000000) as result
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g
+                FROM '.ContainsGeometries::class.' g
                 WHERE g.id = 1';
 
         $result = $this->executeDqlQuery($dql);

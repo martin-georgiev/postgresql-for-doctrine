@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_HausdorffDistance;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -20,7 +21,7 @@ final class ST_HausdorffDistanceTest extends SpatialOperatorTestCase
     public function returns_the_hausdorff_distance_from_entity_fields(): void
     {
         $dql = 'SELECT ST_HAUSDORFFDISTANCE(g.geometry1, g.geometry2) as result
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g
+                FROM '.ContainsGeometries::class.' g
                 WHERE g.id = 1';
 
         $result = $this->executeDqlQuery($dql);
@@ -31,7 +32,7 @@ final class ST_HausdorffDistanceTest extends SpatialOperatorTestCase
     public function returns_the_hausdorff_distance_with_densify_frac(): void
     {
         $dql = 'SELECT ST_HAUSDORFFDISTANCE(g.geometry1, g.geometry2, 0.8) as result
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g
+                FROM '.ContainsGeometries::class.' g
                 WHERE g.id = 2';
 
         $result = $this->executeDqlQuery($dql);

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsNumerics;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Numrange;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -19,7 +20,7 @@ final class NumrangeTest extends NumericTestCase
     #[Test]
     public function creates_a_range_from_entity_fields(): void
     {
-        $dql = 'SELECT NUMRANGE(t.decimal1, t.decimal2) as result FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsNumerics t WHERE t.id = 1';
+        $dql = 'SELECT NUMRANGE(t.decimal1, t.decimal2) as result FROM '.ContainsNumerics::class.' t WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql);
         $this->assertSame('[10.5,20.5)', $result[0]['result']);
     }
@@ -27,7 +28,7 @@ final class NumrangeTest extends NumericTestCase
     #[Test]
     public function creates_a_range_with_explicit_bounds(): void
     {
-        $dql = "SELECT NUMRANGE(t.decimal1, t.decimal2, '(]') as result FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsNumerics t WHERE t.id = 1";
+        $dql = "SELECT NUMRANGE(t.decimal1, t.decimal2, '(]') as result FROM ".ContainsNumerics::class.' t WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql);
         $this->assertSame('(10.5,20.5]', $result[0]['result']);
     }

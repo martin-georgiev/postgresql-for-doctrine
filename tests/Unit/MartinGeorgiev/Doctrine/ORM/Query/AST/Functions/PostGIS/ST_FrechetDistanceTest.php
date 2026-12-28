@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_FrechetDistance;
 use Tests\Unit\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\TestCase;
 
@@ -27,8 +28,8 @@ final class ST_FrechetDistanceTest extends TestCase
     protected function getDqlStatements(): array
     {
         return [
-            'SELECT ST_FRECHETDISTANCE(g.geometry1, g.geometry2) FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g',
-            'SELECT ST_FRECHETDISTANCE(g.geometry1, g.geometry2, 0.5) FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g',
+            'SELECT ST_FRECHETDISTANCE(g.geometry1, g.geometry2) FROM '.ContainsGeometries::class.' g',
+            'SELECT ST_FRECHETDISTANCE(g.geometry1, g.geometry2, 0.5) FROM '.ContainsGeometries::class.' g',
         ];
     }
 }

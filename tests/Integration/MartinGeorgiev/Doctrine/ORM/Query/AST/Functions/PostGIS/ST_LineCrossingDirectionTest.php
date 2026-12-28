@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_LineCrossingDirection;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -20,7 +21,7 @@ final class ST_LineCrossingDirectionTest extends SpatialOperatorTestCase
     public function returns_the_crossing_direction_from_entity_fields(): void
     {
         $dql = 'SELECT ST_LINECROSSINGDIRECTION(g.geometry1, g.geometry2) as result
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g
+                FROM '.ContainsGeometries::class.' g
                 WHERE g.id = 3';
 
         $result = $this->executeDqlQuery($dql);

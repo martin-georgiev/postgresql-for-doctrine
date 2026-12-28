@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsNumerics;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\GenerateNumericSeries;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -20,7 +21,7 @@ final class GenerateNumericSeriesTest extends NumericTestCase
     public function returns_the_numeric_series_from_entity_fields(): void
     {
         $dql = 'SELECT GENERATE_NUMERIC_SERIES(t.integer1, t.integer2) as result
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsNumerics t
+                FROM '.ContainsNumerics::class.' t
                 WHERE t.id = 1';
 
         $result = $this->executeDqlQuery($dql);
@@ -38,7 +39,7 @@ final class GenerateNumericSeriesTest extends NumericTestCase
     public function returns_the_numeric_series_with_an_explicit_step(): void
     {
         $dql = 'SELECT GENERATE_NUMERIC_SERIES(t.bigint1, t.bigint2, 1000) as result
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsNumerics t
+                FROM '.ContainsNumerics::class.' t
                 WHERE t.id = 1';
 
         $result = $this->executeDqlQuery($dql);
@@ -56,7 +57,7 @@ final class GenerateNumericSeriesTest extends NumericTestCase
     public function returns_the_numeric_series_from_numeric_literals(): void
     {
         $dql = 'SELECT GENERATE_NUMERIC_SERIES(1, 3) as result
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsNumerics t
+                FROM '.ContainsNumerics::class.' t
                 WHERE t.id = 1';
 
         $result = $this->executeDqlQuery($dql);

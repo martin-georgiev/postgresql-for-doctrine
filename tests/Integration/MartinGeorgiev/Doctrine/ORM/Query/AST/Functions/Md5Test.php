@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsTexts;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Md5;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -19,9 +20,9 @@ final class Md5Test extends TextTestCase
     #[Test]
     public function returns_the_md5_hash_from_a_literal(): void
     {
-        $dql = "SELECT MD5('Hello Doctrine') as result
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t
-                WHERE t.id = 1";
+        $dql = 'SELECT MD5(\'Hello Doctrine\') as result
+                FROM '.ContainsTexts::class.' t
+                WHERE t.id = 1';
 
         $result = $this->executeDqlQuery($dql);
         $this->assertSame(\md5('Hello Doctrine'), $result[0]['result']);
@@ -31,7 +32,7 @@ final class Md5Test extends TextTestCase
     public function returns_the_md5_hash_from_an_entity_field(): void
     {
         $dql = 'SELECT MD5(t.text1) as result
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t
+                FROM '.ContainsTexts::class.' t
                 WHERE t.id = 1';
 
         $result = $this->executeDqlQuery($dql);

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Segmentize;
 use Tests\Unit\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\TestCase;
 
@@ -26,7 +27,7 @@ final class ST_SegmentizeTest extends TestCase
     protected function getDqlStatements(): array
     {
         return [
-            'SELECT ST_SEGMENTIZE(g.geometry1, 0.5) FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g',
+            'SELECT ST_SEGMENTIZE(g.geometry1, 0.5) FROM '.ContainsGeometries::class.' g',
         ];
     }
 }

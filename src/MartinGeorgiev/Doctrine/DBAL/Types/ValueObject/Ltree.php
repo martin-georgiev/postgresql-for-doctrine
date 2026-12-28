@@ -98,7 +98,7 @@ class Ltree implements \Stringable, \JsonSerializable
         return 1 === \count($this->pathFromRoot);
     }
 
-    public function isAncestorOf(Ltree $ltree): bool
+    public function isAncestorOf(self $ltree): bool
     {
         if ($this->equals($ltree) || $ltree->isEmpty()) {
             return false;
@@ -113,7 +113,7 @@ class Ltree implements \Stringable, \JsonSerializable
         return \str_starts_with((string) $ltree, $prefix);
     }
 
-    public function isDescendantOf(Ltree $ltree): bool
+    public function isDescendantOf(self $ltree): bool
     {
         if ($this->equals($ltree) || $this->isEmpty()) {
             return false;
@@ -128,7 +128,7 @@ class Ltree implements \Stringable, \JsonSerializable
         return \str_starts_with((string) $this, $prefix);
     }
 
-    public function isParentOf(Ltree $ltree): bool
+    public function isParentOf(self $ltree): bool
     {
         if ($ltree->isEmpty()) {
             return false;
@@ -137,7 +137,7 @@ class Ltree implements \Stringable, \JsonSerializable
         return $this->equals($ltree->getParent());
     }
 
-    public function isChildOf(Ltree $ltree): bool
+    public function isChildOf(self $ltree): bool
     {
         if ($this->equals($ltree) || $this->isEmpty()) {
             return false;
@@ -146,7 +146,7 @@ class Ltree implements \Stringable, \JsonSerializable
         return $ltree->equals($this->getParent());
     }
 
-    public function isSiblingOf(Ltree $ltree): bool
+    public function isSiblingOf(self $ltree): bool
     {
         if ($this->isEmpty() || $ltree->isEmpty() || $this->equals($ltree)) {
             return false;
@@ -207,7 +207,7 @@ class Ltree implements \Stringable, \JsonSerializable
         }
     }
 
-    private function equals(Ltree $ltree): bool
+    private function equals(self $ltree): bool
     {
         return $this->pathFromRoot === $ltree->getPathFromRoot();
     }

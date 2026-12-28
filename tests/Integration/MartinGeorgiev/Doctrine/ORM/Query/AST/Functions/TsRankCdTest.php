@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsTexts;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\ToTsquery;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\ToTsvector;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\TsRankCd;
@@ -23,7 +24,7 @@ final class TsRankCdTest extends TextTestCase
     #[Test]
     public function returns_a_rank_from_an_entity_field(): void
     {
-        $dql = "SELECT TS_RANK_CD(TO_TSVECTOR(t.text1), TO_TSQUERY('lorem')) as result FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t WHERE t.id = 2";
+        $dql = "SELECT TS_RANK_CD(TO_TSVECTOR(t.text1), TO_TSQUERY('lorem')) as result FROM ".ContainsTexts::class.' t WHERE t.id = 2';
         $result = $this->executeDqlQuery($dql);
         $this->assertEquals(0.1, $result[0]['result']);
     }
@@ -31,7 +32,7 @@ final class TsRankCdTest extends TextTestCase
     #[Test]
     public function returns_a_rank_with_a_normalization(): void
     {
-        $dql = "SELECT TS_RANK_CD(TO_TSVECTOR(t.text1), TO_TSQUERY('lorem'), 1) as result FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t WHERE t.id = 2";
+        $dql = "SELECT TS_RANK_CD(TO_TSVECTOR(t.text1), TO_TSQUERY('lorem'), 1) as result FROM ".ContainsTexts::class.' t WHERE t.id = 2';
         $result = $this->executeDqlQuery($dql);
         $this->assertEquals(0.072134756, $result[0]['result']);
     }
@@ -39,7 +40,7 @@ final class TsRankCdTest extends TextTestCase
     #[Test]
     public function returns_a_rank_with_weights_and_normalization(): void
     {
-        $dql = "SELECT TS_RANK_CD('{1,1,1,1}', TO_TSVECTOR(t.text1), TO_TSQUERY('lorem'), 1) as result FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t WHERE t.id = 2";
+        $dql = "SELECT TS_RANK_CD('{1,1,1,1}', TO_TSVECTOR(t.text1), TO_TSQUERY('lorem'), 1) as result FROM ".ContainsTexts::class.' t WHERE t.id = 2';
         $result = $this->executeDqlQuery($dql);
         $this->assertEquals(0.7213475, $result[0]['result']);
     }
@@ -47,7 +48,7 @@ final class TsRankCdTest extends TextTestCase
     #[Test]
     public function returns_a_rank_from_a_literal(): void
     {
-        $dql = "SELECT TS_RANK_CD(TO_TSVECTOR('lorem ipsum dolor'), TO_TSQUERY('lorem')) as result FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t WHERE t.id = 1";
+        $dql = "SELECT TS_RANK_CD(TO_TSVECTOR('lorem ipsum dolor'), TO_TSQUERY('lorem')) as result FROM ".ContainsTexts::class.' t WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql);
         $this->assertEquals(0.1, $result[0]['result']);
     }

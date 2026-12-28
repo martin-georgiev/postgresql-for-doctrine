@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_CoordDim;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -20,7 +21,7 @@ final class ST_CoordDimTest extends SpatialOperatorTestCase
     public function returns_the_coordinate_dimension_from_an_entity_field(): void
     {
         $dql = 'SELECT ST_COORDDIM(g.geometry1) as result
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g
+                FROM '.ContainsGeometries::class.' g
                 WHERE g.id = 1';
 
         $result = $this->executeDqlQuery($dql);

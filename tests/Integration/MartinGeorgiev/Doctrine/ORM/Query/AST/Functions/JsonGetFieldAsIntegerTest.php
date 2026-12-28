@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsJsons;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\JsonGetField;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\JsonGetFieldAsInteger;
 use PHPUnit\Framework\Attributes\Test;
@@ -21,7 +22,7 @@ final class JsonGetFieldAsIntegerTest extends JsonTestCase
     #[Test]
     public function returns_the_integer_field_by_property_name_from_an_entity_field(): void
     {
-        $dql = "SELECT JSON_GET_FIELD_AS_INTEGER(t.jsonObject1, 'age') as result FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsJsons t WHERE t.id = 1";
+        $dql = "SELECT JSON_GET_FIELD_AS_INTEGER(t.jsonObject1, 'age') as result FROM ".ContainsJsons::class.' t WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql);
         $this->assertSame(30, $result[0]['result']);
     }
@@ -34,7 +35,7 @@ final class JsonGetFieldAsIntegerTest extends JsonTestCase
             \sprintf("UPDATE %s.containsjsons SET jsonObject1 = '{\"scores\": [85, 92, 78]}' WHERE id = 1", self::DATABASE_SCHEMA)
         );
 
-        $dql = "SELECT JSON_GET_FIELD_AS_INTEGER(JSON_GET_FIELD(t.jsonObject1, 'scores'), 1) as result FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsJsons t WHERE t.id = 1";
+        $dql = "SELECT JSON_GET_FIELD_AS_INTEGER(JSON_GET_FIELD(t.jsonObject1, 'scores'), 1) as result FROM ".ContainsJsons::class.' t WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql);
         $this->assertSame(92, $result[0]['result']);
     }

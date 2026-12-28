@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsTexts;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Initcap;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -19,9 +20,9 @@ final class InitcapTest extends TextTestCase
     #[Test]
     public function returns_the_capitalised_text_from_a_text_literal(): void
     {
-        $dql = "SELECT INITCAP('hello world') as result
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t
-                WHERE t.id = 1";
+        $dql = 'SELECT INITCAP(\'hello world\') as result
+                FROM '.ContainsTexts::class.' t
+                WHERE t.id = 1';
 
         $result = $this->executeDqlQuery($dql);
         $this->assertSame('Hello World', $result[0]['result']);
@@ -31,7 +32,7 @@ final class InitcapTest extends TextTestCase
     public function returns_the_capitalised_text_from_an_entity_field(): void
     {
         $dql = 'SELECT INITCAP(t.text1) as result
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsTexts t
+                FROM '.ContainsTexts::class.' t
                 WHERE t.id = 3';
 
         $result = $this->executeDqlQuery($dql);

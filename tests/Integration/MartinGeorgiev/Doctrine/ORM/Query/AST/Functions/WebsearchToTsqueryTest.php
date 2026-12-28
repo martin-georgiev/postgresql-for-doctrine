@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsTexts;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\WebsearchToTsquery;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -35,7 +36,7 @@ final class WebsearchToTsqueryTest extends TextTestCase
     #[Test]
     public function creates_a_tsquery_from_an_entity_field(): void
     {
-        $dql = 'SELECT websearch_to_tsquery(t.text1) as result FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t WHERE t.id = 1';
+        $dql = 'SELECT websearch_to_tsquery(t.text1) as result FROM '.ContainsTexts::class.' t WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql);
         $this->assertSame("'test' & 'string'", $result[0]['result']);
     }

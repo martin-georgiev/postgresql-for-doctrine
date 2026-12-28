@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsTexts;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\RegexpReplace;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -19,7 +20,7 @@ final class RegexpReplaceTest extends TextTestCase
     #[Test]
     public function returns_the_replaced_value_from_an_entity_field(): void
     {
-        $dql = "SELECT REGEXP_REPLACE(t.text1, 'test', 'replaced') as result FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t WHERE t.id = 1";
+        $dql = "SELECT REGEXP_REPLACE(t.text1, 'test', 'replaced') as result FROM ".ContainsTexts::class.' t WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql);
         $this->assertSame('this is a replaced string', $result[0]['result']);
     }
@@ -27,7 +28,7 @@ final class RegexpReplaceTest extends TextTestCase
     #[Test]
     public function returns_the_replaced_value_with_flags(): void
     {
-        $dql = "SELECT REGEXP_REPLACE('this is a test string', 'is', 'was', 'g') as result FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t WHERE t.id = 1";
+        $dql = "SELECT REGEXP_REPLACE('this is a test string', 'is', 'was', 'g') as result FROM ".ContainsTexts::class.' t WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql);
         $this->assertSame('thwas was a test string', $result[0]['result']);
     }

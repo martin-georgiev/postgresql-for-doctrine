@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsTexts;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Sha256;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -21,9 +22,9 @@ final class Sha256Test extends TextTestCase
     #[Test]
     public function returns_the_sha256_hash_from_a_literal(): void
     {
-        $dql = "SELECT SHA256('Hello Doctrine') as result
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t
-                WHERE t.id = 1";
+        $dql = 'SELECT SHA256(\'Hello Doctrine\') as result
+                FROM '.ContainsTexts::class.' t
+                WHERE t.id = 1';
 
         $result = $this->executeDqlQuery($dql);
         $this->assertByteaEquals('d750212353191efa677931636671789003eb7229e5a1f003e851b213aa5cb8a6', $result[0]['result']);
@@ -33,7 +34,7 @@ final class Sha256Test extends TextTestCase
     public function returns_the_sha256_hash_from_an_entity_field(): void
     {
         $dql = 'SELECT SHA256(t.text1) as result
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t
+                FROM '.ContainsTexts::class.' t
                 WHERE t.id = 1';
 
         $result = $this->executeDqlQuery($dql);

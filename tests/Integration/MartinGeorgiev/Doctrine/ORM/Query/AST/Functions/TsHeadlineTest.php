@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsTexts;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\ToTsquery;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\TsHeadline;
 use PHPUnit\Framework\Attributes\Test;
@@ -21,7 +22,7 @@ final class TsHeadlineTest extends TextTestCase
     #[Test]
     public function returns_a_highlighted_document_from_an_entity_field(): void
     {
-        $dql = "SELECT TS_HEADLINE(t.text1, TO_TSQUERY('lorem')) as result FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t WHERE t.id = 2";
+        $dql = "SELECT TS_HEADLINE(t.text1, TO_TSQUERY('lorem')) as result FROM ".ContainsTexts::class.' t WHERE t.id = 2';
         $result = $this->executeDqlQuery($dql);
         $this->assertSame('<b>lorem</b> ipsum dolor', $result[0]['result']);
     }
@@ -29,7 +30,7 @@ final class TsHeadlineTest extends TextTestCase
     #[Test]
     public function returns_a_highlighted_document_with_a_text_search_config(): void
     {
-        $dql = "SELECT TS_HEADLINE('english', t.text1, TO_TSQUERY('lorem')) as result FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t WHERE t.id = 2";
+        $dql = "SELECT TS_HEADLINE('english', t.text1, TO_TSQUERY('lorem')) as result FROM ".ContainsTexts::class.' t WHERE t.id = 2';
         $result = $this->executeDqlQuery($dql);
         $this->assertSame('<b>lorem</b> ipsum dolor', $result[0]['result']);
     }
@@ -37,7 +38,7 @@ final class TsHeadlineTest extends TextTestCase
     #[Test]
     public function returns_a_highlighted_document_with_a_text_search_config_and_options(): void
     {
-        $dql = "SELECT TS_HEADLINE('english', t.text1, TO_TSQUERY('english', 'lorem'), 'StartSel=<<, StopSel=>>') as result FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t WHERE t.id = 2";
+        $dql = "SELECT TS_HEADLINE('english', t.text1, TO_TSQUERY('english', 'lorem'), 'StartSel=<<, StopSel=>>') as result FROM ".ContainsTexts::class.' t WHERE t.id = 2';
         $result = $this->executeDqlQuery($dql);
         $this->assertSame('<<lorem>> ipsum dolor', $result[0]['result']);
     }
@@ -45,7 +46,7 @@ final class TsHeadlineTest extends TextTestCase
     #[Test]
     public function returns_a_highlighted_document_from_a_literal(): void
     {
-        $dql = "SELECT TS_HEADLINE('lorem ipsum dolor', TO_TSQUERY('ipsum')) as result FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t WHERE t.id = 1";
+        $dql = "SELECT TS_HEADLINE('lorem ipsum dolor', TO_TSQUERY('ipsum')) as result FROM ".ContainsTexts::class.' t WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql);
         $this->assertSame('lorem <b>ipsum</b> dolor', $result[0]['result']);
     }

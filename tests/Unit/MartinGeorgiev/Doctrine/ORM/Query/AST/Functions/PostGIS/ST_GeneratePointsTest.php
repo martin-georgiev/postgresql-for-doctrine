@@ -30,8 +30,8 @@ final class ST_GeneratePointsTest extends TestCase
     protected function getDqlStatements(): array
     {
         return [
-            'generates random points' => 'SELECT ST_GENERATEPOINTS(g.geometry1, 10) FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g',
-            'generates random points with seed' => 'SELECT ST_GENERATEPOINTS(g.geometry1, 10, 42) FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g',
+            'generates random points' => 'SELECT ST_GENERATEPOINTS(g.geometry1, 10) FROM '.ContainsGeometries::class.' g',
+            'generates random points with seed' => 'SELECT ST_GENERATEPOINTS(g.geometry1, 10, 42) FROM '.ContainsGeometries::class.' g',
         ];
     }
 

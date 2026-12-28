@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsComposites;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\CompositeField;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Integration\MartinGeorgiev\TestCase as BaseTestCase;
@@ -88,7 +89,7 @@ final class CompositeFieldTest extends BaseTestCase
     #[Test]
     public function returns_a_field_value_from_a_composite_entity_field(): void
     {
-        $dql = "SELECT COMPOSITE_FIELD(t.item, 'name') as result FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsComposites t WHERE t.id = 1";
+        $dql = "SELECT COMPOSITE_FIELD(t.item, 'name') as result FROM ".ContainsComposites::class.' t WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql);
         $this->assertSame('Widget', $result[0]['result']);
     }
@@ -96,7 +97,7 @@ final class CompositeFieldTest extends BaseTestCase
     #[Test]
     public function returns_a_camel_case_field_value_from_a_composite_entity_field(): void
     {
-        $dql = "SELECT COMPOSITE_FIELD(t.special, 'camelCaseField') as result FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsComposites t WHERE t.id = 1";
+        $dql = "SELECT COMPOSITE_FIELD(t.special, 'camelCaseField') as result FROM ".ContainsComposites::class.' t WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql);
         $this->assertSame('camelValue', $result[0]['result']);
     }
@@ -104,7 +105,7 @@ final class CompositeFieldTest extends BaseTestCase
     #[Test]
     public function returns_a_reserved_word_field_value_from_a_composite_entity_field(): void
     {
-        $dql = "SELECT COMPOSITE_FIELD(t.special, 'select') as result FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsComposites t WHERE t.id = 1";
+        $dql = "SELECT COMPOSITE_FIELD(t.special, 'select') as result FROM ".ContainsComposites::class.' t WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql);
         $this->assertSame('selectValue', $result[0]['result']);
     }

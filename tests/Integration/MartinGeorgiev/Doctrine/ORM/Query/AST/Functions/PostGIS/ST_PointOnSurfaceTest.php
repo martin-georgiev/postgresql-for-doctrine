@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Contains;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_PointOnSurface;
 use PHPUnit\Framework\Attributes\Test;
@@ -22,7 +23,7 @@ final class ST_PointOnSurfaceTest extends SpatialOperatorTestCase
     public function returns_the_point_on_the_surface_from_entity_fields(): void
     {
         $dql = 'SELECT ST_CONTAINS(g.geometry1, ST_POINTONSURFACE(g.geometry1)) as result
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g
+                FROM '.ContainsGeometries::class.' g
                 WHERE g.id = 2';
 
         $result = $this->executeDqlQuery($dql);

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_AsGeoJSON;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -20,7 +21,7 @@ final class ST_AsGeoJSONTest extends SpatialOperatorTestCase
     public function returns_the_geojson_from_an_entity_field(): void
     {
         $dql = 'SELECT ST_ASGEOJSON(g.geometry1) as result
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g
+                FROM '.ContainsGeometries::class.' g
                 WHERE g.id = 2';
 
         $result = $this->executeDqlQuery($dql);
@@ -35,7 +36,7 @@ final class ST_AsGeoJSONTest extends SpatialOperatorTestCase
     public function returns_the_geojson_with_max_decimal_digits(): void
     {
         $dql = 'SELECT ST_ASGEOJSON(g.geography1, 2) as result
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g
+                FROM '.ContainsGeometries::class.' g
                 WHERE g.id = 1';
 
         $result = $this->executeDqlQuery($dql);
@@ -51,7 +52,7 @@ final class ST_AsGeoJSONTest extends SpatialOperatorTestCase
     public function returns_the_geojson_with_options(): void
     {
         $dql = 'SELECT ST_ASGEOJSON(g.geometry1, 9, 1) as result
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g
+                FROM '.ContainsGeometries::class.' g
                 WHERE g.id = 2';
 
         $result = $this->executeDqlQuery($dql);

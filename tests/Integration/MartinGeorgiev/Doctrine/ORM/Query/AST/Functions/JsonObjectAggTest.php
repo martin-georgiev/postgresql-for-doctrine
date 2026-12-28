@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsJsons;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\JsonObjectAgg;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -19,9 +20,9 @@ final class JsonObjectAggTest extends JsonTestCase
     #[Test]
     public function returns_the_aggregated_json_object_from_an_entity_field(): void
     {
-        $dql = "SELECT JSON_OBJECT_AGG('key', t.jsonObject1) as result
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsJsons t
-                WHERE t.id = 3";
+        $dql = 'SELECT JSON_OBJECT_AGG(\'key\', t.jsonObject1) as result
+                FROM '.ContainsJsons::class.' t
+                WHERE t.id = 3';
         $result = $this->executeDqlQuery($dql);
         $this->assertIsString($result[0]['result']);
 

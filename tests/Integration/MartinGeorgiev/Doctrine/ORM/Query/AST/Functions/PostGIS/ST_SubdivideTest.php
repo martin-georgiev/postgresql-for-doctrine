@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Area;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Subdivide;
 use PHPUnit\Framework\Attributes\Test;
@@ -22,7 +23,7 @@ final class ST_SubdivideTest extends SpatialOperatorTestCase
     public function returns_the_subdivided_geometry_from_an_entity_field(): void
     {
         $dql = 'SELECT ST_AREA(ST_SUBDIVIDE(g.geometry1, 10)) as result
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g
+                FROM '.ContainsGeometries::class.' g
                 WHERE g.id = 2';
 
         $result = $this->executeDqlQuery($dql);
@@ -33,7 +34,7 @@ final class ST_SubdivideTest extends SpatialOperatorTestCase
     public function returns_the_subdivided_geometry_with_grid_size(): void
     {
         $dql = 'SELECT ST_AREA(ST_SUBDIVIDE(g.geometry1, 9, 128)) as result
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g
+                FROM '.ContainsGeometries::class.' g
                 WHERE g.id = 2';
 
         $result = $this->executeDqlQuery($dql);
@@ -55,7 +56,7 @@ final class ST_SubdivideTest extends SpatialOperatorTestCase
     public function returns_the_subdivided_geometry_without_max_vertices(): void
     {
         $dql = 'SELECT ST_AREA(ST_SUBDIVIDE(g.geometry1)) as result
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g
+                FROM '.ContainsGeometries::class.' g
                 WHERE g.id = 2';
 
         $result = $this->executeDqlQuery($dql);

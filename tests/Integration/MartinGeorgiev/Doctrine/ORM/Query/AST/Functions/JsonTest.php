@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsJsons;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Json;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -36,7 +37,7 @@ final class JsonTest extends JsonTestCase
     public function returns_the_parsed_json_from_an_entity_field(): void
     {
         $dql = 'SELECT JSON(t.jsonObject1) as result
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsJsons t
+                FROM '.ContainsJsons::class.' t
                 WHERE t.id = 4';
         $result = $this->executeDqlQuery($dql);
         $this->assertSame('{}', $result[0]['result']);

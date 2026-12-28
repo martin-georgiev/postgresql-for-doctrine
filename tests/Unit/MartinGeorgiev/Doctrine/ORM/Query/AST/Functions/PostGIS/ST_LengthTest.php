@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Length;
 use Tests\Unit\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\TestCase;
 
@@ -27,8 +28,8 @@ final class ST_LengthTest extends TestCase
     protected function getDqlStatements(): array
     {
         return [
-            'SELECT ST_LENGTH(g.geometry1) FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g',
-            'SELECT ST_LENGTH(g.geometry1, \'true\') FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g',
+            'SELECT ST_LENGTH(g.geometry1) FROM '.ContainsGeometries::class.' g',
+            "SELECT ST_LENGTH(g.geometry1, 'true') FROM ".ContainsGeometries::class.' g',
         ];
     }
 }

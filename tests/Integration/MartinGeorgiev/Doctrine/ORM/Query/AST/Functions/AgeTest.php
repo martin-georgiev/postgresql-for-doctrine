@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsDates;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Age;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -20,7 +21,7 @@ final class AgeTest extends DateTestCase
     public function returns_the_age_from_entity_fields(): void
     {
         $dql = 'SELECT AGE(t.datetime2, t.datetime1) as result
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsDates t
+                FROM '.ContainsDates::class.' t
                 WHERE t.id = 1';
 
         $result = $this->executeDqlQuery($dql);
@@ -31,7 +32,7 @@ final class AgeTest extends DateTestCase
     public function returns_the_age_from_the_current_timestamp(): void
     {
         $dql = 'SELECT AGE(t.datetime1) as result
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsDates t
+                FROM '.ContainsDates::class.' t
                 WHERE t.id = 1';
 
         $result = $this->executeDqlQuery($dql);

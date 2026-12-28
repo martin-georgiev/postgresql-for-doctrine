@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsTexts;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Decode;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -19,9 +20,9 @@ final class DecodeTest extends TextTestCase
     #[Test]
     public function returns_the_decoded_binary_from_a_text_literal(): void
     {
-        $dql = "SELECT DECODE('68656c6c6f', 'hex') as result
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t
-                WHERE t.id = 1";
+        $dql = 'SELECT DECODE(\'68656c6c6f\', \'hex\') as result
+                FROM '.ContainsTexts::class.' t
+                WHERE t.id = 1';
 
         $result = $this->executeDqlQuery($dql);
         $this->assertIsResource($result[0]['result']);
@@ -31,9 +32,9 @@ final class DecodeTest extends TextTestCase
     #[Test]
     public function returns_the_decoded_binary_from_an_entity_field(): void
     {
-        $dql = "SELECT DECODE(t.text1, 'escape') as result
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t
-                WHERE t.id = 3";
+        $dql = 'SELECT DECODE(t.text1, \'escape\') as result
+                FROM '.ContainsTexts::class.' t
+                WHERE t.id = 3';
 
         $result = $this->executeDqlQuery($dql);
         $this->assertIsResource($result[0]['result']);

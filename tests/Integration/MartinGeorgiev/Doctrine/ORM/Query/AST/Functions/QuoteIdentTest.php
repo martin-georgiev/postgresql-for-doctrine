@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsTexts;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\QuoteIdent;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -19,9 +20,9 @@ final class QuoteIdentTest extends TextTestCase
     #[Test]
     public function returns_the_quoted_identifier_from_a_literal(): void
     {
-        $dql = "SELECT QUOTE_IDENT('Hello World') as result
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t
-                WHERE t.id = 1";
+        $dql = 'SELECT QUOTE_IDENT(\'Hello World\') as result
+                FROM '.ContainsTexts::class.' t
+                WHERE t.id = 1';
 
         $result = $this->executeDqlQuery($dql);
         $this->assertSame('"Hello World"', $result[0]['result']);
@@ -31,7 +32,7 @@ final class QuoteIdentTest extends TextTestCase
     public function returns_the_quoted_identifier_from_an_entity_field(): void
     {
         $dql = 'SELECT QUOTE_IDENT(t.text1) as result
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsTexts t
+                FROM '.ContainsTexts::class.' t
                 WHERE t.id = 1';
 
         $result = $this->executeDqlQuery($dql);

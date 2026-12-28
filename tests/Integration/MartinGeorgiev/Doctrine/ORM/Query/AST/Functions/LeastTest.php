@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsArrays;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Least;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -20,7 +21,7 @@ final class LeastTest extends ArrayTestCase
     public function returns_the_least_from_an_entity_field(): void
     {
         $dql = 'SELECT LEAST(t.id, 100) as result 
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsArrays t 
+                FROM '.ContainsArrays::class.' t 
                 WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql);
         $this->assertSame(1, $result[0]['result']);
@@ -30,7 +31,7 @@ final class LeastTest extends ArrayTestCase
     public function returns_the_least_from_numeric_literals(): void
     {
         $dql = 'SELECT LEAST(5, 1, 3, 2, 4) as result 
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsArrays t 
+                FROM '.ContainsArrays::class.' t 
                 WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql);
         $this->assertSame(1, $result[0]['result']);

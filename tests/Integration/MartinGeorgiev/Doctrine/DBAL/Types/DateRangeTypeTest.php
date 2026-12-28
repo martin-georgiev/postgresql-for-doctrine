@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\DBAL\Types;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsRanges;
 use MartinGeorgiev\Doctrine\DBAL\Types\ValueObject\DateRange as DateRangeValueObject;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -110,9 +111,9 @@ final class DateRangeTypeTest extends RangeTypeTestCase
     public static function provideOperatorScenarios(): array
     {
         return [
-            'contains daterange' => ['SELECT r.id FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsRanges r WHERE CONTAINS(r.dateRange, \'[2023-02-01,2023-11-01)\') = TRUE', [1]],
-            'is contained by daterange' => ['SELECT r.id FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsRanges r WHERE IS_CONTAINED_BY(\'[2023-02-01,2023-11-01)\', r.dateRange) = TRUE', [1]],
-            'overlaps daterange' => ['SELECT r.id FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsRanges r WHERE OVERLAPS(r.dateRange, \'[2023-11-15,2024-01-15)\') = TRUE', [1, 2, 3]],
+            'contains daterange' => ['SELECT r.id FROM '.ContainsRanges::class." r WHERE CONTAINS(r.dateRange, '[2023-02-01,2023-11-01)') = TRUE", [1]],
+            'is contained by daterange' => ['SELECT r.id FROM '.ContainsRanges::class." r WHERE IS_CONTAINED_BY('[2023-02-01,2023-11-01)', r.dateRange) = TRUE", [1]],
+            'overlaps daterange' => ['SELECT r.id FROM '.ContainsRanges::class." r WHERE OVERLAPS(r.dateRange, '[2023-11-15,2024-01-15)') = TRUE", [1, 2, 3]],
         ];
     }
 }

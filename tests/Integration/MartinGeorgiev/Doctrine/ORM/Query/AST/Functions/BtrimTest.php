@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsTexts;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Btrim;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -19,9 +20,9 @@ final class BtrimTest extends TextTestCase
     #[Test]
     public function returns_the_trimmed_text_from_a_text_literal(): void
     {
-        $dql = "SELECT BTRIM(' hello ') as result
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t
-                WHERE t.id = 1";
+        $dql = 'SELECT BTRIM(\' hello \') as result
+                FROM '.ContainsTexts::class.' t
+                WHERE t.id = 1';
 
         $result = $this->executeDqlQuery($dql);
         $this->assertSame('hello', $result[0]['result']);
@@ -30,9 +31,9 @@ final class BtrimTest extends TextTestCase
     #[Test]
     public function returns_the_trimmed_text_from_an_entity_field(): void
     {
-        $dql = "SELECT BTRIM(t.text1, 'fobar') as result
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t
-                WHERE t.id = 3";
+        $dql = 'SELECT BTRIM(t.text1, \'fobar\') as result
+                FROM '.ContainsTexts::class.' t
+                WHERE t.id = 3';
 
         $result = $this->executeDqlQuery($dql);
         $this->assertSame('', $result[0]['result']);

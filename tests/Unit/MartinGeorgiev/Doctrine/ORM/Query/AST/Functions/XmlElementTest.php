@@ -61,7 +61,7 @@ final class XmlElementTest extends TestCase
             'accepts numbers, arithmetic and parameters as content' => \sprintf("SELECT XMLELEMENT('item', -1, 1.5, e.id + 1, :content) FROM %s e", ContainsTexts::class),
             'accepts arithmetic on a function call as content' => \sprintf("SELECT XMLELEMENT('item', COALESCE(e.id, 0) + 1) FROM %s e", ContainsTexts::class),
             'accepts function calls and aggregates as content' => \sprintf("SELECT XMLELEMENT('item', UPPER(e.text1), COUNT(e.id)) FROM %s e", ContainsTexts::class),
-            'accepts a subselect as content' => \sprintf('SELECT XMLELEMENT(\'item\', (SELECT MAX(s.text1) FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts s)) FROM %s e', ContainsTexts::class),
+            'accepts a subselect as content' => \sprintf("SELECT XMLELEMENT('item', (SELECT MAX(s.text1) FROM ".ContainsTexts::class.' s)) FROM %s e', ContainsTexts::class),
             'nests elements and forests' => \sprintf("SELECT XMLELEMENT('order', XMLELEMENT('item', XMLATTRIBUTES(e.id AS id), e.text1), XMLFOREST(e.text2 AS note)) FROM %s e", ContainsTexts::class),
             'wraps aggregated elements' => \sprintf("SELECT XMLELEMENT('items', XMLAGG(XMLELEMENT('item', XMLATTRIBUTES(e.id AS id), e.text1) ORDER BY e.id ASC)) FROM %s e", ContainsTexts::class),
             'confines an injection attempt to the element name' => \sprintf('SELECT XMLELEMENT(\'a", (SELECT version()) AS "b\') FROM %s e', ContainsTexts::class),

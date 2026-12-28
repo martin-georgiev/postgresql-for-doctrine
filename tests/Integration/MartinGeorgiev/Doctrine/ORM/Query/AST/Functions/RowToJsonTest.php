@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsJsons;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Row;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\RowToJson;
 use PHPUnit\Framework\Attributes\Test;
@@ -22,7 +23,7 @@ final class RowToJsonTest extends JsonTestCase
     public function converts_the_row_to_json_from_entity_fields(): void
     {
         $dql = 'SELECT ROW_TO_JSON(ROW(t.id, t.jsonObject1)) as result
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsJsons t
+                FROM '.ContainsJsons::class.' t
                 WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql);
         $this->assertIsString($result[0]['result']);
@@ -35,7 +36,7 @@ final class RowToJsonTest extends JsonTestCase
     public function converts_the_row_to_json_with_multiple_fields(): void
     {
         $dql = 'SELECT ROW_TO_JSON(ROW(t.id, t.jsonbObject1, t.jsonbObject2)) as result
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsJsons t
+                FROM '.ContainsJsons::class.' t
                 WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql);
         $this->assertIsString($result[0]['result']);

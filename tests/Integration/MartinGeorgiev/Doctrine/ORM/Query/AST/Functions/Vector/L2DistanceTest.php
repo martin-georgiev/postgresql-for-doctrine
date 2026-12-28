@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsVectors;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Vector\L2Distance;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -19,9 +20,9 @@ final class L2DistanceTest extends TestCase
     #[Test]
     public function returns_distance_from_a_vector_literal(): void
     {
-        $dql = "SELECT L2_DISTANCE(t.vector1, '[1,2,3]') as result
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsVectors t
-                WHERE t.id = 1";
+        $dql = 'SELECT L2_DISTANCE(t.vector1, \'[1,2,3]\') as result
+                FROM '.ContainsVectors::class.' t
+                WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql);
         $this->assertEquals(0.0, $result[0]['result']);
     }
@@ -30,7 +31,7 @@ final class L2DistanceTest extends TestCase
     public function returns_distance_from_entity_fields(): void
     {
         $dql = 'SELECT L2_DISTANCE(t.vector1, t.vector2) as result
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsVectors t
+                FROM '.ContainsVectors::class.' t
                 WHERE t.id = 2';
         $result = $this->executeDqlQuery($dql);
         $this->assertEquals(1.4142135623730951, $result[0]['result']);

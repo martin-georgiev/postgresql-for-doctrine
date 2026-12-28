@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_NPoints;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Segmentize;
 use PHPUnit\Framework\Attributes\Test;
@@ -23,7 +24,7 @@ final class ST_SegmentizeTest extends SpatialOperatorTestCase
     {
         $dql = 'SELECT ST_NPOINTS(g.geometry1) as original,
                        ST_NPOINTS(ST_SEGMENTIZE(g.geometry1, 0.5)) as segmentized
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g
+                FROM '.ContainsGeometries::class.' g
                 WHERE g.id = 3';
 
         $result = $this->executeDqlQuery($dql);

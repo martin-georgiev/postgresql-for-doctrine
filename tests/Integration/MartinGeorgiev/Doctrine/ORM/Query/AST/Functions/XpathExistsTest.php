@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsXml;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\XpathExists;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -19,9 +20,9 @@ final class XpathExistsTest extends XmlTestCase
     #[Test]
     public function returns_whether_the_xpath_matches_from_a_literal(): void
     {
-        $dql = "SELECT XPATH_EXISTS('//missing', '<root><child>text</child></root>') as result
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsXml t
-                WHERE t.id = 1";
+        $dql = 'SELECT XPATH_EXISTS(\'//missing\', \'<root><child>text</child></root>\') as result
+                FROM '.ContainsXml::class.' t
+                WHERE t.id = 1';
 
         $result = $this->executeDqlQuery($dql);
         $this->assertFalse($result[0]['result']);
@@ -31,7 +32,7 @@ final class XpathExistsTest extends XmlTestCase
     public function returns_whether_the_xpath_matches_from_an_entity_field(): void
     {
         $dql = 'SELECT XPATH_EXISTS(\'//item\', t.content) as result
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsXml t
+                FROM '.ContainsXml::class.' t
                 WHERE t.id = 1';
 
         $result = $this->executeDqlQuery($dql);

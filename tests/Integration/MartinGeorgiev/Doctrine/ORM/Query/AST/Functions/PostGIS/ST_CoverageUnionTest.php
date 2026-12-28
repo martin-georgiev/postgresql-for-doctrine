@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_Area;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_CoverageUnion;
 use PHPUnit\Framework\Attributes\Test;
@@ -24,7 +25,7 @@ final class ST_CoverageUnionTest extends SpatialOperatorTestCase
         // ST_CoverageUnion is an aggregate function - when applied to a single polygon,
         // it should return the same polygon with the same area (16 for 4x4 polygon)
         $dql = 'SELECT ST_AREA(ST_COVERAGEUNION(g.geometry1)) as result
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g
+                FROM '.ContainsGeometries::class.' g
                 WHERE g.id = 2
                 GROUP BY g.id';
 

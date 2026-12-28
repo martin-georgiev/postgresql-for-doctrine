@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_HasM;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -26,7 +27,7 @@ final class ST_HasMTest extends SpatialOperatorTestCase
     public function returns_whether_the_geometry_has_an_m_coordinate_from_an_entity_field(): void
     {
         $dql = 'SELECT ST_HASM(g.geometry1) as result
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g
+                FROM '.ContainsGeometries::class.' g
                 WHERE g.id = 1';
 
         $result = $this->executeDqlQuery($dql);

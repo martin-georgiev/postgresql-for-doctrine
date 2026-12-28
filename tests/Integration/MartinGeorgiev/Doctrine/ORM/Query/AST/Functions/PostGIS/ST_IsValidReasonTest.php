@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\PostGIS\ST_IsValidReason;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -25,7 +26,7 @@ final class ST_IsValidReasonTest extends SpatialOperatorTestCase
     public function returns_the_validity_reason_from_a_bound_parameter(): void
     {
         $dql = 'SELECT ST_ISVALIDREASON(:geometry) as result
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g
+                FROM '.ContainsGeometries::class.' g
                 WHERE g.id = 1';
 
         $result = $this->executeDqlQuery($dql, ['geometry' => self::SELF_INTERSECTING_POLYGON]);
@@ -36,7 +37,7 @@ final class ST_IsValidReasonTest extends SpatialOperatorTestCase
     public function returns_the_validity_reason_with_flags(): void
     {
         $dql = 'SELECT ST_ISVALIDREASON(:geometry, 1) as result
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g
+                FROM '.ContainsGeometries::class.' g
                 WHERE g.id = 1';
 
         $result = $this->executeDqlQuery($dql, ['geometry' => self::SELF_INTERSECTING_POLYGON]);
@@ -47,7 +48,7 @@ final class ST_IsValidReasonTest extends SpatialOperatorTestCase
     public function returns_the_validity_reason_from_an_entity_field(): void
     {
         $dql = 'SELECT ST_ISVALIDREASON(g.geometry1) as result
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsGeometries g
+                FROM '.ContainsGeometries::class.' g
                 WHERE g.id = 1';
 
         $result = $this->executeDqlQuery($dql);

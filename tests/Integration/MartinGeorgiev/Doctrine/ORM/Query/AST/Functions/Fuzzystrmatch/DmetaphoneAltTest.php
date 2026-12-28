@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Fuzzystrmatch;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsTexts;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Fuzzystrmatch\DmetaphoneAlt;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -19,9 +20,9 @@ final class DmetaphoneAltTest extends TestCase
     #[Test]
     public function returns_the_alternate_double_metaphone_code_from_a_text_literal(): void
     {
-        $dql = "SELECT DMETAPHONE_ALT('gumbo') as result
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t
-                WHERE t.id = 1";
+        $dql = 'SELECT DMETAPHONE_ALT(\'gumbo\') as result
+                FROM '.ContainsTexts::class.' t
+                WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql);
         $this->assertSame('KMP', $result[0]['result']);
     }
@@ -30,7 +31,7 @@ final class DmetaphoneAltTest extends TestCase
     public function returns_the_alternate_double_metaphone_code_from_an_entity_field(): void
     {
         $dql = 'SELECT DMETAPHONE_ALT(t.text1) as result
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t
+                FROM '.ContainsTexts::class.' t
                 WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql);
         $this->assertSame('TSST', $result[0]['result']);

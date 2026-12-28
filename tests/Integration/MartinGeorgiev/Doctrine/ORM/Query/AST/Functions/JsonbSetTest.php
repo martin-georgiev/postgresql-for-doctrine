@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsJsons;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\JsonbSet;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -20,7 +21,7 @@ final class JsonbSetTest extends JsonTestCase
     public function returns_the_jsonb_with_the_value_set_from_an_entity_field(): void
     {
         $dql = 'SELECT JSONB_SET(t.jsonbObject1, :path, :value) as result 
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsJsons t 
+                FROM '.ContainsJsons::class.' t 
                 WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql, [
             'path' => '{name}',
@@ -36,9 +37,9 @@ final class JsonbSetTest extends JsonTestCase
     #[Test]
     public function returns_the_jsonb_with_the_value_set_without_creating_missing_keys(): void
     {
-        $dql = "SELECT JSONB_SET(t.jsonbObject1, :path, :value, 'false') as result 
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsJsons t 
-                WHERE t.id = 1";
+        $dql = 'SELECT JSONB_SET(t.jsonbObject1, :path, :value, \'false\') as result 
+                FROM '.ContainsJsons::class.' t 
+                WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql, [
             'path' => '{nonexistent}',
             'value' => '"value"',

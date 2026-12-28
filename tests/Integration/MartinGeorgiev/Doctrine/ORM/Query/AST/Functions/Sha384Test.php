@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsTexts;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Sha384;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -21,9 +22,9 @@ final class Sha384Test extends TextTestCase
     #[Test]
     public function returns_the_sha384_hash_from_a_literal(): void
     {
-        $dql = "SELECT SHA384('Hello Doctrine') as result
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t
-                WHERE t.id = 1";
+        $dql = 'SELECT SHA384(\'Hello Doctrine\') as result
+                FROM '.ContainsTexts::class.' t
+                WHERE t.id = 1';
 
         $result = $this->executeDqlQuery($dql);
         $this->assertByteaEquals('543cc1d2ea0e6d1ac3c438747d98eacc0ca8b119fcf5f33dc541d10137971522995a6b67def65e1b089cc1d7cd4d6533', $result[0]['result']);
@@ -33,7 +34,7 @@ final class Sha384Test extends TextTestCase
     public function returns_the_sha384_hash_from_an_entity_field(): void
     {
         $dql = 'SELECT SHA384(t.text1) as result
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t
+                FROM '.ContainsTexts::class.' t
                 WHERE t.id = 1';
 
         $result = $this->executeDqlQuery($dql);

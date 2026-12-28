@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Trgm;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsTexts;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Trgm\StrictWordSimilarity;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -19,9 +20,9 @@ final class StrictWordSimilarityTest extends TestCase
     #[Test]
     public function returns_the_similarity_score_from_text_literals(): void
     {
-        $dql = "SELECT STRICT_WORD_SIMILARITY('word', 'xyz') as result
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t
-                WHERE t.id = 1";
+        $dql = 'SELECT STRICT_WORD_SIMILARITY(\'word\', \'xyz\') as result
+                FROM '.ContainsTexts::class.' t
+                WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql);
         $this->assertEquals(0.0, $result[0]['result']);
     }
@@ -30,7 +31,7 @@ final class StrictWordSimilarityTest extends TestCase
     public function returns_the_similarity_score_from_entity_fields(): void
     {
         $dql = 'SELECT STRICT_WORD_SIMILARITY(t.text1, t.text2) as result
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t
+                FROM '.ContainsTexts::class.' t
                 WHERE t.id = 1';
         $result = $this->executeDqlQuery($dql);
         $this->assertEquals(0.6, $result[0]['result']);

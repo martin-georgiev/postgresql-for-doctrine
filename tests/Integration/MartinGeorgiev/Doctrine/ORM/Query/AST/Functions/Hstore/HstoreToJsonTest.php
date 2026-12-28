@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Hstore;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsHstores;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Hstore\HstoreToJson;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -35,7 +36,7 @@ final class HstoreToJsonTest extends TestCase
     public function converts_the_hstore_to_json_from_an_entity_field(): void
     {
         $dql = 'SELECT HSTORE_TO_JSON(t.data) as result
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsHstores t
+                FROM '.ContainsHstores::class.' t
                 WHERE t.id = 1';
 
         $result = $this->executeDqlQuery($dql);

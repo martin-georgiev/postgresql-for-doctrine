@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\MartinGeorgiev\Doctrine\ORM\Query\AST\Functions;
 
+use Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsTexts;
 use MartinGeorgiev\Doctrine\ORM\Query\AST\Functions\Rpad;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -19,9 +20,9 @@ final class RpadTest extends TextTestCase
     #[Test]
     public function returns_the_right_padded_value_from_a_literal(): void
     {
-        $dql = "SELECT RPAD('hi', 5, '0') as result
-                FROM Fixtures\\MartinGeorgiev\\Doctrine\\Entity\\ContainsTexts t
-                WHERE t.id = 1";
+        $dql = 'SELECT RPAD(\'hi\', 5, \'0\') as result
+                FROM '.ContainsTexts::class.' t
+                WHERE t.id = 1';
 
         $result = $this->executeDqlQuery($dql);
         $this->assertSame('hi000', $result[0]['result']);
@@ -31,7 +32,7 @@ final class RpadTest extends TextTestCase
     public function returns_the_right_padded_value_from_an_entity_field(): void
     {
         $dql = 'SELECT RPAD(t.text1, 5) as result
-                FROM Fixtures\MartinGeorgiev\Doctrine\Entity\ContainsTexts t
+                FROM '.ContainsTexts::class.' t
                 WHERE t.id = 3';
 
         $result = $this->executeDqlQuery($dql);
