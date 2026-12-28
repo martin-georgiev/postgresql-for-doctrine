@@ -174,7 +174,7 @@ A `jsonb` column returns whatever JSON it holds - not always an array. If a row 
 | `null` | `null`, the same as SQL `NULL` |
 | `9223372036854775808` and larger | `'9223372036854775808'`, a string, because it does not fit in an `int` |
 
-To read the column as your own class, see [Reading `jsonb` as your own class](USE-CASES-AND-EXAMPLES.md#reading-jsonb-as-your-own-class).
+To get an object instead, see [Reading `jsonb` as your own class](USE-CASES-AND-EXAMPLES.md#reading-jsonb-as-your-own-class).
 
 ### Values that read back differently
 

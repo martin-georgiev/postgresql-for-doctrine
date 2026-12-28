@@ -153,7 +153,7 @@ SELECT e.id, JSONB_PATH_QUERY_FIRST(e.jsonData, '$.items[*] ? (@.featured == tru
 
 ## Reading `jsonb` as your own class
 
-A `jsonb` column [reads back as an array or a scalar](QUERY-RESULTS.md#jsonb), because the stored JSON does not say which class it came from. To get an object, add a type for your class that hands the JSON work to `Jsonb`:
+A `jsonb` column [reads back as an array or a scalar](QUERY-RESULTS.md#jsonb), because the stored JSON does not say which class it came from. To get an object, add a type for your class that hands the JSON work to `Jsonb`. Here `Currency` implements `JsonSerializable`: its `jsonSerialize()` returns the array that its static `fromArray()` takes. Without the interface, only public properties are saved.
 
 ```php
 use Doctrine\DBAL\Platforms\AbstractPlatform;
@@ -178,17 +178,19 @@ final class CurrencyType extends BaseType
 }
 ```
 
-Register it, then map the property with `#[ORM\Column(type: 'currency')]`; the column is still `jsonb`:
+With `jsonb` [already registered](INTEGRATING-WITH-DOCTRINE.md), register the new type and map the property with `#[ORM\Column(type: 'currency')]`. The column itself is still `jsonb`:
 
 ```php
-Type::addType('currency', CurrencyType::class);
+use Doctrine\DBAL\Types\Type as DoctrineType;
+
+DoctrineType::addType('currency', CurrencyType::class);
+$platform = $em->getConnection()->getDatabasePlatform();
 $platform->registerDoctrineTypeMapping('currency', 'jsonb');
 ```
 
-- Implement `JsonSerializable` on the class. Without it, only public properties are stored, so a class with just private ones is saved as `{}`.
-- To change the value, assign a new object. Doctrine ORM does not save a change made inside the same object.
+To change the value, assign a new object: Doctrine ORM does not save a change made inside the same object.
 
-For class names stored in the JSON, or nested object graphs, see [doctrine-json-odm](https://github.com/dunglas/doctrine-json-odm).
+To keep the property mapped as `jsonb` and skip the extra type, convert in the entity's getter and setter, as shown for [composite types](COMPOSITE-TYPE.md#mapping-to-an-object). For class names stored in the JSON, or nested object graphs, see [doctrine-json-odm](https://github.com/dunglas/doctrine-json-odm).
 
 ## Using regular expression functions
 
