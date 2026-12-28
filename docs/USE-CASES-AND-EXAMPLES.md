@@ -151,6 +151,45 @@ SELECT e.id, JSONB_PATH_QUERY_FIRST(e.jsonData, '$.items[*] ? (@.featured == tru
 --   ['id' => 3, 1 => null]
 ```
 
+## Reading `jsonb` as your own class
+
+A `jsonb` column [reads back as an array or a scalar](QUERY-RESULTS.md#jsonb), because the stored JSON does not say which class it came from. To get an object, add a type for your class that hands the JSON work to `Jsonb`:
+
+```php
+use Doctrine\DBAL\Platforms\AbstractPlatform;
+use MartinGeorgiev\Doctrine\DBAL\Types\BaseType;
+use MartinGeorgiev\Doctrine\DBAL\Types\Jsonb;
+
+final class CurrencyType extends BaseType
+{
+    protected const TYPE_NAME = 'currency';
+
+    public function convertToDatabaseValue($value, AbstractPlatform $platform): ?string
+    {
+        return (new Jsonb())->convertToDatabaseValue($value, $platform);
+    }
+
+    public function convertToPHPValue($value, AbstractPlatform $platform): ?Currency
+    {
+        $data = (new Jsonb())->convertToPHPValue($value, $platform);
+
+        return $data === null ? null : Currency::fromArray($data);
+    }
+}
+```
+
+Register it, then map the property with `#[ORM\Column(type: 'currency')]`; the column is still `jsonb`:
+
+```php
+Type::addType('currency', CurrencyType::class);
+$platform->registerDoctrineTypeMapping('currency', 'jsonb');
+```
+
+- Implement `JsonSerializable` on the class. Without it, only public properties are stored, so a class with just private ones is saved as `{}`.
+- To change the value, assign a new object. Doctrine ORM does not save a change made inside the same object.
+
+For class names stored in the JSON, or nested object graphs, see [doctrine-json-odm](https://github.com/dunglas/doctrine-json-odm).
+
 ## Using regular expression functions
 
 `REGEXP_COUNT`, `REGEXP_INSTR` and `REGEXP_SUBSTR` need PostgreSQL 15 or newer:
